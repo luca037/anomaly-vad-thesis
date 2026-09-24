@@ -1,0 +1,57 @@
+\chapter{Theory Background}%
+\label{cha:Theory Background}
+In this chapter, we will dive into all theoretical prerequisites 
+needed to thoroughly understand this thesis.
+
+\section{Denoising Diffusion Models}%
+\label{sec:Diffusion Models}
+A family of generative models called denoising diffusion models are inspired 
+by equilibrium thermodynamics. 
+In particular, a diffusion probabilistic model specifies a forward diffusion 
+phase in which the inputdata are progressively perturbed by adding Gaussian noise 
+over several steps and then learns to reverse the diffusion process
+to recover the desired noise-free data from the noisy data. 
+Such models are composed by several parts that forms a pipeline where each component
+takes as input the data given by the previous one.
+The pipeline can be summarized in the following main steps:
+\begin{enumerate}
+    \item \textbf{Input text}: the user prompt.
+    \item \textbf{Starting noisy image generation}: a noisy image is generated.
+    \item \textbf{Text encoder}: create a numerical representation of the user input.
+    \item \textbf{Diffusion backbone}: combines the noisy image and the encoded 
+        input text and produces a slightly less noisy image.
+\end{enumerate}
+Step 4 is repeated a certain amount of times (called \emph{denoising steps}): at each step the
+image produced is given as input to the backbone and the overall process reduces the
+overall noise of the image until we get a clear output that represents our input prompt.
+
+% TODO: put an image with the main components.
+
+\subsection{CLIP text encoder}%
+\label{sub:CLIP text encoder}
+The high level idea here is that we would pass in some text into the text encoder
+to generate an embedding vector, and then use the embedding
+vector to steer the diffusion process towards the image or video of
+what our prompt describes.
+A very simple and efficient text encoder can be obtained from the \textbf{CLIP}
+model, developed by a team at OpenAI and trained on a dataset of 
+400 million image/caption pairs scraped from the internet.
+
+CLIP is composed of two models, one that processes text, and one that
+process images. The output of each model is a vector of length 512, and the
+central idea is that the vectors for a given image and its caption should be
+similar.
+
+% TODO: add an image.
+
+The text and image encoders are trained using a \emph{contrastive learning} approach:
+the training objective seeks to maximize the similarity between corresponding 
+image caption pairs while simultaneously minimizing the similarity between non-corresponding
+image caption pairs.
+
+
+% MAP:
+%   1 -> CLIP text encoder for conditioning
+%   2 -> Forward diffusion process and backward process 
+%  [3 -> Conditioning and guidance (forse)]
+%   3 -> Latent Diffusion Models
