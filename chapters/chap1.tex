@@ -91,6 +91,45 @@ Algorithm~\ref{alg:train} shows the training procedure.
 \end{algorithmic}
 \end{algorithm}
 
+To better understand the forward noise process, we consider a graphical example.
+We can think of images and videos as points in high dimensional space. 
+In this space, these points will have a specific structure, and seem to lie on
+a lower dimensional manifold.
+To keep things simple\footnote{The coordinates of a point should correspond to
+the image’s pixel intensity values, so in our representation we're considering
+2-pixel images.} we consider a 2D space and we consider that
+our dataset lives on a 1D spiral manifold.
+
+% TODO: add image.
+
+When we add random noise to an image, we’re effectively
+changing each pixel’s value by a random amount.
+Graphically, adding the noise, is equivalent to taking a step 
+in a randomly chosen direction: as we add more and more noise to our image,
+our point goes on a random walk.
+
+During training we're asking the model to reverse this forward noise process, 
+but instead of training it to remove noise from images one step at a time, the model
+learns to predict the total noise added across the entire walk.
+
+% TODO: add image.
+
+It turns out that we can prove that
+learning to predict the noise added in the final step of our walk
+is mathematically equivalent to learning to predict the total noise
+added, divided by the number of steps taken.
+This trick we're reducing the variance of our training set and our model can
+learn more efficiently.
+
+So for each point in our space, our model learns the direction
+pointing back towards our original data distribution.
+Note that these learned directions depend heavily on how
+much noise we add to our original data and for this reason we need to pass
+to our model the time variable $t$ that corresponds to the number of 
+steps taken in our random walk.
+After training our model learns more coarse vector field
+for large values of $t$, and very refined structures as $t$ approaches zero.
+
 % MAP:
 %   1 -> CLIP text encoder for conditioning
 %   2 -> Forward diffusion process and backward process  (aka training e inferenza)
