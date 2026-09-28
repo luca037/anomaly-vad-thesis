@@ -5,7 +5,7 @@
 In this chapter, we will dive into all theoretical prerequisites 
 needed to thoroughly understand this thesis.
 
-\section{Denoising Diffusion Models}%
+\section{Denoising Diffusion Probabilistic Models}%
 \label{sec:Diffusion Models}
 A family of generative models called denoising diffusion models are inspired 
 by equilibrium thermodynamics. 
@@ -68,25 +68,26 @@ once.
 \subsection{Training procedure}%
 \label{sub:Training procedure}
 The training procedure can be summarized in the following steps: we sample an image
-$x_0\sim q(x_0)$ from the training set; 
-$x_0$ is progressively perturbed by adding Gaussian noise $\epsilon\in\mathcal N (0, I)$
+$\mathbf x_0\sim q(\mathbf x_0)$ from the training set; 
+$\mathbf x_0$ is progressively perturbed by adding Gaussian noise $\pmb \epsilon\in\mathcal N (0, I)$
 over several steps and finally we compute the MSE between the noise added and the
-prediction made by our model $\epsilon_\theta$.
+prediction made by our model $\pmb \epsilon_\theta$.
 The model's parameter are updated using the standard backpropagation.
 Algorithm~\ref{alg:train} shows the training procedure.
 
 \begin{algorithm}[ht!]
 \caption{Training}
 \label{alg:train}
+\footnotesize
 \begin{algorithmic}[1]
 \Repeat
-    \State $x_0 \sim q(x_0)$ \Comment Sample from data distribution
+    \State $\mathbf x_0 \sim q(\mathbf x_0)$ \Comment Sample from data distribution
     \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
-    \State $\epsilon \sim \mathcal{N}(0,I)$
-    \State $x_t \gets \sqrt{\bar{\alpha}_t}x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon$
+    \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$ \Comment Noise sampling
+    \State $\mathbf x_t \gets \sqrt{\bar{\alpha}_t} \mathbf x_0 + \sqrt{1-\bar{\alpha}_t} \pmb \epsilon$
     \Comment Forward noise process
     \State Take gradient descent step on
-        $\nabla_{\theta} \left\| \epsilon - \epsilon_{\theta} \left( x_t, t \right) \right\|^2$
+        $\nabla_{\theta} \left\| \pmb \epsilon - \pmb \epsilon_{\theta} \left( \mathbf x_t, t \right) \right\|^2$
 \Until{converged}
 \end{algorithmic}
 \end{algorithm}
@@ -100,13 +101,27 @@ the image’s pixel intensity values, so in our representation we're considering
 2-pixel images.} we consider a 2D space and we consider that
 our dataset lives on a 1D spiral manifold.
 
-% TODO: add image.
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.4]{img/chap1/fig9_15}
+\end{center}
+\caption{The spiral dataset and the random walk.}
+\label{fig:fig9_15}
+\end{figure}
 
 When we add random noise to an image, we’re effectively
 changing each pixel’s value by a random amount.
 Graphically, adding the noise, is equivalent to taking a step 
 in a randomly chosen direction: as we add more and more noise to our image,
 our point goes on a random walk.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.4]{img/chap1/fig9_16}
+\end{center}
+\caption{The random walk applied to each point in the dataset.}
+\label{fig:fig9_16}
+\end{figure}
 
 During training we're asking the model to reverse this forward noise process, 
 but instead of training it to remove noise from images one step at a time, the model
@@ -129,6 +144,75 @@ to our model the time variable $t$ that corresponds to the number of
 steps taken in our random walk.
 After training our model learns more coarse vector field
 for large values of $t$, and very refined structures as $t$ approaches zero.
+
+% TODO: add image.
+
+\subsection{Inference: generating an image}%
+\label{sub:Inference: generating an image}
+To generate an image we start from a pure noisy image $\mathbf x_T$ and we
+iteratively remove the noise predicted by our trained model $\pmb \epsilon_\theta$
+until we reach a clean image $\mathbf x_0$.
+The number of iteration is an hyperparameter: usually the higher the better the
+image produced, but it isn't a rule, one should test different values and
+visually evaluate the quality of the results. 
+Algorithm~\ref{alg:sampling} shows the inference procedure.
+
+\begin{algorithm}
+\caption{Sampling}
+\label{alg:sampling}
+\footnotesize
+\begin{algorithmic}[1]
+\State $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ \Comment Noise sampling = Starting point
+\For{$t = T,\ldots,1$}
+    \State $\mathbf{z} \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ if $t > 1$, else $\mathbf{z} = \mathbf{0}$
+    \State $\displaystyle
+    \mathbf{x}_{t-1} =
+    \frac{1}{\sqrt{\alpha_t}}
+    \left(
+        \underbrace{\mathbf{x}_t}_{\text{Noiser image}}
+        -
+        \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}}
+        \underbrace{\epsilon_\theta(\mathbf{x}_t,t)}_{\text{Noise prediction}}
+    \right)
+    +
+    \underbrace{\sigma_t\mathbf{z}}_{\text{Random noise}}
+    $ \Comment Cleaner image
+\EndFor
+\State \textbf{return} $\mathbf{x}_0$
+\end{algorithmic}
+\end{algorithm}
+
+Consider again the example introduced in the previous subsection.
+Generating an image means sampling a random point in our 2D plane and then following
+the vector field learned by our model during training.
+This process is repeated until our point land on the manifold of our training dataset and
+finally the resulting image is returned as output.
+
+What's interesting is the addition of random noise during the generation.
+Adding random noise results in moving towards a random direction: during inference
+we move towards a combination of the prediction of our model and a random direction.
+The size of this random step comes down as $t$ approaches $0$.
+
+% TODO: add image.
+
+We can prove that, in practice, using the DDPM approach without the random step,
+the generated points end up close to the center or average of our training dataset.
+In the space of images, the average or middle of multiple images looks blurry.
+
+When DDPM first came out a key issue was the high compute demands caused 
+by the large number of steps required to generate high quality images.
+To solve this limitation a team of Google showed that it's possible to generate 
+high quality images without adding random noise at all during the generation
+process. With this solution, the number of steps required has been drastically reduced.
+
+This approach is called DDIM and uses the same generation algorithm that DDPM
+uses, but without the random noise step and with a smaller step size associated
+to the step predicted by our trained model.
+In practice it turns out that the computation, the magnitude of the step sizes
+and especially how these step sizes vary throughout the reverse diffusion process 
+is critical.
+
+% TODO: add image.
 
 % MAP:
 %   1 -> CLIP text encoder for conditioning
