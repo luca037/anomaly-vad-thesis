@@ -75,22 +75,66 @@ prediction made by our model $\pmb \epsilon_\theta$.
 The model's parameter are updated using the standard backpropagation.
 Algorithm~\ref{alg:train} shows the training procedure.
 
-\begin{algorithm}[ht!]
-\caption{Training}
-\label{alg:train}
-\footnotesize
-\begin{algorithmic}[1]
-\Repeat
-    \State $\mathbf x_0 \sim q(\mathbf x_0)$ \Comment Sample from data distribution
-    \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
-    \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$ \Comment Noise sampling
-    \State $\mathbf x_t \gets \sqrt{\bar{\alpha}_t} \mathbf x_0 + \sqrt{1-\bar{\alpha}_t} \pmb \epsilon$
-    \Comment Forward noise process
-    \State Take gradient descent step on
-        $\nabla_{\theta} \left\| \pmb \epsilon - \pmb \epsilon_{\theta} \left( \mathbf x_t, t \right) \right\|^2$
-\Until{converged}
-\end{algorithmic}
-\end{algorithm}
+%\begin{algorithm}[ht!]
+%\caption{Training}
+%\label{alg:train}
+%\footnotesize
+%\begin{algorithmic}[1]
+%\Repeat
+%    \State $\mathbf x_0 \sim q(\mathbf x_0)$ \Comment Sample from data distribution
+%    \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
+%    \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$ \Comment Noise sampling
+%    \State $\mathbf x_t \gets \sqrt{\bar{\alpha}_t} \mathbf x_0 + \sqrt{1-\bar{\alpha}_t} \pmb \epsilon$
+%    \Comment Forward noise process
+%    \State Take gradient descent step on
+%        $\nabla_{\theta} \left\| \pmb \epsilon - \pmb \epsilon_{\theta} \left( \mathbf x_t, t \right) \right\|^2$
+%\Until{converged}
+%\end{algorithmic}
+%\end{algorithm}
+
+\begin{figure}[ht!]
+    \centering
+    \begin{minipage}[t]{0.58\textwidth}
+        \vspace{0pt}
+        \rule{\textwidth}{0.8pt}
+        \captionof{algorithm}{Training}
+        \vspace{5pt}
+        \hrule
+        \label{alg:train}
+        \footnotesize
+        \begin{algorithmic}[1]
+            \Repeat
+                \State $\mathbf x_0 \sim q(\mathbf x_0)$
+                    \Comment{Sample from data distribution}
+                \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
+                \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$
+                    \Comment{Noise sampling}
+                \State $\mathbf x_t \gets
+                    \sqrt{\bar{\alpha}_t}\mathbf x_0
+                    + \sqrt{1-\bar{\alpha}_t}\pmb\epsilon$
+                    \Comment{Forward noise process}
+                \State Take gradient descent step on
+                    \[
+                        \nabla_{\theta}
+                        \left\|
+                        \pmb\epsilon -
+                        \pmb\epsilon_{\theta}(\mathbf x_t,t)
+                        \right\|^2
+                    \]
+            \Until{converged}
+        \end{algorithmic}
+        \vspace{2pt}
+        \hrule
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.38\textwidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\textwidth]{img/chap1/fig9_15}
+        \captionof{figure}{The spiral dataset and the random walk.}
+        \label{fig:fig9_15}
+    \end{minipage}
+\end{figure}
 
 To better understand the forward noise process, we consider a graphical example.
 We can think of images and videos as points in high dimensional space. 
@@ -101,13 +145,13 @@ the image’s pixel intensity values, so in our representation we're considering
 2-pixel images.} we consider a 2D space and we consider that
 our dataset lives on a 1D spiral manifold.
 
-\begin{figure}[ht!]
-\begin{center}
-    \includegraphics[scale=0.4]{img/chap1/fig9_15}
-\end{center}
-\caption{The spiral dataset and the random walk.}
-\label{fig:fig9_15}
-\end{figure}
+%\begin{figure}[ht!]
+%\begin{center}
+%    \includegraphics[scale=0.3]{img/chap1/fig9_15}
+%\end{center}
+%\caption{The spiral dataset and the random walk.}
+%\label{fig:fig9_15}
+%\end{figure}
 
 When we add random noise to an image, we’re effectively
 changing each pixel’s value by a random amount.
@@ -117,7 +161,7 @@ our point goes on a random walk.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.4]{img/chap1/fig9_16}
+    \includegraphics[scale=0.3]{img/chap1/fig9_16}
 \end{center}
 \caption{The random walk applied to each point in the dataset.}
 \label{fig:fig9_16}
@@ -127,7 +171,13 @@ During training we're asking the model to reverse this forward noise process,
 but instead of training it to remove noise from images one step at a time, the model
 learns to predict the total noise added across the entire walk.
 
-% TODO: add image.
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.3]{img/chap1/fig9_18}
+\end{center}
+\caption{Predicting the total noise.}
+\label{fig:fig9_18}
+\end{figure}
 
 It turns out that we can prove that
 learning to predict the noise added in the final step of our walk
@@ -145,7 +195,13 @@ steps taken in our random walk.
 After training our model learns more coarse vector field
 for large values of $t$, and very refined structures as $t$ approaches zero.
 
-% TODO: add image.
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.3]{img/chap1/fig9_21}
+\end{center}
+\caption{The learned vector fields for different (normalized) values of the timestep $t$.}
+\label{fig:fig9_21}
+\end{figure}
 
 \subsection{Inference: generating an image}%
 \label{sub:Inference: generating an image}
@@ -157,30 +213,81 @@ image produced, but it isn't a rule, one should test different values and
 visually evaluate the quality of the results. 
 Algorithm~\ref{alg:sampling} shows the inference procedure.
 
-\begin{algorithm}
-\caption{Sampling}
-\label{alg:sampling}
-\footnotesize
-\begin{algorithmic}[1]
-\State $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ \Comment Noise sampling = Starting point
-\For{$t = T,\ldots,1$}
-    \State $\mathbf{z} \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ if $t > 1$, else $\mathbf{z} = \mathbf{0}$
-    \State $\displaystyle
-    \mathbf{x}_{t-1} =
-    \frac{1}{\sqrt{\alpha_t}}
-    \left(
-        \underbrace{\mathbf{x}_t}_{\text{Noiser image}}
-        -
-        \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}}
-        \underbrace{\epsilon_\theta(\mathbf{x}_t,t)}_{\text{Noise prediction}}
-    \right)
-    +
-    \underbrace{\sigma_t\mathbf{z}}_{\text{Random noise}}
-    $ \Comment Cleaner image
-\EndFor
-\State \textbf{return} $\mathbf{x}_0$
-\end{algorithmic}
-\end{algorithm}
+%\begin{algorithm}
+%\caption{Sampling}
+%\label{alg:sampling}
+%\footnotesize
+%\begin{algorithmic}[1]
+%\State $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ \Comment Noise sampling = Starting point
+%\For{$t = T,\ldots,1$}
+%    \State $\mathbf{z} \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ if $t > 1$, else $\mathbf{z} = \mathbf{0}$
+%    \State $\displaystyle
+%    \mathbf{x}_{t-1} =
+%    \frac{1}{\sqrt{\alpha_t}}
+%    \left(
+%        \underbrace{\mathbf{x}_t}_{\text{Noiser image}}
+%        -
+%        \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}}
+%        \underbrace{\epsilon_\theta(\mathbf{x}_t,t)}_{\text{Noise prediction}}
+%    \right)
+%    +
+%    \underbrace{\sigma_t\mathbf{z}}_{\text{Random noise}}
+%    $ \Comment Cleaner image
+%\EndFor
+%\State \textbf{return} $\mathbf{x}_0$
+%\end{algorithmic}
+%\end{algorithm}
+
+\begin{figure}[ht!]
+    \centering
+    \begin{minipage}[t]{0.58\textwidth}
+        \vspace{0pt}
+        \rule{\linewidth}{0.8pt}
+        \captionof{algorithm}{Sampling}
+        \vspace{5pt}
+        \hrule
+        \label{alg:sampling}
+        \footnotesize
+        \begin{algorithmic}[1]
+            \State $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0},\mathbf{I})$
+            \Comment{Noise sampling = Starting point}
+            \For{$t = T,\ldots,1$}
+            \State $\mathbf{z} \sim \mathcal{N}(\mathbf{0},\mathbf{I})$
+            if $t > 1$, else $\mathbf{z} = \mathbf{0}$
+            \State
+            \[
+                \begin{aligned}
+                    \mathbf{x}_{t-1}
+                 &=
+                 \frac{1}{\sqrt{\alpha_t}}
+                 \left(
+                     \underbrace{\mathbf{x}_t}_{\text{Noisy image}}
+                     -
+                     \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}}
+                     \underbrace{\epsilon_\theta(\mathbf{x}_t,t)}
+                     _{\text{Noise prediction}}
+                 \right)
+                 \\
+                 &\quad+
+                 \underbrace{\sigma_t\mathbf{z}}_{\text{Random noise}}
+                \end{aligned}
+            \]
+            \Comment{Cleaner image}
+            \EndFor
+            \State \textbf{return} $\mathbf{x}_0$
+        \end{algorithmic}
+        \vspace{2pt}
+        \hrule
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.38\textwidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\textwidth]{img/chap1/fig9_22}
+        \captionof{figure}{Prediction + noise.}
+        \label{fig:fig9_22}
+    \end{minipage}
+\end{figure}
 
 Consider again the example introduced in the previous subsection.
 Generating an image means sampling a random point in our 2D plane and then following
@@ -188,12 +295,18 @@ the vector field learned by our model during training.
 This process is repeated until our point land on the manifold of our training dataset and
 finally the resulting image is returned as output.
 
+%\begin{figure}[ht!]
+%\begin{center}
+%    \includegraphics[scale=0.35]{img/chap1/fig9_22}
+%\end{center}
+%\caption{Prediction + noise.}
+%\label{fig:fig9_22}
+%\end{figure}
+
 What's interesting is the addition of random noise during the generation.
 Adding random noise results in moving towards a random direction: during inference
 we move towards a combination of the prediction of our model and a random direction.
 The size of this random step comes down as $t$ approaches $0$.
-
-% TODO: add image.
 
 We can prove that, in practice, using the DDPM approach without the random step,
 the generated points end up close to the center or average of our training dataset.
@@ -212,10 +325,10 @@ In practice it turns out that the computation, the magnitude of the step sizes
 and especially how these step sizes vary throughout the reverse diffusion process 
 is critical.
 
-% TODO: add image.
-
-% MAP:
-%   1 -> CLIP text encoder for conditioning
-%   2 -> Forward diffusion process and backward process  (aka training e inferenza)
-%  [3 -> Conditioning and guidance (forse)]
-%   3 -> Latent Diffusion Models
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.35]{img/chap1/fig9_28}
+\end{center}
+\caption{DDPM vs DDIM.}
+\label{fig:fig9_28}
+\end{figure}
