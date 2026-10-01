@@ -7,7 +7,7 @@ needed to thoroughly understand this thesis.
 
 \section{Denoising Diffusion Probabilistic Models}%
 \label{sec:Diffusion Models}
-A family of generative models called denoising diffusion models are inspired 
+A family of generative models called denoising diffusion models~\cite{ho2020denoising} are inspired 
 by equilibrium thermodynamics. 
 In particular, a diffusion probabilistic model specifies a forward diffusion 
 phase in which the inputdata are progressively perturbed by adding Gaussian noise 
@@ -36,7 +36,7 @@ to generate an embedding vector, and then use the embedding
 vector to steer the diffusion process towards the image or video of
 what our prompt describes.
 A very simple and efficient text encoder can be obtained from the \textbf{CLIP}
-model, developed by a team at OpenAI and trained on a dataset of 
+model~\cite{radford2021learning}, developed by a team at OpenAI and trained on a dataset of 
 400 million image/caption pairs scraped from the internet.
 
 CLIP is composed of two models, one that processes text, and one that
@@ -284,7 +284,7 @@ Algorithm~\ref{alg:sampling} shows the inference procedure.
         \vspace{0pt}
         \centering
         \includegraphics[width=\textwidth]{img/chap1/fig9_22}
-        \captionof{figure}{Prediction + noise.}
+        \captionof{figure}{Computing $x_{t-1}$ (red dot) starting from $x_t$ (black dot).}
         \label{fig:fig9_22}
     \end{minipage}
 \end{figure}
@@ -318,7 +318,7 @@ To solve this limitation a team of Google showed that it's possible to generate
 high quality images without adding random noise at all during the generation
 process. With this solution, the number of steps required has been drastically reduced.
 
-This approach is called DDIM and uses the same generation algorithm that DDPM
+This approach is called DDIM~\cite{song2020denoising} and uses the same generation algorithm that DDPM
 uses, but without the random noise step and with a smaller step size associated
 to the step predicted by our trained model.
 In practice it turns out that the computation, the magnitude of the step sizes
@@ -331,4 +331,249 @@ is critical.
 \end{center}
 \caption{DDPM vs DDIM.}
 \label{fig:fig9_28}
+\end{figure}
+
+\section{Latent Diffusion Models}%
+\label{sec:Latent Diffusion Models}
+The diffusion models described so far run directly in the pixel space.
+This is a problem, because a high-resolution image contains many dimensions that
+carry no semantic information (small texture details, noise, and so on), and the
+denoiser must be evaluated on all of them at every step.
+As a result, both training and sampling are slow and expensive.
+A \emph{Latent Diffusion Model} (LDM)~\cite{rombach2022high} solves this problem by
+moving the diffusion process to a smaller latent space.
+
+\subsection{The Latent Diffusion Model}%
+\label{sub:The Latent Diffusion Model}
+The idea is to split the training into two stages.
+
+\paragraph{Train the autoencoder}%
+\label{par:Train the autoencoder}
+In the first stage, an autoencoder is trained to compress an image $\mathbf x$ into
+a latent tensor $\mathbf z = E(\mathbf x)$, and to reconstruct the image as
+$\tilde{\mathbf x} = D(\mathbf z) = D(E(\mathbf x))$.
+The encoder reduces the spatial size by a factor $f$, so the latent $\mathbf z$ is
+much smaller than $\mathbf x$ but still keeps the important information.
+The goal of this first stage is only \emph{perceptual compression}: it removes the
+details that a human cannot perceive, while preserving the semantic content.
+
+\paragraph{Train the diffusion backbone}%
+\label{par:Train the diffusion backbone}
+In the second stage, the diffusion model is trained entirely in the latent space, while
+the autoencoder is frozen: its weights don't change. 
+The objective is the same denoising loss seen before (Algorithm~\ref{alg:train}), 
+but it is now computed on the latent space:
+\begin{equation}
+    \label{eq:ldm-loss}
+    \mathcal{L}_{\mathrm{LDM}}
+    = \mathbb{E}_{E(\mathbf x),\, \pmb\epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I),\, t}
+    \left[
+        \left\|
+            \pmb\epsilon - \pmb\epsilon_\theta(\mathbf z_t, t)
+        \right\|_2^2
+    \right],
+\end{equation}
+where $\mathbf z_t$ is the noisy version of the latent tensor at time step $t$.
+At generation time, we sample a latent from the latent diffusion process and decode
+it into an image with a single pass through $D$.
+
+%A key difference with previous latent generative models is how the latent space
+%is used.
+%Autoregressive transformers such as DALL-E~\cite{ramesh2021zero} and
+%VQGAN~\cite{esser2021taming} flatten the latent into a one-dimensional sequence and
+%need very strong compression, losing the spatial structure.
+%LDMs instead keep the two-dimensional structure of the latent and use a UNet with
+%convolutional layers, which is a natural fit for images.
+%Moreover, models like LSGM~\cite{vahdat2021score} train the autoencoder and the
+%generative model together and must balance reconstruction against generation;
+%LDMs use a fixed pretrained autoencoder and avoid this trade-off.
+
+The main advantage of this approach is that the autoencoder is trained only 
+once and can be reused for many diffusion models and tasks.
+Moreover the diffusion model works in a low-dimensional space, so it can focus on the
+semantic content and both training and inference become much cheaper, without
+losing image quality.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=0.5\textwidth]{img/chap1/ldm_architecture}
+\end{center}
+\caption{Architecture of a latent diffusion model (Stable Diffusion 1.5). 
+A pretrained encoder $E$ maps the image to a latent tensor $\mathbf z$; 
+the diffusion process (a denoising UNet) runs in
+the latent space and is conditioned through cross-attention. The decoder $D$ maps the
+result back to the pixel space. Figure from~\cite{rombach2022high}.}
+\label{fig:sd15}
+\end{figure}
+
+\subsection{Stable Diffusion 1.5}%
+\label{sub:Stable Diffusion 1.5}
+Stable Diffusion is the public release of the LDM method, and version 1.5 is one of
+its checkpoints~\cite{rombach2022high}.
+Its pipeline is made of four parts: a variational autoencoder, a UNet denoiser, a
+text encoder, and a scheduler. Figure~\ref{fig:sd15} shows the overall architecture.
+
+\paragraph{Autoencoder}%
+\label{par:Autoencoder}
+The autoencoder is a KL-regularized VAE with downsampling
+factor $f = 8$ and $4$ latent channels. For example, an image of size
+$512 \times 512 \times 3$ is compressed to a latent of size $64 \times 64 \times 4$,
+which is about $48$ times smaller.
+
+\paragraph{UNet denoiser}%
+\label{par:UNet denoiser}
+The denoiser $\pmb\epsilon_\theta$ is a time-conditional UNet
+built from 2D convolutional layers, with self-attention and cross-attention blocks at
+several resolutions. It is the largest component of the model; the text-to-image LDM in
+the paper has $1.45$B parameters. Because the UNet is convolutional, the model can also
+be applied to larger images than those seen during training.
+
+\paragraph{Text encoder}%
+\label{par:Text encoder}
+The prompt $y$ is mapped by a domain-specific encoder
+$\tau_\theta$ to an intermediate representation $\tau_\theta(y)$.
+In the released Stable Diffusion 1.5 it is the frozen CLIP ViT-L/14 text encoder 
+described in the previous section.
+%TODO: add the link to the CLIP section.
+
+\paragraph{Scheduler}%
+\label{par:Scheduler}
+Training uses $1000$ diffusion steps with a linear noise schedule.
+At inference, a DDIM-like sampler is used, usually with only a few tens of steps, and
+classifier-free guidance~\cite{ho2022classifier} is applied to trade some diversity for
+a better adherence to the prompt.
+
+\paragraph{Conditioning via cross-attention.}%
+\label{par:Conditioning via cross-attention.}
+The cross-attention mechanism~\cite{vaswani2017attention} 
+lets the model condition the generation on the text.
+For each intermediate feature map $\phi_i(\mathbf z_t)$ of the UNet, we build queries
+from the image and keys and values from the text:
+\begin{equation}
+    \label{eq:qkv}
+    Q = W_Q^{(i)} \phi_i(\mathbf z_t), \quad
+    K = W_K^{(i)} \tau_\theta(y), \quad
+    V = W_V^{(i)} \tau_\theta(y),
+\end{equation}
+where $W_Q^{(i)}$, $W_K^{(i)}$ and $W_V^{(i)}$ are learnable projection matrices.
+The attention is then computed as:
+\begin{equation}
+    \label{eq:cross-attention}
+    \mathrm{Attention}(Q, K, V)
+    = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d}}\right) V .
+\end{equation}
+The attention weights say how much each spatial position of the image should look at
+each token of the prompt.
+In this way the text can steer the generation: each region of the image takes the
+information related to the words that describe it.
+The mechanism is general, because we only need to change $\tau_\theta$ to condition on
+a different modality (for example semantic maps or bounding boxes).
+Both $\tau_\theta$ and $\pmb\epsilon_\theta$ are optimized jointly with the conditional
+loss:
+\begin{equation}
+    \label{eq:ldm-cond-loss}
+    \mathcal{L}_{\mathrm{LDM}}
+    = \mathbb{E}_{E(\mathbf x),\, y,\, \pmb\epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I),\, t}
+    \left[
+        \left\|
+            \pmb\epsilon - \pmb\epsilon_\theta(\mathbf z_t, t, \tau_\theta(y))
+        \right\|_2^2
+    \right].
+\end{equation}
+
+\subsection{Instruct-Pix2Pix}%
+\label{sub:Instruct-Pix2Pix}
+Stable Diffusion can generate an image from a text description, but it cannot edit an
+existing image from a short instruction.
+The goal of Instruct-Pix2Pix~\cite{brooks2023instructpix2pix} is exactly this task:
+given an input image and a written instruction (for example ``add fireworks to the
+sky''), the model must produce the edited image.
+Existing editing methods usually need a full caption of the input and output images, a
+user-drawn mask, or a per-example inversion or fine-tuning step.
+Instruct-Pix2Pix instead performs the edit directly in a single forward pass, and it
+generalizes to real images and to instructions written by humans.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=\textwidth]{img/chap1/ip2p_method}
+\end{center}
+\caption{Overview of Instruct-Pix2Pix. Figure from~\cite{brooks2023instructpix2pix}.}
+\label{fig:ip2p-method}
+\end{figure}
+
+\paragraph{Dataset generation}%
+\label{par:Dataset generation}
+There is no large dataset of
+(image, instruction, edited image) triplets, so the authors generate one with two
+pretrained models.
+First, a language model (GPT-3~\cite{brown2020language}) is fine-tuned on only 700
+human-written examples.
+It then takes an image caption and produces an edit instruction together with the
+caption of the edited image (``photograph of a girl riding a horse'' $\rightarrow$
+``have her ride a dragon'' and ``photograph of a girl riding a dragon'').
+Second, Stable Diffusion, combined with Prompt-to-Prompt~\cite{hertz2022prompt},
+generates the two images from the two captions.
+Prompt-to-Prompt keeps the two generations similar by sharing the cross-attention
+weights for a fraction $p$ of the denoising steps.
+For each pair of captions, 100 image pairs are sampled with random $p$ and then
+filtered with a CLIP-based directional similarity score.
+The final dataset contains more than 450,000 examples.
+
+\paragraph{Conditioning mechanism}%
+\label{par:Conditioning mechanism}
+
+The model is a conditional latent diffusion model, so it extends
+the conditioning mechanism described above.
+The text instruction $c_T$ is passed through the same cross-attention layers that were
+originally used for the captions.
+The input image $c_I$ is compressed by the autoencoder to the latent $E(c_I)$, and this
+latent is concatenated with the noisy latent $\mathbf z_t$ at the input of the UNet.
+To do this, new input channels are added to the first convolutional layer, and their
+weights are initialized to zero.
+In this way the model starts exactly from the pretrained Stable Diffusion and learns to
+use the image conditioning during fine-tuning.
+The two conditionings are shown in Figure~\ref{fig:ip2p-method}.
+
+\paragraph{Training}%
+\label{par:Training}
+The editing model is initialized from the Stable Diffusion 1.5 weights and fine-tuned
+on this data for 10,000 steps at $256 \times 256$ resolution.
+Training uses the same latent denoising objective, now with both conditionings:
+\begin{equation}
+    \label{eq:ip2p-loss}
+    \mathcal{L}
+    = \mathbb{E}_{E(\mathbf x),\, E(c_I),\, c_T,\, \pmb\epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I),\, t}
+    \left[
+        \left\|
+            \pmb\epsilon - \pmb\epsilon_\theta(\mathbf z_t, t, E(c_I), c_T)
+        \right\|_2^2
+    \right].
+\end{equation}
+
+\paragraph{Guidance mechanism}%
+\label{par:Guidance mechanism}
+At inference time, classifier-free guidance~\cite{ho2022classifier}
+is applied separately to the two conditionings, using two scales $s_I$ and $s_T$.
+The scale $s_I$ controls how similar the output is to the input image, while $s_T$
+controls how strongly the model follows the instruction:
+\begin{equation}
+    \label{eq:ip2p-guidance}
+    \begin{aligned}
+        \tilde{\mathbf e}_\theta(\mathbf z_t, c_I, c_T)
+        =\;& \mathbf e_\theta(\mathbf z_t, \emptyset, \emptyset) \\
+        &+ s_I \left( \mathbf e_\theta(\mathbf z_t, c_I, \emptyset)
+            - \mathbf e_\theta(\mathbf z_t, \emptyset, \emptyset) \right) \\
+        &+ s_T \left( \mathbf e_\theta(\mathbf z_t, c_I, c_T)
+            - \mathbf e_\theta(\mathbf z_t, c_I, \emptyset) \right).
+    \end{aligned}
+\end{equation}
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=\textwidth]{img/chap1/ip2p_example_mediums}
+\end{center}
+\caption{Starting from the input image (left), Instruct-Pix2Pix follows the instruction and
+renders the portrait as a realistic photo (center) or as a 3D model (right).
+Figure from~\cite{brooks2023instructpix2pix}.}
+\label{fig:ip2p-example-mediums}
 \end{figure}
