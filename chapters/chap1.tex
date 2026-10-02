@@ -580,13 +580,23 @@ controls how strongly the model follows the instruction:
             - \mathbf e_\theta(\mathbf z_t, c_I, \emptyset) \right).
     \end{aligned}
 \end{equation}
+Figure~\ref{fig:ip2p-guidance} shows how $s_I,s_T$ influence the output.
+
+%\begin{figure}[ht!]
+%\begin{center}
+%    \includegraphics[width=\textwidth]{img/chap1/ip2p_example_mediums}
+%\end{center}
+%\caption{Starting from the input image (left), Instruct-Pix2Pix follows the instruction and
+%renders the portrait as a realistic photo (center) or as a 3D model (right).
+%Figure from~\cite{brooks2023instructpix2pix}.}
+%\label{fig:ip2p-example-mediums}
+%\end{figure}
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[width=\textwidth]{img/chap1/ip2p_example_mediums}
+    \includegraphics[width=0.5\textwidth]{img/chap1/ip2p_guidance}
 \end{center}
-\caption{Starting from the input image (left), Instruct-Pix2Pix follows the instruction and
-renders the portrait as a realistic photo (center) or as a 3D model (right).
+\caption{Classifier-free guidance weights effect on the same input image and prompt. 
 Figure from~\cite{brooks2023instructpix2pix}.}
-\label{fig:ip2p-example-mediums}
+\label{fig:ip2p-guidance}
 \end{figure}
