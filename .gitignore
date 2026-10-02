@@ -1,2 +1,9 @@
 latex_out/
 .DS_Store
+.venv/
+__pycache__/
+*.pyc
+src
+uv.lock
+.python-version
+pyproject.toml
