@@ -1,9 +1,8 @@
 %!TEX root = ../main.tex
 
-\chapter{Theory Background}%
-\label{cha:Theory Background}
-In this chapter, we will dive into all theoretical prerequisites 
-needed to thoroughly understand this thesis.
+\chapter{Diffusion Models}%
+\label{cha:Diffusion Models}
+In this chapter we introduce how diffusion models works.
 
 \section{Denoising Diffusion Probabilistic Models}%
 \label{sec:Diffusion Models}
@@ -27,43 +26,21 @@ Step 4 is repeated a certain amount of times (called \emph{denoising steps}): at
 image produced is given as input to the backbone and the overall process reduces the
 overall noise of the image until we get a clear output that represents our input prompt.
 
-% TODO: put an image with the main components.
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=0.8\textwidth]{img/chap1/diff_scheme}
+\end{center}
+\caption{Example of a diffusion pipeline.}
+\label{fig:diff_scheme}
+\end{figure}
 
-\subsection{CLIP text encoder}%
-\label{sub:CLIP text encoder}
-The high level idea here is that we would pass in some text into the text encoder
-to generate an embedding vector, and then use the embedding
-vector to steer the diffusion process towards the image or video of
-what our prompt describes.
-A very simple and efficient text encoder can be obtained from the \textbf{CLIP}
-model~\cite{radford2021learning}, developed by a team at OpenAI and trained on a dataset of 
-400 million image/caption pairs scraped from the internet.
-
-CLIP is composed of two models, one that processes text, and one that
-process images. The output of each model is a vector of length 512, and the
-central idea is that the vectors for a given image and its caption should be
-similar.
-
-% TODO: add an image.
-
-The text and image encoders are trained using a \emph{contrastive learning} approach:
-the training objective seeks to maximize the similarity between corresponding 
-image caption pairs while simultaneously minimizing the similarity between non-corresponding
-image caption pairs.
-As a result CLIP learns a powerful shared representation of image and text.
-
-% TODO: add an image.
-
-As mentioned, we're only interested in the CLIP text encoder:
-the encoded input prompt
-is used as a conditioning vector for the image generation pipeline.
-In general, there exists a variety of ways we can pass
-in the text vector into the diffusion model: some approaches
-use a mechanism called \emph{cross-attention} to couple image and
-text information, other approaches simply add or append the
-embedded text vector to the diffusion model’s input, and some
-approaches pass in the text information in multiple ways at
-once.
+Figure~\ref{fig:diff_scheme} shows an high level view of a diffusion model pipeline.
+In this representation we're assuming that our model takes as input the output of
+a text encoder.
+We say that the diffusion model is \emph{conditioned} on the input text, meaning that
+the output produced will make use of the input information.
+In general diffusion models can be conditioned by any kind of data, usually images
+and text.
 
 \subsection{Training procedure}%
 \label{sub:Training procedure}
@@ -94,7 +71,7 @@ Algorithm~\ref{alg:train} shows the training procedure.
 
 \begin{figure}[ht!]
     \centering
-    \begin{minipage}[t]{0.58\textwidth}
+    \begin{minipage}[t]{0.45\textwidth}
         \vspace{0pt}
         \rule{\textwidth}{0.8pt}
         \captionof{algorithm}{Training}
@@ -105,7 +82,6 @@ Algorithm~\ref{alg:train} shows the training procedure.
         \begin{algorithmic}[1]
             \Repeat
                 \State $\mathbf x_0 \sim q(\mathbf x_0)$
-                    \Comment{Sample from data distribution}
                 \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
                 \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$
                     \Comment{Noise sampling}
@@ -127,10 +103,10 @@ Algorithm~\ref{alg:train} shows the training procedure.
         \hrule
     \end{minipage}
     \hfill
-    \begin{minipage}[t]{0.38\textwidth}
+    \begin{minipage}[t]{0.45\textwidth}
         \vspace{0pt}
         \centering
-        \includegraphics[width=\textwidth]{img/chap1/fig9_15}
+        \includegraphics[width=0.8\textwidth]{img/chap1/fig9_15}
         \captionof{figure}{The spiral dataset and the random walk.}
         \label{fig:fig9_15}
     \end{minipage}
@@ -153,19 +129,19 @@ our dataset lives on a 1D spiral manifold.
 %\label{fig:fig9_15}
 %\end{figure}
 
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.35]{img/chap1/fig9_16}
+\end{center}
+\caption{The random walk applied to each point in the dataset.}
+\label{fig:fig9_16}
+\end{figure}
+
 When we add random noise to an image, we’re effectively
 changing each pixel’s value by a random amount.
 Graphically, adding the noise, is equivalent to taking a step 
 in a randomly chosen direction: as we add more and more noise to our image,
 our point goes on a random walk.
-
-\begin{figure}[ht!]
-\begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_16}
-\end{center}
-\caption{The random walk applied to each point in the dataset.}
-\label{fig:fig9_16}
-\end{figure}
 
 During training we're asking the model to reverse this forward noise process, 
 but instead of training it to remove noise from images one step at a time, the model
@@ -175,7 +151,7 @@ learns to predict the total noise added across the entire walk.
 \begin{center}
     \includegraphics[scale=0.3]{img/chap1/fig9_18}
 \end{center}
-\caption{Predicting the total noise.}
+\caption{The model is trained to predict the total noise added (blue arrow).}
 \label{fig:fig9_18}
 \end{figure}
 
@@ -197,7 +173,7 @@ for large values of $t$, and very refined structures as $t$ approaches zero.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_21}
+    \includegraphics[scale=0.35]{img/chap1/fig9_21}
 \end{center}
 \caption{The learned vector fields for different (normalized) values of the timestep $t$.}
 \label{fig:fig9_21}
@@ -250,7 +226,7 @@ Algorithm~\ref{alg:sampling} shows the inference procedure.
         \footnotesize
         \begin{algorithmic}[1]
             \State $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0},\mathbf{I})$
-            \Comment{Noise sampling = Starting point}
+            \Comment{Starting point}
             \For{$t = T,\ldots,1$}
             \State $\mathbf{z} \sim \mathcal{N}(\mathbf{0},\mathbf{I})$
             if $t > 1$, else $\mathbf{z} = \mathbf{0}$
@@ -333,6 +309,42 @@ is critical.
 \label{fig:fig9_28}
 \end{figure}
 
+\subsection{CLIP text encoder}%
+\label{sub:CLIP text encoder}
+The high level idea here is that we would pass in some text into the text encoder
+to generate an embedding vector, and then use the embedding
+vector to steer the diffusion process towards the image or video of
+what our prompt describes.
+A very simple and efficient text encoder can be obtained from the CLIP
+model~\cite{radford2021learning}, developed by a team at OpenAI and trained on a dataset of 
+400 million image/caption pairs scraped from the internet.
+
+CLIP is composed of two models, one that processes text, and one that
+process images. The output of each model is a vector of length 512, and the
+central idea is that the vectors for a given image and its caption should be
+similar.
+
+% TODO: add an image.
+
+The text and image encoders are trained using a \emph{contrastive learning} approach:
+the training objective seeks to maximize the similarity between corresponding 
+image caption pairs while simultaneously minimizing the similarity between non-corresponding
+image caption pairs.
+As a result CLIP learns a powerful shared representation of image and text.
+
+% TODO: add an image.
+
+As mentioned, we're only interested in the CLIP text encoder:
+the encoded input prompt is used as a conditioning vector 
+for the image generation pipeline.
+In general, there exists a variety of ways we can pass
+in the text vector into the diffusion model: some approaches
+use a mechanism called \emph{cross-attention} to couple image and
+text information, other approaches simply add or append the
+embedded text vector to the diffusion model’s input, and some
+approaches pass in the text information in multiple ways at
+once.
+
 \section{Latent Diffusion Models}%
 \label{sec:Latent Diffusion Models}
 The diffusion models described so far run directly in the pixel space.
@@ -365,7 +377,7 @@ The objective is the same denoising loss seen before (Algorithm~\ref{alg:train})
 but it is now computed on the latent space:
 \begin{equation}
     \label{eq:ldm-loss}
-    \mathcal{L}_{\mathrm{LDM}}
+    \Lloss_{\mathrm{LDM}}
     = \mathbb{E}_{E(\mathbf x),\, \pmb\epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I),\, t}
     \left[
         \left\|
@@ -396,13 +408,10 @@ losing image quality.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[width=0.5\textwidth]{img/chap1/ldm_architecture}
+    \includegraphics[width=0.7\textwidth]{img/chap1/ldm_architecture}
 \end{center}
 \caption{Architecture of a latent diffusion model (Stable Diffusion 1.5). 
-A pretrained encoder $E$ maps the image to a latent tensor $\mathbf z$; 
-the diffusion process (a denoising UNet) runs in
-the latent space and is conditioned through cross-attention. The decoder $D$ maps the
-result back to the pixel space. Figure from~\cite{rombach2022high}.}
+Figure from~\cite{rombach2022high}.}
 \label{fig:sd15}
 \end{figure}
 
@@ -472,7 +481,7 @@ Both $\tau_\theta$ and $\pmb\epsilon_\theta$ are optimized jointly with the cond
 loss:
 \begin{equation}
     \label{eq:ldm-cond-loss}
-    \mathcal{L}_{\mathrm{LDM}}
+    \Lloss_{\mathrm{LDM}}
     = \mathbb{E}_{E(\mathbf x),\, y,\, \pmb\epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I),\, t}
     \left[
         \left\|
@@ -483,11 +492,15 @@ loss:
 
 \subsection{Instruct-Pix2Pix}%
 \label{sub:Instruct-Pix2Pix}
-Stable Diffusion can generate an image from a text description, but it cannot edit an
-existing image from a short instruction.
-The goal of Instruct-Pix2Pix~\cite{brooks2023instructpix2pix} is exactly this task:
-given an input image and a written instruction (for example ``add fireworks to the
-sky''), the model must produce the edited image.
+Instruct-Pix2Pix~\cite{brooks2023instructpix2pix} introduce an image conditioning
+mechanism to a Stable Diffusion model.
+Using such model we're able to edit an existing image:
+given an input image and a written instruction, the model must produce the edited image.
+The generated image must be highly faithful to the input image; 
+only the changes requested in the prompt should be made.
+Figure~\ref{fig:ip2p-method} (on the right) shows an example of editing prompt and
+expected output.
+
 Existing editing methods usually need a full caption of the input and output images, a
 user-drawn mask, or a per-example inversion or fine-tuning step.
 Instruct-Pix2Pix instead performs the edit directly in a single forward pass, and it
@@ -503,27 +516,27 @@ generalizes to real images and to instructions written by humans.
 
 \paragraph{Dataset generation}%
 \label{par:Dataset generation}
-There is no large dataset of
-(image, instruction, edited image) triplets, so the authors generate one with two
-pretrained models.
-First, a language model (GPT-3~\cite{brown2020language}) is fine-tuned on only 700
-human-written examples.
-It then takes an image caption and produces an edit instruction together with the
-caption of the edited image (``photograph of a girl riding a horse'' $\rightarrow$
-``have her ride a dragon'' and ``photograph of a girl riding a dragon'').
-Second, Stable Diffusion, combined with Prompt-to-Prompt~\cite{hertz2022prompt},
-generates the two images from the two captions.
-Prompt-to-Prompt keeps the two generations similar by sharing the cross-attention
-weights for a fraction $p$ of the denoising steps.
-For each pair of captions, 100 image pairs are sampled with random $p$ and then
-filtered with a CLIP-based directional similarity score.
+Instruct-Pix2Pix was trained on a dataset composed by triplets of
+\texttt{(image, instruction, edited image)}.
+The dataset was generated with the following pipeline:
+\begin{enumerate}
+    \item A language model (GPT-3~\cite{brown2020language}) is fine-tuned on 700 
+        human-written examples. It then takes an image caption and 
+        produces an edit instruction together with the caption of the edited image.
+    \item Stable Diffusion combined with Prompt-to-Prompt~\cite{hertz2022prompt}, 
+        generates the two images from the two captions.
+        Prompt-to-Prompt keeps the two generations similar by sharing the cross-attention
+        weights for a fraction $p$ of the denoising steps. % TODO: need to check were it comes from.
+    \item For each pair of captions, 100 image pairs are sampled with random $p$ and then
+        filtered with a CLIP-based directional similarity score.
+\end{enumerate}
 The final dataset contains more than 450,000 examples.
+Figure~\ref{fig:ip2p-method} (on the left) shows the high level view of the
+dataset generation pipeline.
 
 \paragraph{Conditioning mechanism}%
 \label{par:Conditioning mechanism}
-
-The model is a conditional latent diffusion model, so it extends
-the conditioning mechanism described above.
+The generation process is conditioned on both the input text and the input image.
 The text instruction $c_T$ is passed through the same cross-attention layers that were
 originally used for the captions.
 The input image $c_I$ is compressed by the autoencoder to the latent $E(c_I)$, and this
@@ -532,16 +545,16 @@ To do this, new input channels are added to the first convolutional layer, and t
 weights are initialized to zero.
 In this way the model starts exactly from the pretrained Stable Diffusion and learns to
 use the image conditioning during fine-tuning.
-The two conditionings are shown in Figure~\ref{fig:ip2p-method}.
 
 \paragraph{Training}%
 \label{par:Training}
-The editing model is initialized from the Stable Diffusion 1.5 weights and fine-tuned
-on this data for 10,000 steps at $256 \times 256$ resolution.
-Training uses the same latent denoising objective, now with both conditionings:
+The model is initialized from the Stable Diffusion 1.5 weights and fine-tuned
+on the generated dataset for 10,000 steps at $256 \times 256$ resolution.
+The loss function used is the one introduced for Stable Diffusion (equation~\ref{eq:ldm-cond-loss})
+but with both conditionings:
 \begin{equation}
     \label{eq:ip2p-loss}
-    \mathcal{L}
+    \Lloss
     = \mathbb{E}_{E(\mathbf x),\, E(c_I),\, c_T,\, \pmb\epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I),\, t}
     \left[
         \left\|
