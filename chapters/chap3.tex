@@ -1,0 +1,317 @@
+%!TEX root = ../main.tex
+
+\chapter{Fine-Tuning and Alignment}%
+\label{cha:Fine-Tuning and Alignment}
+
+\section{Introduction to fine-tuning}%
+\label{sec:Introduction to fine-tuning}
+Fine-tuning is the process of adapting a pretrained model to a specific downstream
+task or domain by training it on a smaller, task-specific dataset.
+During pretraining, the model learns general representations from a large amount of
+generic data; fine-tuning then reuses this knowledge instead of learning from scratch.
+This two-stage approach (pretrain, then fine-tune) is standard in natural language
+processing, where models such as BERT~\cite{devlin2019bert} are pretrained once and
+then fine-tuned on each task.
+Fine-tuning is usually much cheaper than training from scratch, because it requires
+less data and less computation~\cite{zhuang2021comprehensive}.
+We can distinguish between 
+\begin{itemize}
+    \item \emph{full fine-tuning}, where all the weights of the network are updated, and 
+    \item \emph{parameter-efficient fine-tuning}, where only a small part of the parameters is trained.
+\end{itemize}
+
+\paragraph{Fine-tuning large language models}
+Fine-tuning is especially important for large language models (LLMs).
+These models are pretrained on a very large text corpus with a generic objective,
+predicting the next token.
+In this way they learn language, facts and reasoning patterns~\cite{brown2020language},
+but they are not necessarily good at following instructions, answering in a helpful
+way, or working in a specific domain.
+Fine-tuning is used to close this gap.
+For example, a model can be adapted to a specialized domain,
+or it can be trained on pairs of instructions and correct answers, a procedure called
+\emph{instruction tuning}~\cite{wei2022finetuned,ouyang2022training}, so that it learns
+to follow instructions.
+This is also the first step on top of which preference alignment is built, as we will
+see later.
+
+\paragraph{Parameter-efficient fine-tuning}
+Full fine-tuning of an LLM means updating billions of parameters.
+This is expensive in terms of GPU memory and training time, and it produces a new copy
+of the whole model for every task.
+For this reason, parameter-efficient fine-tuning (PEFT) methods have become popular.
+The idea is to freeze the pretrained model and train only a small number of parameters,
+which reduces the cost and the size of the resulting checkpoints.
+Two well-known families of PEFT methods are \emph{adapters}~\cite{houlsby2019parameter}
+and \emph{LoRA}~\cite{hu2022lora}, and they are different techniques.
+Adapters are small bottleneck modules inserted inside the Transformer layers, and only
+these modules are trained.
+LoRA instead represents the update of a weight matrix as the product of two much
+smaller matrices, and trains only those.
+LoRA has become very popular because the small matrices can be merged into the original
+weights, so it adds no computation at inference time, and it produces small
+checkpoints that are easy to share and combine.
+The same idea is now widely used to adapt diffusion models, for example to personalize
+Stable Diffusion~\cite{rombach2022high}.
+
+\paragraph{From fine-tuning to alignment}
+Fine-tuning teaches a model how to perform a task, but it does not directly tell the
+model which behaviour humans prefer.
+This is the goal of \emph{alignment}, where the model is optimized to follow human
+preferences, for example to be helpful and harmless.
+The most common methods were first developed for LLMs: reinforcement learning from
+human feedback (RLHF)~\cite{christiano2017deep,ouyang2022training} and, more recently,
+direct preference optimization (DPO)~\cite{rafailov2023direct}.
+In this thesis, these ideas are applied to diffusion models, and the rest of the
+chapter shows how.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.35]{img/chap3/rlhf}
+\end{center}
+\caption{High level view of RLHF.}
+\label{fig:rlhf}
+\end{figure}
+
+\section{Preference-based Alignment}%
+\label{sec:Preference-based Alignment}
+In the previous section we saw how fine-tuning adapts a model using demonstrations,
+that is, examples of the desired output.
+A different and often more practical source of supervision is \emph{human preferences}:
+instead of writing the correct answer, a human simply compares two responses and says
+which one is better.
+Comparisons are easier and cheaper to collect than complete demonstrations, and they
+can capture qualities that are hard to describe explicitly, such as helpfulness or
+writing style.
+The classic way to learn from this signal is reinforcement learning from human
+feedback (RLHF)~\cite{christiano2017deep,stiennon2020learning,ouyang2022training},
+which is usually divided into three stages:
+\begin{enumerate}
+    \item supervised fine-tuning (SFT) of a pretrained model on demonstrations;
+    \item training a \emph{reward model} to predict the human preference from comparisons;
+    \item optimizing the model with reinforcement learning against this reward model, where 
+        the model being optimized is called the \emph{policy} $\pi_\theta$.
+\end{enumerate}
+To avoid drifting too far from the pretrained model and producing unnatural text, the
+optimization includes a penalty on the divergence from a fixed \emph{reference policy}
+$\pi_{\mathrm{ref}}$ (typically the SFT model).
+The objective is:
+\begin{equation}
+    \label{eq:rlhf-objective}
+    \argmax_{\pi_\theta}\;
+    \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta(\cdot \mid x)}
+    \left[
+        r(x,y)
+        - \beta\,
+        \log \frac{\pi_\theta(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)}
+    \right],
+\end{equation}
+where $x$ is a prompt, $y$ is a generated response, $r$ is the reward model and
+$\beta$ controls how strongly the policy is kept close to the reference.
+Figure~\ref{fig:rlhf} shows a simple scheme that summarizes how RLHF works.
+
+\subsection{Proximal Policy Optimization (PPO)}
+The reinforcement learning step of RLHF is usually performed with Proximal Policy
+Optimization (PPO)~\cite{schulman2017proximal}.
+PPO is a policy-gradient method: it tries to increase the probability of the actions
+that received a positive reward and to decrease the probability of the others.
+The main idea is to limit how much the policy changes in a single update, so that
+training remains stable.
+In this setting an action is the generation of one token, and the reward is given by
+the reward model at the end of the response, with a small KL penalty added at every
+token to keep the model near the reference.
+PPO also needs a value network to estimate how good each action is.
+Therefore, during training it keeps four models in memory: the policy, the reference,
+the reward model and the value network.
+The data needed are different at each stage: demonstrations for the SFT model,
+preference comparisons for the reward model, and a collection of prompts from which
+the policy generates new responses during training.
+
+% TODO: put image with the scheme.
+
+\paragraph{Why DPO is preferred}
+Although PPO gives good results, it is complex and expensive.
+It requires training a separate reward model, keeping four models in memory, sampling
+new responses at every step, and tuning many hyperparameters; moreover, the training
+is often unstable.
+Direct Preference Optimization (DPO)~\cite{rafailov2023direct} avoids all of this.
+It removes both the reward model and the reinforcement learning loop, and it optimizes
+the policy directly on the preference data with a simple objective, similar to a
+supervised classification loss.
+For this reason DPO is now often preferred over PPO in practice.
+
+\subsection{Direct Preference Optimization (DPO)}
+The starting point of DPO is the same objective as Equation~\eqref{eq:rlhf-objective}.
+The key observation is that its optimal solution can be written in closed form:
+\begin{equation}
+    \label{eq:dpo-optimal}
+    \pi_\theta(y \mid x)
+    \;\propto\;
+    \pi_{\mathrm{ref}}(y \mid x)\,
+    \exp\!\left(\frac{r(x,y)}{\beta}\right).
+\end{equation}
+This expression can be inverted to obtain the reward as a function of the policy:
+\begin{equation}
+    \label{eq:dpo-implicit-reward}
+    r(x,y)
+    =
+    \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)}
+    + \beta \log Z(x),
+\end{equation}
+where $Z(x)$ is a normalization term that depends only on the prompt.
+Equation~\eqref{eq:dpo-implicit-reward} is called the \emph{implicit reward}: it shows
+that the policy itself can be seen as a reward model, so the explicit reward model is
+not needed.
+If we substitute this reward into the Bradley-Terry model of preferences
+~\cite{bradley1952rank}, the term $Z(x)$ cancels out, because it is the same for both
+responses.
+This leads to the DPO loss:
+\begin{equation}
+    \label{eq:dpo-loss}
+    \mathcal{L}_{\mathrm{DPO}}
+    =
+    -\,\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}}
+    \left[
+        \log \sigma\!\left(
+            \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)}
+            -
+            \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}
+        \right)
+    \right],
+\end{equation}
+where $y_w$ is the preferred (winning) response, $y_l$ is the dispreferred (losing)
+one, and $\sigma$ is the logistic function.
+The loss has a simple meaning: it increases the log-probability of the preferred
+response and decreases the log-probability of the dispreferred one, both compared to
+the reference model.
+In this way the reference model acts as an anchor, and $\beta$ controls how far the
+policy is allowed to move away from it.
+
+\paragraph{Training with DPO}
+Training with DPO is much simpler than PPO.
+The policy is initialized from the SFT model, a frozen copy of it is kept as the
+reference $\pi_{\mathrm{ref}}$, and the parameters are updated with the loss of
+Equation~\eqref{eq:dpo-loss}.
+No reward model is trained and no new responses are generated during training: the
+model is trained offline, like in standard supervised learning.
+The data needed is a dataset of triples $(x, y_w, y_l)$, that is a prompt with a
+preferred and a dispreferred response.
+These are exactly the preference comparisons that RLHF uses to train the reward model,
+so the same data can be reused.
+
+\section{Preference Alignment for Diffusion Models}%
+\label{sec:Preference Alignment for Diffusion Models}
+Text-to-image diffusion models are trained with the diffusion objective on very large
+datasets of text-image pairs.
+Even if the generated images are of high quality, the model is not directly optimized
+to produce the images that humans prefer.
+The common solution is to fine-tune the model on a curated dataset of high-quality
+images, but this does not use any explicit information about human preferences.
+In the previous section we saw that DPO can align a language model to preferences in a
+simple and stable way, so it is natural to try the same idea on diffusion models.
+The obstacle is that DPO needs the likelihood of the generated data under the model.
+For a language model this quantity is easy to compute, because a sentence is a sequence
+of tokens and its probability is the product of the token probabilities.
+For a diffusion model this is not true: the probability of an image
+$p_\theta(x_0 \mid c)$ requires integrating over all the intermediate noisy images
+$x_1, \dots, x_T$ of the diffusion path, so it is intractable.
+The method presented in this section, called Diffusion-DPO~\cite{wallace2023diffusion},
+solves this problem and adapts DPO to diffusion models.
+
+\subsection{From DPO to Diffusion-DPO}
+The starting point is the same KL-regularized objective used for LLMs
+(equation~\ref{eq:rlhf-objective}), but now defined
+on the whole diffusion path $x_{0:T} = (x_0, x_1, \dots, x_T)$:
+\begin{equation}
+    \label{eq:diffusion-rlhf-objective}
+    \max_{p_\theta}\;
+    \mathbb{E}_{c,\, x_{0:T} \sim p_\theta}
+    \left[
+        r(c, x_0)
+        - \beta\,
+        \log \frac{p_\theta(x_{0:T} \mid c)}{p_{\mathrm{ref}}(x_{0:T} \mid c)}
+    \right],
+\end{equation}
+where $c$ is the text prompt and $r$ is the reward model.
+The reward is defined on the final image $x_0$, while the KL term keeps the whole
+reverse (denoising) process close to the reference process.
+As in standard DPO, the optimal solution of this objective can be written in closed
+form and inverted to express the reward in terms of the policy.
+Substituting this reward into the Bradley-Terry preference model gives a DPO-like loss,
+but defined on the full path $x_{0:T}$.
+This loss contains expectations over the reverse process of the diffusion model, which
+are intractable to sample and would require all $T$ denoising steps.
+To make the objective tractable, the authors use the evidence lower bound (ELBO) of the
+diffusion model, apply Jensen's inequality to move the expectation inside the logarithm,
+and approximate the reverse process with the forward noise process $q$.
+After some algebra, all the intermediate steps cancel out and only the noise predictions
+of the policy and of the reference model remain.
+
+\subsection{The Diffusion-DPO loss}
+The final loss compares the denoising error of the policy with the denoising error of
+the reference model, on a pair of preferred and dispreferred images:
+\begin{equation}
+    \label{eq:diffusion-dpo-loss}
+    \Lloss(\theta)
+    =
+    -\,\mathbb{E}_{(x_0^w, x_0^l),\, t,\, x_t^w,\, x_t^l}
+    \left[
+        \log \sigma\!\left(
+            -\beta T\, \omega(\lambda_t)\,
+            \left( \Delta_\theta^w - \Delta_\theta^l \right)
+        \right)
+    \right],
+\end{equation}
+where $\sigma$ is the logistic function and, for each sample $\ast \in \{w, l\}$,
+\begin{equation}
+    \label{eq:diffusion-dpo-delta}
+    \Delta_\theta^\ast
+    =
+    \|\epsilon^\ast - \epsilon_\theta(x_t^\ast, t)\|_2^2
+    -
+    \|\epsilon^\ast - \epsilon_{\mathrm{ref}}(x_t^\ast, t)\|_2^2 .
+\end{equation}
+where
+\begin{itemize}
+    \item $x_0^w$ is the preferred (winning) image;
+    \item $x_0^l$ is the dispreferred (losing);
+    \item $x_t^\ast$ is the noisy version of $x_0^\ast$ obtained with the forward process;
+    \item $\epsilon^\ast$ is the noise added at step $t$;
+    \item $\epsilon_\theta$ and $\epsilon_{\mathrm{ref}}$ are the denoisers of 
+        the policy and of the reference model;
+    \item $\Delta_\theta^\ast$ measures how the denoising error of the policy 
+        compares to the error of the reference model: a positive value means
+        that the policy is worse than the reference.
+\end{itemize}
+
+%Here $x_0^w$ is the preferred (winning) image and $x_0^l$ is the dispreferred (losing)
+%one, $x_t^\ast$ is the noisy version of $x_0^\ast$ obtained with the forward process
+%$q(x_t^\ast \mid x_0^\ast)$, $\epsilon^\ast$ is the noise added at step $t$, and
+%$\epsilon_\theta$ and $\epsilon_{\mathrm{ref}}$ are the denoisers of the policy and of
+%the reference model.
+%The quantity $\Delta_\theta^\ast$ measures how the denoising error of the policy compares
+%to the error of the reference model: a positive value means that the policy is worse
+%than the reference.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=0.4\textwidth]{img/chap3/diffusion_dpo_loss}
+\end{center}
+\caption{Loss surface of Diffusion-DPO as a function of the error changes
+$\Delta_\theta^w$ and $\Delta_\theta^l$ on the preferred and dispreferred images.
+The loss is low when the policy denoises the preferred image better than the reference
+($\Delta_\theta^w < 0$) and the dispreferred image worse ($\Delta_\theta^l > 0$).
+Figure from~\cite{wallace2023diffusion}.}
+\label{fig:diffusion-dpo-loss-surface}
+\end{figure}
+
+The loss pushes $\Delta_\theta^w$ to be negative and $\Delta_\theta^l$ to be positive,
+that is, the policy should denoise the preferred image better than the reference and the
+dispreferred image worse.
+In this way the model assigns more probability to the images that humans prefer, while
+the reference model still acts as an anchor and $\beta$ controls how far the policy can
+move.
+
+The data needed is the same used to train a reward model in RLHF: a dataset of triples
+$(c, x_0^w, x_0^l)$, each containing a prompt and a pair of images generated by the
+reference model, with a human preference label.
