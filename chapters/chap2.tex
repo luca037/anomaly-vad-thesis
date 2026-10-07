@@ -1,3 +1,130 @@
 \chapter{Visual Anomaly Detection}%
 \label{cha:Visual Anomaly Detection}
 
+\section{Introduction to visual anomaly detection}%
+\label{sec:Introduction to visual anomaly detection}
+
+\subsection{Problem definition}
+Visual anomaly detection (VAD) is the task of detecting and localizing regions of an
+image that do not match the normal appearance.
+In the industrial context, the goal is quality inspection: given an image of a product,
+we want to know whether it contains a defect and where the defect is.
+This makes VAD a key tool for fault prevention and quality control in production
+lines~\cite{lin2025survey}.
+
+The problem is usually studied in the unsupervised setting, where only normal images
+are available for training.
+Given a training set of normal samples $\{x_1, \dots, x_N\}$, the model $f$ must learn
+a representation of the normal pattern:
+\begin{equation}
+    \label{eq:vad-training}
+    \theta^* = \arg\min_{\theta}\; \mathcal{L}\big(f(x; \theta)\big),
+\end{equation}
+where $\theta$ are the model parameters and $\mathcal{L}$ is the loss.
+At test time, the model assigns an anomaly score to a test image:
+\begin{equation}
+    \label{eq:vad-score}
+    s_{\mathrm{test}} = f(x_{\mathrm{test}}; \theta^*).
+\end{equation}
+A high score means that the sample, or the corresponding pixel, is likely anomalous.
+VAD is usually divided into two tasks: \emph{anomaly detection}, which decides whether
+an image contains an anomaly, and \emph{anomaly localization}, which identifies the
+anomalous regions.
+Figure~\ref{fig:vad_train_inference_scheme} shows an high level view of
+the training and inference procedures.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.35]{img/chap2/vad_train_inference_scheme}
+\end{center}
+\caption{The training and inference phases of Unsupervised industrial Image Anomaly Detection (UIAD).}
+\label{fig:vad_train_inference_scheme}
+\end{figure}
+
+\subsection{Why unsupervised}
+Unsupervised methods are the most common choice in industrial VAD for three
+reasons~\cite{lin2025survey}:
+\begin{enumerate}
+    \item in a real production line most products are correct, so anomalous samples are
+        \emph{rare} and it is \emph{difficult to collect} a large labeled set of defects;
+    \item anomalies are very diverse and their \emph{types are hard to define} in advance, so it
+        is not practical to collect and label every possible defect;
+    \item unsupervised methods learn the distribution of normal data, so they can also
+        \emph{recognize new types of anomalies} that never appeared during training, 
+        which gives them better generalization.
+\end{enumerate}
+%First, in a real production line most products are correct, so anomalous samples are
+%rare and it is difficult to collect a large labeled set of defects.
+%Second, anomalies are very diverse and their types are hard to define in advance, so it
+%is not practical to collect and label every possible defect.
+%Third, unsupervised methods learn the distribution of normal data, so they can also
+%recognize new types of anomalies that never appeared during training, which gives them
+%better generalization.
+
+\subsection{Challenges}
+Several challenges make VAD difficult in practice~\cite{lin2025survey}.
+A model trained for one product or scenario is often hard to transfer to another one, so
+portability is limited.
+Real working conditions are also complex: uneven lighting, deviations in the acquisition
+angle and background interference can cause false positives and false negatives.
+Moreover, many defects are very small or subtle, such as tiny cracks, slight scratches
+or small color differences, and they are difficult to detect.
+Finally, real anomalous samples are scarce, which limits the use of supervised methods
+and motivates the generation approach described in the next section.
+
+\section{Diffusion Models for Visual Anomaly Detection}%
+\label{sec:Diffusion Models for Visual Anomaly Detection}
+Diffusion models can be used in VAD in two different ways: to \emph{reconstruct} normal
+images and find anomalies from the reconstruction error, or to \emph{generate}
+synthetic anomalies that augment the training data of a detector.
+
+\subsection{Reconstruction-based detection}
+Reconstruction-based methods are one of the main families of VAD approaches.
+The idea is to train a model to reconstruct normal images.
+Since the model only sees normal samples during training, it learns to reconstruct
+normal regions accurately, while anomalous regions are difficult to reconstruct.
+The anomaly score is then the reconstruction error between the input image and its
+reconstruction: normal areas have a low error and anomalous areas have a high
+error~\cite{lin2025survey}.
+This approach is attractive because it depends little on pre-trained models and gives
+good pixel-level localization.
+
+Different networks can be used as reconstruction models, including autoencoders, GANs,
+transformers and diffusion models.
+Diffusion models are particularly good at generating high-fidelity images, so they
+produce accurate reconstructions.
+However, they require many iterative denoising steps, which makes both training and
+inference slow and computationally expensive.
+For this reason, reconstruction is not the approach followed in this thesis: here,
+diffusion models are used in the second way, which is described next.
+
+\subsection{Anomaly generation}
+The second way to use diffusion models in VAD is to generate synthetic anomalous
+images.
+The motivation comes from the scarcity of real defects: since anomalous samples are
+rare and expensive to collect, a detector trained only on normal images can have limited
+performance.
+Generating pseudo-anomalous samples from normal images augments the training set and
+allows traditional detection methods to learn the appearance of defects~\cite{lin2025survey}.
+
+Anomaly simulation can be done at two levels.
+In \emph{sample-level} simulation, the anomaly is created directly in the image space,
+for example by cutting and pasting a region (CutPaste) or by adding noise and textures
+with a realistic appearance (DRAEM).
+In \emph{feature-level} simulation, the anomaly is created in the feature space, which
+is more flexible but depends on the feature extractor.
+Early methods used simple transformations or GANs to generate the defects.
+Diffusion models improve this process in two ways: they generate more realistic
+anomalies, and they allow controlling them.
+For example, AnomalyDiffusion uses an anomaly embedding and a spatial embedding to
+control the appearance and the position of the defect, while RealNet uses an
+intensity-controllable diffusion model to generate anomalies with adjustable severity.
+
+The generated anomalous images, together with their defect masks, are used to train a
+detection model.
+In this way the detector learns to recognize and localize defects, and its performance
+increases with respect to a model trained only on normal data.
+This is the approach used in this thesis: diffusion models are used to synthesize
+realistic defects, which are then used to improve a traditional anomaly detection
+method.
+
