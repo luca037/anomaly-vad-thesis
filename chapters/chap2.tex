@@ -74,9 +74,11 @@ and motivates the generation approach described in the next section.
 
 \section{Diffusion Models for Visual Anomaly Detection}%
 \label{sec:Diffusion Models for Visual Anomaly Detection}
-Diffusion models can be used in VAD in two different ways: to \emph{reconstruct} normal
-images and find anomalies from the reconstruction error, or to \emph{generate}
-synthetic anomalies that augment the training data of a detector.
+Diffusion models can be used in VAD in two different ways: 
+\begin{enumerate}
+    \item to \emph{reconstruct} normal images and find anomalies from the reconstruction error, 
+    \item or to \emph{generate} synthetic anomalies that augment the training data of a detector.
+\end{enumerate}
 
 \subsection{Reconstruction-based detection}
 Reconstruction-based methods are one of the main families of VAD approaches.
@@ -93,10 +95,17 @@ Different networks can be used as reconstruction models, including autoencoders,
 transformers and diffusion models.
 Diffusion models are particularly good at generating high-fidelity images, so they
 produce accurate reconstructions.
-However, they require many iterative denoising steps, which makes both training and
-inference slow and computationally expensive.
-For this reason, reconstruction is not the approach followed in this thesis: here,
-diffusion models are used in the second way, which is described next.
+However, diffusion models are complex to implement and require multiple iterative steps,
+making the training and inference processes time-consuming and com putationally expensive, 
+rendering them unsuitable for certain scenarios.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.3]{img/chap2/vad-reconstruction}
+\end{center}
+\caption{Process of reconstruction paradigm. Figure from~\cite{lin2025survey}}
+\label{fig:vad-reconstruction}
+\end{figure}
 
 \subsection{Anomaly generation}
 The second way to use diffusion models in VAD is to generate synthetic anomalous
@@ -106,16 +115,18 @@ rare and expensive to collect, a detector trained only on normal images can have
 performance.
 Generating pseudo-anomalous samples from normal images augments the training set and
 allows traditional detection methods to learn the appearance of defects~\cite{lin2025survey}.
+Anomaly simulation can be done at two levels:
+\begin{enumerate}
+    \item \emph{Sample-level} simulation: the anomaly is created directly in the image space,
+        for example by cutting and pasting a region (CutPaste) or by adding noise and textures
+        with a realistic appearance (DRAEM).
+    \item \emph{Feature-level} simulation: the anomaly is created in the feature space, which
+        is more flexible but depends on the feature extractor.
+\end{enumerate}
 
-Anomaly simulation can be done at two levels.
-In \emph{sample-level} simulation, the anomaly is created directly in the image space,
-for example by cutting and pasting a region (CutPaste) or by adding noise and textures
-with a realistic appearance (DRAEM).
-In \emph{feature-level} simulation, the anomaly is created in the feature space, which
-is more flexible but depends on the feature extractor.
 Early methods used simple transformations or GANs to generate the defects.
-Diffusion models improve this process in two ways: they generate more realistic
-anomalies, and they allow controlling them.
+Diffusion models improve this process since they generate more realistic
+anomalies and they allow controlling them with multiple parameters.
 For example, AnomalyDiffusion uses an anomaly embedding and a spatial embedding to
 control the appearance and the position of the defect, while RealNet uses an
 intensity-controllable diffusion model to generate anomalies with adjustable severity.
@@ -127,4 +138,13 @@ increases with respect to a model trained only on normal data.
 This is the approach used in this thesis: diffusion models are used to synthesize
 realistic defects, which are then used to improve a traditional anomaly detection
 method.
+Figure~\ref{fig:anomaly-generation} 
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.35]{img/chap2/anomaly-generation}
+\end{center}
+\caption{Anomaly generation pipeline.}
+\label{fig:anomaly-generation}
+\end{figure}
 

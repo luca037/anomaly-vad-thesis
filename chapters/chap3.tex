@@ -21,7 +21,7 @@ We can distinguish between
     \item \emph{parameter-efficient fine-tuning}, where only a small part of the parameters is trained.
 \end{itemize}
 
-\paragraph{Fine-tuning large language models}
+\subsection{Fine-tuning large language models}
 Fine-tuning is especially important for large language models (LLMs).
 These models are pretrained on a very large text corpus with a generic objective,
 predicting the next token.
@@ -36,7 +36,7 @@ to follow instructions.
 This is also the first step on top of which preference alignment is built, as we will
 see later.
 
-\paragraph{Parameter-efficient fine-tuning}
+\subsection{Parameter-efficient fine-tuning}
 Full fine-tuning of an LLM means updating billions of parameters.
 This is expensive in terms of GPU memory and training time, and it produces a new copy
 of the whole model for every task.
@@ -58,7 +58,7 @@ Stable Diffusion~\cite{rombach2022high}.
 % TODO: maybe I will add a picture showing the two different approches.
 % I'm not sure because it's not really needed for my work.
 
-\paragraph{From fine-tuning to alignment}
+\subsection{From fine-tuning to alignment}
 Fine-tuning teaches a model how to perform a task, but it does not directly tell the
 model which behaviour humans prefer.
 This is the goal of \emph{alignment}, where the model is optimized to follow human
