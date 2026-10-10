@@ -2,8 +2,7 @@
 
 \chapter{Diffusion Models}%
 \label{cha:Diffusion Models}
-In this chapter we introduce how diffusion models works.
-\cite{welch2026illustrated}
+%In this chapter we introduce how diffusion models works. \cite{welch2026illustrated}
 
 
 \section{Denoising Diffusion Probabilistic Models}%
@@ -372,7 +371,7 @@ we split it in three different regions representing the different classes
 (Figure~\ref{fig:spiral-color}).
 Now, let’s train the same diffusion model we trained earlier, but
 in addition to passing in the starting coordinates and time of our
-diffusion process, we’ll also pass in the point’s class (e.g.: $f(x, t, E(\text{cat}))$).
+diffusion process, we’ll also pass in the point’s class (e.g.: $f(x, t, E(\texttt{cat}))$).
 This extra signal should allow our model to steer points
 to the right section of our spiral, based on each point’s class.
 However in practice the trained model doesn't behave as expected.
@@ -381,11 +380,12 @@ However in practice the trained model doesn't behave as expected.
 \begin{center}
     \includegraphics[scale=0.3]{img/chap1/fig9_35}
 \end{center}
-\caption{Getting stuck.}
-\label{fig:stack}
+\caption{Getting stuck in the middle due to the forces pointing towards the 
+center of the spiral and towards the cats region.}
+\label{fig:stuck}
 \end{figure}
 
-Consider for example the cat point in Figure~\ref{fig:stack}: it starts off
+Consider for example the cat point in Figure~\ref{fig:stuck}: it starts off
 heading towards the center of the spiral, and as our blue class-conditioned vector 
 field shifts to point towards the outer cat region of our spiral, 
 our point moves towards the cat part of our spiral, but doesn't quite make it.
@@ -418,7 +418,48 @@ points more in the direction of the class we want.
 \begin{center}
     \includegraphics[scale=0.3]{img/chap1/fig9_38}
 \end{center}
-\caption{}
+\caption{The brown vector field (unconditional model) and the blue vector field
+(conditional model) combined to get the green vector field.
+Given the same starting point as shown in Figure~\ref{fig:stuck}, but now 
+following the green arrows, the point is able to reach the blue region of the spiral.}
+\label{fig:not-stuck}
+\end{figure}
+
+Mathematically the total predicted noise is computed as:
+\begin{equation}
+    \underbrace{f(x, t)}_{\text{unconditional model}}
+    + 
+    \alpha 
+    \overbrace{
+    \left[
+        \underbrace{f(x, t, E(\texttt{cat}))}_{\text{conditional model}}
+        -
+        f(x, t)
+    \right]
+    }^{\text{\texttt{cat} direction}}
+\end{equation}
+which is then used to compute a slightly less noisier image.
+The term inside the brackets represents the difference between conditional and
+unconditional directions.
+Scaling this difference by $\alpha$ pushes the noise prediction away from 
+generic unconditional features and directly toward what makes the 
+prompt "\texttt{cat}" distinct.
+
+Classifier-free guidance has become an 
+essential part of many modern image and video generation models.
+The name comes from the fact that, before it became popular, 
+guidance approaches involved using an image classification model to 
+steer diffusion models towards specific classes.
+Classifier-free guidance was revolutionary because the classification model 
+was completely removed from the generation pipeline.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.3]{img/chap1/fig9_39}
+\end{center}
+\caption{Guidance vs. conditioning only.
+Comparison between the two path from Figure~\ref{fig:stuck}
+and Figure~\ref{fig:not-stuck}.}
 \label{fig:}
 \end{figure}
 
