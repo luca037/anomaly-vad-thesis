@@ -7,41 +7,32 @@
 
 \section{Denoising Diffusion Probabilistic Models}%
 \label{sec:Diffusion Models}
-A family of generative models called denoising diffusion models~\cite{ho2020denoising} are inspired 
-by equilibrium thermodynamics. 
-In particular, a diffusion probabilistic model specifies a forward diffusion 
-phase in which the inputdata are progressively perturbed by adding Gaussian noise 
-over several steps and then learns to reverse the diffusion process
-to recover the desired noise-free data from the noisy data. 
-Such models are composed by several parts that forms a pipeline where each component
-takes as input the data given by the previous one.
-The pipeline can be summarized in the following main steps:
-\begin{enumerate}
-    \item \textbf{Input text}: the user prompt.
-    \item \textbf{Starting noisy image generation}: a noisy image is generated.
-    \item \textbf{Text encoder}: create a numerical representation of the user input.
-    \item \textbf{Diffusion backbone}: combines the noisy image and the encoded 
-        input text and produces a slightly less noisy image.
-\end{enumerate}
-Step 4 is repeated a certain amount of times (called \emph{denoising steps}): at each step the
-image produced is given as input to the backbone and the overall process reduces the
-overall noise of the image until we get a clear output that represents our input prompt.
+Denoising diffusion probabilistic models (DDPMs) are a family of generative models
+inspired by nonequilibrium thermodynamics~\cite{ho2020denoising}.
+The main idea is to generate new data by learning to reverse a process that gradually
+destroys the data with noise.
+
+Given a data sample $\mathbf x_0$, for example an image, a \emph{forward process} adds
+a small amount of Gaussian noise at every step.
+After some steps we obtain an image that no longer contains information
+about the original data.
+A diffusion model learns to \emph{reverse} this process.
+In this way model learns the structure of the data distribution and can generate new
+samples that are similar to the training data.
+
+Diffusion models can also be \emph{conditioned} on additional information, such as a
+text prompt or a class label.
+In this case the network receives the condition as an extra input, and the generated
+sample is guided to match it.
+Figure~\ref{fig:diff_scheme} shows an example of a text-conditioned diffusion pipeline.
 
 \begin{figure}[ht!]
 \begin{center}
     \includegraphics[width=0.8\textwidth]{img/chap1/diff_scheme}
 \end{center}
-\caption{Example of a diffusion pipeline.}
+\caption{Example of a text-conditioned diffusion pipeline.}
 \label{fig:diff_scheme}
 \end{figure}
-
-Figure~\ref{fig:diff_scheme} shows an high level view of a diffusion model pipeline.
-In this representation we're assuming that our model takes as input the output of
-a text encoder.
-We say that the diffusion model is \emph{conditioned} on the input text, meaning that
-the output produced will make use of the input information.
-In general diffusion models can be conditioned by any kind of data, usually images
-and text.
 
 \subsection{Training procedure}%
 \label{sub:Training procedure}
@@ -132,7 +123,7 @@ our dataset lives on a 1D spiral manifold.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.35]{img/chap1/fig9_16}
+    \includegraphics[scale=0.4]{img/chap1/fig9_16}
 \end{center}
 \caption{The random walk applied to each point in the dataset.}
 \label{fig:fig9_16}
@@ -150,7 +141,7 @@ learns to predict the total noise added across the entire walk.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_18}
+    \includegraphics[scale=0.35]{img/chap1/fig9_18}
 \end{center}
 \caption{The model is trained to predict the total noise added (blue arrow).}
 \label{fig:fig9_18}
@@ -174,7 +165,7 @@ for large values of $t$, and very refined structures as $t$ approaches zero.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.35]{img/chap1/fig9_21}
+    \includegraphics[scale=0.4]{img/chap1/fig9_21}
 \end{center}
 \caption{The learned vector fields for different (normalized) values of the timestep $t$.}
 \label{fig:fig9_21}
@@ -304,7 +295,7 @@ is critical.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.35]{img/chap1/fig9_28}
+    \includegraphics[scale=0.4]{img/chap1/fig9_28}
 \end{center}
 \caption{DDPM vs DDIM.}
 \label{fig:fig9_28}
@@ -356,14 +347,6 @@ embedded text vector to the diffusion model’s input, and some
 approaches pass in the text information in multiple ways at
 once.
 
-\begin{figure}[ht!]
-\begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_32}
-\end{center}
-\caption{The spiral dataset and the three different classes.}
-\label{fig:spiral-color}
-\end{figure}
-
 \paragraph{Conditioning is not enough}%
 \label{par:Conditioning is not enough}
 Consider again our toy example with the spiral dataset, but in this case
@@ -378,11 +361,10 @@ However in practice the trained model doesn't behave as expected.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_35}
+    \includegraphics[scale=0.3]{img/chap1/fig9_32}
 \end{center}
-\caption{Getting stuck in the middle due to the forces pointing towards the 
-center of the spiral and towards the cats region.}
-\label{fig:stuck}
+\caption{The spiral dataset and the three different classes.}
+\label{fig:spiral-color}
 \end{figure}
 
 Consider for example the cat point in Figure~\ref{fig:stuck}: it starts off
@@ -392,6 +374,15 @@ our point moves towards the cat part of our spiral, but doesn't quite make it.
 After 64 steps the points gets stuck in a region outside the training data
 manifold: visually, this means that the generated image 
 will contain neither a cat nor anything resembling one.
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.35]{img/chap1/fig9_35}
+\end{center}
+\caption{Getting stuck in the middle due to the forces pointing towards the 
+center of the spiral and towards the cats region.}
+\label{fig:stuck}
+\end{figure}
 
 \subsection{Classifier-free guidance}%
 \label{sub:Classifier-free guidance}
@@ -416,7 +407,7 @@ points more in the direction of the class we want.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_38}
+    \includegraphics[scale=0.35]{img/chap1/fig9_38}
 \end{center}
 \caption{The brown vector field (unconditional model) and the blue vector field
 (conditional model) combined to get the green vector field.
@@ -455,7 +446,7 @@ was completely removed from the generation pipeline.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_39}
+    \includegraphics[scale=0.35]{img/chap1/fig9_39}
 \end{center}
 \caption{Guidance vs. conditioning only.
 Comparison between the two path from Figure~\ref{fig:stuck}
