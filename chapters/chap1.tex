@@ -99,7 +99,8 @@ Algorithm~\ref{alg:train} shows the training procedure.
         \vspace{0pt}
         \centering
         \includegraphics[width=0.8\textwidth]{img/chap1/fig9_15}
-        \captionof{figure}{The spiral dataset and the random walk.}
+        \captionof{figure}{The spiral dataset and the random walk.
+        Figure from~\cite{welch2026illustrated}.}
         \label{fig:fig9_15}
     \end{minipage}
 \end{figure}
@@ -107,7 +108,7 @@ Algorithm~\ref{alg:train} shows the training procedure.
 To better understand the forward noise process, we consider a graphical example.
 We can think of images and videos as points in high dimensional space. 
 In this space, these points will have a specific structure, and seem to lie on
-a lower dimensional manifold.
+a lower dimensional manifold (Figure~\ref{fig:fig9_15}).
 To keep things simple\footnote{The coordinates of a point should correspond to
 the image’s pixel intensity values, so in our representation we're considering
 2-pixel images.} we consider a 2D space and we consider that
@@ -125,7 +126,8 @@ our dataset lives on a 1D spiral manifold.
 \begin{center}
     \includegraphics[scale=0.4]{img/chap1/fig9_16}
 \end{center}
-\caption{The random walk applied to each point in the dataset.}
+\caption{The random walk applied to each point in the dataset.
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:fig9_16}
 \end{figure}
 
@@ -133,78 +135,55 @@ When we add random noise to an image, we’re effectively
 changing each pixel’s value by a random amount.
 Graphically, adding the noise, is equivalent to taking a step 
 in a randomly chosen direction: as we add more and more noise to our image,
-our point goes on a random walk.
+our point goes on a random walk (Figure~\ref{fig:fig9_15} and Figure~\ref{fig:fig9_16}).
 
 During training we're asking the model to reverse this forward noise process, 
 but instead of training it to remove noise from images one step at a time, the model
 learns to predict the total noise added across the entire walk.
+It turns out that we can prove that
+learning to predict the noise added in the final step of our walk
+is mathematically equivalent to learning to predict the total noise
+added, divided by the number of steps taken (Figure~\ref{fig:fig9_18}).
+With this trick, we're reducing the variance of our training set and our model can
+learn more efficiently.
 
 \begin{figure}[ht!]
 \begin{center}
     \includegraphics[scale=0.35]{img/chap1/fig9_18}
 \end{center}
-\caption{The model is trained to predict the total noise added (blue arrow).}
+\caption{The model is trained to predict the total noise added (blue arrow).
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:fig9_18}
 \end{figure}
-
-It turns out that we can prove that
-learning to predict the noise added in the final step of our walk
-is mathematically equivalent to learning to predict the total noise
-added, divided by the number of steps taken.
-This trick we're reducing the variance of our training set and our model can
-learn more efficiently.
 
 So for each point in our space, our model learns the direction
 pointing back towards our original data distribution.
 Note that these learned directions depend heavily on how
 much noise we add to our original data and for this reason we need to pass
 to our model the time variable $t$ that corresponds to the number of 
-steps taken in our random walk.
+steps taken in the random walk.
 After training our model learns more coarse vector field
-for large values of $t$, and very refined structures as $t$ approaches zero.
+for large values of $t$, and very refined structures as $t$ approaches zero
+(Figure~\ref{fig:fig9_21}).
 
 \begin{figure}[ht!]
 \begin{center}
     \includegraphics[scale=0.4]{img/chap1/fig9_21}
 \end{center}
-\caption{The learned vector fields for different (normalized) values of the timestep $t$.}
+\caption{The learned vector fields for different (normalized) values of the time step $t$.
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:fig9_21}
 \end{figure}
 
 \subsection{Inference: generating an image}%
 \label{sub:Inference: generating an image}
-To generate an image we start from a pure noisy image $\mathbf x_T$ and we
+During inference we start from a pure noisy image $\mathbf x_T$ and we
 iteratively remove the noise predicted by our trained model $\pmb \epsilon_\theta$
 until we reach a clean image $\mathbf x_0$.
 The number of iteration is an hyperparameter: usually the higher the better the
 image produced, but it isn't a rule, one should test different values and
 visually evaluate the quality of the results. 
 Algorithm~\ref{alg:sampling} shows the inference procedure.
-
-%\begin{algorithm}
-%\caption{Sampling}
-%\label{alg:sampling}
-%\footnotesize
-%\begin{algorithmic}[1]
-%\State $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ \Comment Noise sampling = Starting point
-%\For{$t = T,\ldots,1$}
-%    \State $\mathbf{z} \sim \mathcal{N}(\mathbf{0},\mathbf{I})$ if $t > 1$, else $\mathbf{z} = \mathbf{0}$
-%    \State $\displaystyle
-%    \mathbf{x}_{t-1} =
-%    \frac{1}{\sqrt{\alpha_t}}
-%    \left(
-%        \underbrace{\mathbf{x}_t}_{\text{Noiser image}}
-%        -
-%        \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}}
-%        \underbrace{\epsilon_\theta(\mathbf{x}_t,t)}_{\text{Noise prediction}}
-%    \right)
-%    +
-%    \underbrace{\sigma_t\mathbf{z}}_{\text{Random noise}}
-%    $ \Comment Cleaner image
-%\EndFor
-%\State \textbf{return} $\mathbf{x}_0$
-%\end{algorithmic}
-%\end{algorithm}
 
 \begin{figure}[ht!]
     \centering
@@ -251,8 +230,9 @@ Algorithm~\ref{alg:sampling} shows the inference procedure.
     \begin{minipage}[t]{0.38\textwidth}
         \vspace{0pt}
         \centering
-        \includegraphics[width=\textwidth]{img/chap1/fig9_22}
-        \captionof{figure}{Computing $x_{t-1}$ (red dot) starting from $x_t$ (black dot).}
+        \includegraphics[width=0.8\textwidth]{img/chap1/fig9_22}
+        \captionof{figure}{Computing $x_{t-1}$ (red dot) starting from $x_t$ (black dot).
+        Figure from~\cite{welch2026illustrated}.}
         \label{fig:fig9_22}
     \end{minipage}
 \end{figure}
@@ -263,17 +243,10 @@ the vector field learned by our model during training.
 This process is repeated until our point land on the manifold of our training dataset and
 finally the resulting image is returned as output.
 
-%\begin{figure}[ht!]
-%\begin{center}
-%    \includegraphics[scale=0.35]{img/chap1/fig9_22}
-%\end{center}
-%\caption{Prediction + noise.}
-%\label{fig:fig9_22}
-%\end{figure}
-
 What's interesting is the addition of random noise during the generation.
 Adding random noise results in moving towards a random direction: during inference
-we move towards a combination of the prediction of our model and a random direction.
+we move towards a combination of the prediction of our model and a random direction
+(Figure~\ref{fig:fig9_22}).
 The size of this random step comes down as $t$ approaches $0$.
 
 We can prove that, in practice, using the DDPM approach without the random step,
@@ -284,20 +257,21 @@ When DDPM first came out a key issue was the high compute demands caused
 by the large number of steps required to generate high quality images.
 To solve this limitation a team of Google showed that it's possible to generate 
 high quality images without adding random noise at all during the generation
-process. With this solution, the number of steps required has been drastically reduced.
+process. With this solution, the number of steps required has been drastically reduced
+(Figure~\ref{fig:fig9_28}).
 
 This approach is called DDIM~\cite{song2020denoising} and uses the same generation algorithm that DDPM
-uses, but without the random noise step and with a smaller step size associated
-to the step predicted by our trained model.
+uses, but without the random noise step and using a smaller step step size.
 In practice it turns out that the computation, the magnitude of the step sizes
 and especially how these step sizes vary throughout the reverse diffusion process 
 is critical.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.4]{img/chap1/fig9_28}
+    \includegraphics[width=0.85\textwidth]{img/chap1/fig9_28}
 \end{center}
-\caption{DDPM vs DDIM.}
+\caption{DDPM vs DDIM. Using the same trained model and the same starting points, both
+approaches generate the same distribution. DDIM is faster because it removes the noisy step.}
 \label{fig:fig9_28}
 \end{figure}
 
@@ -313,15 +287,17 @@ similar.
 The text and image encoders are trained using a \emph{contrastive learning} approach:
 the training objective seeks to maximize the similarity between corresponding 
 image caption pairs while simultaneously minimizing the similarity between non-corresponding
-image caption pairs (Figure~\ref{fig:clip-idea}).
-As a result CLIP learns a powerful shared representation of image and text.
+image caption pairs.
+As a result CLIP learns a powerful shared representation of image and text
+(Figure~\ref{fig:clip-idea}).
 
 \begin{figure}[ht!]
 \begin{center}
     \includegraphics[width=0.7\textwidth]{img/chap1/fig9_9}
 \end{center}
 \caption{High level view of CLIP: the two encoders and the 
-cosine similarity between the two produced vectors.}
+cosine similarity between the two produced vectors.
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:clip-idea}
 \end{figure}
 
@@ -335,10 +311,10 @@ This is why it is necessary to introduce a \emph{conditioning mechanism},
 and one possibility is to use the CLIP text encoder.
 
 The high level idea here is that we would pass in some text into the text encoder
-to generate an embedding vector, and then use the embedding
-vector to steer the diffusion process towards the image or video of
-what our prompt describes.
-The encoded input prompt is used as a conditioning vector for the image generation pipeline.
+to generate an embedding vector, and then use this  vector to steer
+the diffusion process towards the image or video of what our prompt describes.
+The encoded prompt is called the \emph{conditioning vector}; it contains the relevant
+input information, and the diffusion model learns to use it during training.
 In general, there exists a variety of ways we can pass
 in the text vector into the diffusion model: some approaches
 use a mechanism called \emph{cross-attention} to couple image and
@@ -363,7 +339,8 @@ However in practice the trained model doesn't behave as expected.
 \begin{center}
     \includegraphics[scale=0.3]{img/chap1/fig9_32}
 \end{center}
-\caption{The spiral dataset and the three different classes.}
+\caption{The spiral dataset and the three different classes.
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:spiral-color}
 \end{figure}
 
@@ -380,7 +357,7 @@ will contain neither a cat nor anything resembling one.
     \includegraphics[scale=0.35]{img/chap1/fig9_35}
 \end{center}
 \caption{Getting stuck in the middle due to the forces pointing towards the 
-center of the spiral and towards the cats region.}
+center of the spiral and towards the cats region. Figure from~\cite{welch2026illustrated}.}
 \label{fig:stuck}
 \end{figure}
 
@@ -403,7 +380,7 @@ We could do this by training two separate models, but in practice
 it's more efficient to just leave out the class information for a subset
 of examples during training.
 During inference we use the differences between the vector fields to push our
-points more in the direction of the class we want.
+points more in the direction of the class we want (Figure~\ref{fig:not-stuck}).
 
 \begin{figure}[ht!]
 \begin{center}
@@ -412,11 +389,12 @@ points more in the direction of the class we want.
 \caption{The brown vector field (unconditional model) and the blue vector field
 (conditional model) combined to get the green vector field.
 Given the same starting point as shown in Figure~\ref{fig:stuck}, but now 
-following the green arrows, the point is able to reach the blue region of the spiral.}
+following the green arrows, the point is able to reach the blue region of the spiral.
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:not-stuck}
 \end{figure}
 
-Mathematically the total predicted noise is computed as:
+Mathematically the total predicted noise is computed as
 \begin{equation}
     \underbrace{f(x, t)}_{\text{unconditional model}}
     + 
@@ -450,7 +428,8 @@ was completely removed from the generation pipeline.
 \end{center}
 \caption{Guidance vs. conditioning only.
 Comparison between the two path from Figure~\ref{fig:stuck}
-and Figure~\ref{fig:not-stuck}.}
+and Figure~\ref{fig:not-stuck}.
+Figure from~\cite{welch2026illustrated}.}
 \label{fig:}
 \end{figure}
 
@@ -482,7 +461,7 @@ details that a human cannot perceive, while preserving the semantic content.
 \paragraph{Train the diffusion backbone}%
 \label{par:Train the diffusion backbone}
 In the second stage, the diffusion model is trained entirely in the latent space, while
-the autoencoder is frozen: its weights don't change. 
+the autoencoder is frozen: its weights doesn't change. 
 The objective is the same denoising loss seen before (Algorithm~\ref{alg:train}), 
 but it is now computed on the latent space:
 \begin{equation}
