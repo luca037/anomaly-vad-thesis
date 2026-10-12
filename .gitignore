@@ -7,3 +7,4 @@ src
 uv.lock
 .python-version
 pyproject.toml
+AGENTS.md
