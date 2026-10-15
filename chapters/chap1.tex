@@ -1,9 +1,11 @@
-%!TEX root = ../main.tex
-
 \chapter{Diffusion Models}%
 \label{cha:Diffusion Models}
-%In this chapter we introduce how diffusion models works. \cite{welch2026illustrated}
-
+In this chapter we introduce diffusion models.
+We first describe the general concept: how they are trained, how they generate an image,
+and how conditioning and guidance work, using the intuitive geometrical example
+of~\cite{welch2026illustrated}.
+We then move from the general idea to a concrete implementation, and present Stable
+Diffusion and Instruct-Pix2Pix.
 
 \section{Denoising Diffusion Probabilistic Models}%
 \label{sec:Diffusion Models}
@@ -16,8 +18,9 @@ Given a data sample $\mathbf x_0$, for example an image, a \emph{forward process
 a small amount of Gaussian noise at every step.
 After some steps we obtain an image that no longer contains information
 about the original data.
-A diffusion model learns to \emph{reverse} this process.
-In this way model learns the structure of the data distribution and can generate new
+A diffusion model learns to \emph{reverse} this process by predicting the total
+noise added to each image.
+In this way the model learns the structure of the data distribution and can generate new
 samples that are similar to the training data.
 
 Diffusion models can also be \emph{conditioned} on additional information, such as a
@@ -28,7 +31,7 @@ Figure~\ref{fig:diff_scheme} shows an example of a text-conditioned diffusion pi
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[width=0.8\textwidth]{img/chap1/diff_scheme}
+    \includegraphics[width=0.85\textwidth]{img/chap1/diff_scheme}
 \end{center}
 \caption{Example of a text-conditioned diffusion pipeline.}
 \label{fig:diff_scheme}
@@ -41,25 +44,8 @@ $\mathbf x_0\sim q(\mathbf x_0)$ from the training set;
 $\mathbf x_0$ is progressively perturbed by adding Gaussian noise $\pmb \epsilon\in\mathcal N (0, I)$
 over several steps and finally we compute the MSE between the noise added and the
 prediction made by our model $\pmb \epsilon_\theta$.
-The model's parameter are updated using the standard backpropagation.
+The model's parameters are updated using the standard backpropagation.
 Algorithm~\ref{alg:train} shows the training procedure.
-
-%\begin{algorithm}[ht!]
-%\caption{Training}
-%\label{alg:train}
-%\footnotesize
-%\begin{algorithmic}[1]
-%\Repeat
-%    \State $\mathbf x_0 \sim q(\mathbf x_0)$ \Comment Sample from data distribution
-%    \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
-%    \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$ \Comment Noise sampling
-%    \State $\mathbf x_t \gets \sqrt{\bar{\alpha}_t} \mathbf x_0 + \sqrt{1-\bar{\alpha}_t} \pmb \epsilon$
-%    \Comment Forward noise process
-%    \State Take gradient descent step on
-%        $\nabla_{\theta} \left\| \pmb \epsilon - \pmb \epsilon_{\theta} \left( \mathbf x_t, t \right) \right\|^2$
-%\Until{converged}
-%\end{algorithmic}
-%\end{algorithm}
 
 \begin{figure}[ht!]
     \centering
@@ -70,17 +56,17 @@ Algorithm~\ref{alg:train} shows the training procedure.
         \vspace{5pt}
         \hrule
         \label{alg:train}
-        \footnotesize
+        %\footnotesize
         \begin{algorithmic}[1]
             \Repeat
                 \State $\mathbf x_0 \sim q(\mathbf x_0)$
                 \State $t \sim \mathrm{Uniform}(\{1,\ldots,T\})$
                 \State $\pmb \epsilon \sim \mathcal{N}(\mathbf 0,\mathbf I)$
-                    \Comment{Noise sampling}
+                    %\Comment{Noise sampling}
                 \State $\mathbf x_t \gets
                     \sqrt{\bar{\alpha}_t}\mathbf x_0
                     + \sqrt{1-\bar{\alpha}_t}\pmb\epsilon$
-                    \Comment{Forward noise process}
+                    %\Comment{Forward noise process}
                 \State Take gradient descent step on
                     \[
                         \nabla_{\theta}
@@ -98,7 +84,7 @@ Algorithm~\ref{alg:train} shows the training procedure.
     \begin{minipage}[t]{0.45\textwidth}
         \vspace{0pt}
         \centering
-        \includegraphics[width=0.8\textwidth]{img/chap1/fig9_15}
+        \includegraphics[width=0.85\textwidth]{img/chap1/fig9_15}
         \captionof{figure}{The spiral dataset and the random walk.
         Figure from~\cite{welch2026illustrated}.}
         \label{fig:fig9_15}
@@ -114,17 +100,9 @@ the image’s pixel intensity values, so in our representation we're considering
 2-pixel images.} we consider a 2D space and we consider that
 our dataset lives on a 1D spiral manifold.
 
-%\begin{figure}[ht!]
-%\begin{center}
-%    \includegraphics[scale=0.3]{img/chap1/fig9_15}
-%\end{center}
-%\caption{The spiral dataset and the random walk.}
-%\label{fig:fig9_15}
-%\end{figure}
-
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.4]{img/chap1/fig9_16}
+    \includegraphics[width=0.9\textwidth]{img/chap1/fig9_16}
 \end{center}
 \caption{The random walk applied to each point in the dataset.
 Figure from~\cite{welch2026illustrated}.}
@@ -135,7 +113,7 @@ When we add random noise to an image, we’re effectively
 changing each pixel’s value by a random amount.
 Graphically, adding the noise, is equivalent to taking a step 
 in a randomly chosen direction: as we add more and more noise to our image,
-our point goes on a random walk (Figure~\ref{fig:fig9_15} and Figure~\ref{fig:fig9_16}).
+our point goes on a random walk (Figure~\ref{fig:fig9_15} and~\ref{fig:fig9_16}).
 
 During training we're asking the model to reverse this forward noise process, 
 but instead of training it to remove noise from images one step at a time, the model
@@ -165,6 +143,8 @@ steps taken in the random walk.
 After training our model learns more coarse vector field
 for large values of $t$, and very refined structures as $t$ approaches zero
 (Figure~\ref{fig:fig9_21}).
+In the next subsection, we will show how this vector 
+field is used to generate an image.
 
 \begin{figure}[ht!]
 \begin{center}
@@ -180,7 +160,7 @@ Figure from~\cite{welch2026illustrated}.}
 During inference we start from a pure noisy image $\mathbf x_T$ and we
 iteratively remove the noise predicted by our trained model $\pmb \epsilon_\theta$
 until we reach a clean image $\mathbf x_0$.
-The number of iteration is an hyperparameter: usually the higher the better the
+The number of iterations is an hyperparameter: usually the higher the better the
 image produced, but it isn't a rule, one should test different values and
 visually evaluate the quality of the results. 
 Algorithm~\ref{alg:sampling} shows the inference procedure.
@@ -240,7 +220,7 @@ Algorithm~\ref{alg:sampling} shows the inference procedure.
 Consider again the example introduced in the previous subsection.
 Generating an image means sampling a random point in our 2D plane and then following
 the vector field learned by our model during training.
-This process is repeated until our point land on the manifold of our training dataset and
+This process is repeated until our point lands on the manifold of our training dataset and
 finally the resulting image is returned as output.
 
 What's interesting is the addition of random noise during the generation.
@@ -253,34 +233,34 @@ We can prove that, in practice, using the DDPM approach without the random step,
 the generated points end up close to the center or average of our training dataset.
 In the space of images, the average or middle of multiple images looks blurry.
 
-When DDPM first came out a key issue was the high compute demands caused 
-by the large number of steps required to generate high quality images.
-To solve this limitation a team of Google showed that it's possible to generate 
-high quality images without adding random noise at all during the generation
-process. With this solution, the number of steps required has been drastically reduced
-(Figure~\ref{fig:fig9_28}).
-
-This approach is called DDIM~\cite{song2020denoising} and uses the same generation algorithm that DDPM
-uses, but without the random noise step and using a smaller step step size.
-In practice it turns out that the computation, the magnitude of the step sizes
-and especially how these step sizes vary throughout the reverse diffusion process 
-is critical.
-
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[width=0.85\textwidth]{img/chap1/fig9_28}
+    \includegraphics[width=0.75\textwidth]{img/chap1/fig9_28}
 \end{center}
 \caption{DDPM vs DDIM. Using the same trained model and the same starting points, both
 approaches generate the same distribution. DDIM is faster because it removes the noisy step.}
 \label{fig:fig9_28}
 \end{figure}
 
+When DDPM first came out a key issue was the high compute demands caused 
+by the large number of steps required to generate high-quality images.
+To solve this limitation a later work showed that it's possible to generate 
+high-quality images without adding random noise at all during the generation
+process. With this solution, the number of steps required has been drastically reduced
+(Figure~\ref{fig:fig9_28}).
+
+This approach is called DDIM~\cite{song2020denoising} and uses the same generation algorithm that DDPM
+uses, but without the random noise step and using a smaller step size.
+In practice it turns out that the computation, the magnitude of the step sizes
+and especially how these step sizes vary throughout the reverse diffusion process 
+is critical.
+
 \subsection{Conditioning with CLIP}%
 \label{sub:Conditioning with CLIP}
-CLIP model~\cite{radford2021learning} was developed by a team at 
+The CLIP model~\cite{radford2021learning} was developed by a team at 
 OpenAI and trained on a dataset of 400 million image/caption pairs scraped from the internet.
 It is composed of two models, one that processes text (\emph{text encoder}), and one that
-process images (\emph{image encoder}). 
+processes images (\emph{image encoder}). 
 The output of each model is a vector of length 512, and the
 central idea is that the vectors for a given image and its caption should be
 similar.
@@ -323,26 +303,26 @@ embedded text vector to the diffusion model’s input, and some
 approaches pass in the text information in multiple ways at
 once.
 
-\paragraph{Conditioning is not enough}%
+\paragraph{Conditioning is not enough}
 \label{par:Conditioning is not enough}
+
+\begin{wrapfigure}{r}{0.42\textwidth}
+    \centering
+    \includegraphics[width=0.75\linewidth]{img/chap1/fig9_32}
+    \caption{The spiral dataset and the three different classes.
+    Figure from~\cite{welch2026illustrated}.}
+    \label{fig:spiral-color}
+\end{wrapfigure}
+
 Consider again our toy example with the spiral dataset, but in this case
 we split it in three different regions representing the different classes
 (Figure~\ref{fig:spiral-color}).
 Now, let’s train the same diffusion model we trained earlier, but
 in addition to passing in the starting coordinates and time of our
-diffusion process, we’ll also pass in the point’s class (e.g.: $f(x, t, E(\texttt{cat}))$).
+diffusion process, we’ll also pass in the point’s class (e.g.: $\epsilon_\theta(x, t, E(\texttt{cat}))$).
 This extra signal should allow our model to steer points
 to the right section of our spiral, based on each point’s class.
 However in practice the trained model doesn't behave as expected.
-
-\begin{figure}[ht!]
-\begin{center}
-    \includegraphics[scale=0.3]{img/chap1/fig9_32}
-\end{center}
-\caption{The spiral dataset and the three different classes.
-Figure from~\cite{welch2026illustrated}.}
-\label{fig:spiral-color}
-\end{figure}
 
 Consider for example the cat point in Figure~\ref{fig:stuck}: it starts off
 heading towards the center of the spiral, and as our blue class-conditioned vector 
@@ -368,7 +348,7 @@ part of many modern image and video generation models.
 The combination of the conditioning mechanism and guidance is what enables
 diffusion models to generate images consistent with the provided prompt
 (or any conditioning input data).
-So why conditioning is not enough?
+So why is conditioning not enough?
 Part of the problem is that, during training, we're asking our model to
 simultaneously learn to point towards our overall spiral of realistic images
 and towards a specific class on our spiral.
@@ -396,30 +376,28 @@ Figure from~\cite{welch2026illustrated}.}
 
 Mathematically the total predicted noise is computed as
 \begin{equation}
-    \underbrace{f(x, t)}_{\text{unconditional model}}
+    \underbrace{\epsilon_\theta(\mathbf x_t, t)}_{\text{unconditional model}}
     + 
-    \alpha 
+    s 
     \overbrace{
     \left[
-        \underbrace{f(x, t, E(\texttt{cat}))}_{\text{conditional model}}
+        \underbrace{\epsilon_\theta(\mathbf x_t, t, E(\texttt{cat}))}_{\text{conditional model}}
         -
-        f(x, t)
+    \epsilon_\theta(\mathbf x_t, t)
     \right]
     }^{\text{\texttt{cat} direction}}
 \end{equation}
-which is then used to compute a slightly less noisier image.
+which is then used to compute a slightly less noisy image.
 The term inside the brackets represents the difference between conditional and
 unconditional directions.
-Scaling this difference by $\alpha$ pushes the noise prediction away from 
+Scaling this difference by $s$ pushes the noise prediction away from 
 generic unconditional features and directly toward what makes the 
 prompt "\texttt{cat}" distinct.
 
-Classifier-free guidance has become an 
-essential part of many modern image and video generation models.
-The name comes from the fact that, before it became popular, 
+The name of this approach comes from the fact that, before it became popular, 
 guidance approaches involved using an image classification model to 
 steer diffusion models towards specific classes.
-Classifier-free guidance was revolutionary because the classification model 
+This approach was revolutionary because the classification model 
 was completely removed from the generation pipeline.
 
 \begin{figure}[ht!]
@@ -428,9 +406,9 @@ was completely removed from the generation pipeline.
 \end{center}
 \caption{Guidance vs. conditioning only.
 Comparison between the two path from Figure~\ref{fig:stuck}
-and Figure~\ref{fig:not-stuck}.
+and~\ref{fig:not-stuck}.
 Figure from~\cite{welch2026illustrated}.}
-\label{fig:}
+\label{fig:guidance-vs-conditioning}
 \end{figure}
 
 \section{Latent Diffusion Models}%
@@ -461,7 +439,7 @@ details that a human cannot perceive, while preserving the semantic content.
 \paragraph{Train the diffusion backbone}%
 \label{par:Train the diffusion backbone}
 In the second stage, the diffusion model is trained entirely in the latent space, while
-the autoencoder is frozen: its weights doesn't change. 
+the autoencoder is frozen: its weights don't change. 
 The objective is the same denoising loss seen before (Algorithm~\ref{alg:train}), 
 but it is now computed on the latent space:
 \begin{equation}
@@ -477,17 +455,6 @@ but it is now computed on the latent space:
 where $\mathbf z_t$ is the noisy version of the latent tensor at time step $t$.
 At generation time, we sample a latent from the latent diffusion process and decode
 it into an image with a single pass through $D$.
-
-%A key difference with previous latent generative models is how the latent space
-%is used.
-%Autoregressive transformers such as DALL-E~\cite{ramesh2021zero} and
-%VQGAN~\cite{esser2021taming} flatten the latent into a one-dimensional sequence and
-%need very strong compression, losing the spatial structure.
-%LDMs instead keep the two-dimensional structure of the latent and use a UNet with
-%convolutional layers, which is a natural fit for images.
-%Moreover, models like LSGM~\cite{vahdat2021score} train the autoencoder and the
-%generative model together and must balance reconstruction against generation;
-%LDMs use a fixed pretrained autoencoder and avoid this trade-off.
 
 The main advantage of this approach is that the autoencoder is trained only 
 once and can be reused for many diffusion models and tasks.
@@ -530,9 +497,8 @@ be applied to larger images than those seen during training.
 \label{par:Text encoder}
 The prompt $y$ is mapped by a domain-specific encoder
 $\tau_\theta$ to an intermediate representation $\tau_\theta(y)$.
-In the released Stable Diffusion 1.5 it is the frozen CLIP ViT-L/14 text encoder 
+In the released Stable Diffusion 1.5, $\tau_\theta$ is the frozen CLIP ViT-L/14 text encoder 
 described in the previous section.
-%TODO: add the link to the CLIP section.
 
 \paragraph{Scheduler}%
 \label{par:Scheduler}
@@ -541,8 +507,8 @@ At inference, a DDIM-like sampler is used, usually with only a few tens of steps
 classifier-free guidance~\cite{ho2022classifier} is applied to trade some diversity for
 a better adherence to the prompt.
 
-\paragraph{Conditioning via cross-attention.}%
-\label{par:Conditioning via cross-attention.}
+\paragraph{Conditioning via cross-attention}%
+\label{par:Conditioning via cross-attention}
 The cross-attention mechanism~\cite{vaswani2017attention} 
 lets the model condition the generation on the text.
 For each intermediate feature map $\phi_i(\mathbf z_t)$ of the UNet, we build queries
@@ -581,9 +547,9 @@ loss:
 
 \subsection{Instruct-Pix2Pix}%
 \label{sub:Instruct-Pix2Pix}
-Instruct-Pix2Pix~\cite{brooks2023instructpix2pix} introduce an image conditioning
+Instruct-Pix2Pix~\cite{brooks2023instructpix2pix} introduces an image conditioning
 mechanism to a Stable Diffusion model.
-Using such model we're able to edit an existing image:
+Using such model, we can edit an existing image:
 given an input image and a written instruction, the model must produce the edited image.
 The generated image must be highly faithful to the input image; 
 only the changes requested in the prompt should be made.
@@ -605,17 +571,17 @@ generalizes to real images and to instructions written by humans.
 
 \paragraph{Dataset generation}%
 \label{par:Dataset generation}
-Instruct-Pix2Pix was trained on a dataset composed by triplets of
+Instruct-Pix2Pix was trained on a dataset composed of triplets of
 \texttt{(image, instruction, edited image)}.
 The dataset was generated with the following pipeline:
 \begin{enumerate}
     \item A language model (GPT-3~\cite{brown2020language}) is fine-tuned on 700 
         human-written examples. It then takes an image caption and 
         produces an edit instruction together with the caption of the edited image.
-    \item Stable Diffusion combined with Prompt-to-Prompt~\cite{hertz2022prompt}, 
+    \item Stable Diffusion combined with Prompt-to-Prompt~\cite{hertz2022prompt}
         generates the two images from the two captions.
         Prompt-to-Prompt keeps the two generations similar by sharing the cross-attention
-        weights for a fraction $p$ of the denoising steps. % TODO: need to check were it comes from.
+        weights for a fraction $p$ of the denoising steps.
     \item For each pair of captions, 100 image pairs are sampled with random $p$ and then
         filtered with a CLIP-based directional similarity score.
 \end{enumerate}
@@ -661,31 +627,27 @@ controls how strongly the model follows the instruction:
 \begin{equation}
     \label{eq:ip2p-guidance}
     \begin{aligned}
-        \tilde{\mathbf e}_\theta(\mathbf z_t, c_I, c_T)
-        =\;& \mathbf e_\theta(\mathbf z_t, \emptyset, \emptyset) \\
-        &+ s_I \left( \mathbf e_\theta(\mathbf z_t, c_I, \emptyset)
-            - \mathbf e_\theta(\mathbf z_t, \emptyset, \emptyset) \right) \\
-        &+ s_T \left( \mathbf e_\theta(\mathbf z_t, c_I, c_T)
-            - \mathbf e_\theta(\mathbf z_t, c_I, \emptyset) \right).
+        \tilde{\epsilon}_\theta(\mathbf z_t, c_I, c_T)
+        =\;& \epsilon_\theta(\mathbf z_t, \emptyset, \emptyset) \\
+        &+ s_I 
+        \overbrace{
+            \left( \epsilon_\theta(\mathbf z_t, c_I, \emptyset)
+            - \epsilon_\theta(\mathbf z_t, \emptyset, \emptyset) \right)
+        }^{\text{input image direction}} \\
+        &+ s_T 
+        \overbrace{
+            \left( \epsilon_\theta(\mathbf z_t, c_I, c_T)
+            - \epsilon_\theta(\mathbf z_t, c_I, \emptyset) \right).
+        }^{\text{prompt direction}}
     \end{aligned}
 \end{equation}
-Figure~\ref{fig:ip2p-guidance} shows how $s_I,s_T$ influence the output.
-
-%\begin{figure}[ht!]
-%\begin{center}
-%    \includegraphics[width=\textwidth]{img/chap1/ip2p_example_mediums}
-%\end{center}
-%\caption{Starting from the input image (left), Instruct-Pix2Pix follows the instruction and
-%renders the portrait as a realistic photo (center) or as a 3D model (right).
-%Figure from~\cite{brooks2023instructpix2pix}.}
-%\label{fig:ip2p-example-mediums}
-%\end{figure}
+Figure~\ref{fig:ip2p-guidance} shows how $s_I, s_T$ influence the output.
 
 \begin{figure}[ht!]
 \begin{center}
     \includegraphics[width=0.5\textwidth]{img/chap1/ip2p_guidance}
 \end{center}
-\caption{Classifier-free guidance weights effect on the same input image and prompt. 
+\caption{Effect of the classifier-free guidance weights on the same input image and prompt. 
 Figure from~\cite{brooks2023instructpix2pix}.}
 \label{fig:ip2p-guidance}
 \end{figure}
