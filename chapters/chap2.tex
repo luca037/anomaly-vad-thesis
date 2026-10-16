@@ -150,45 +150,110 @@ method.
 \section{Datasets}%
 \label{sec:Datasets}
 
+%\subsection{MVTec AD}%
+%\label{sub:MVTec AD}
+%MVTec AD~\cite{bergmann2019mvtec} is a real-world dataset for unsupervised industrial
+%anomaly detection, introduced in 2019.
+%It simulates real industrial production scenarios, where the images used for training
+%come from a production line and are all defect-free.
+%For this reason the training set contains only normal samples, while the test set
+%contains both normal and anomalous images.
+%
+%The dataset contains $15$ categories, divided into $10$ object categories (such as
+%bottle, cable, pill and screw) and $5$ texture categories (carpet, grid, leather, tile
+%and wood).
+%The images have high resolution, and every anomalous image is provided with a
+%pixel-precise mask that indicates the position of the defect.
+%Overall there are $73$ different defect types, such as scratches, dents, contamination
+%and missing parts.
+%
+%MVTec AD is the most widely used benchmark in the field, because it allows a fair
+%comparison between methods and covers both anomaly detection and anomaly localization.
+%Figures~\ref{fig:mvtec-textures} to~\ref{fig:mvtec-objects-2} show one example from
+%each category, and Figure~\ref{fig:mvtec-statistics} reports how the images and the
+%defects are distributed across the categories.
+%In total the dataset contains $3629$ training images, $1725$ test images ($467$ normal
+%and $1258$ anomalous) and $73$ defect groups.
+%
+%\begin{figure}[ht!]
+%\begin{center}
+%    \includegraphics[width=0.5\textwidth]{img/chap2/mvtec_textures}
+%\end{center}
+%\caption{MVTec AD textures. For each category, the top row shows a defect-free image,
+%the middle row an anomalous image, and the bottom row a close-up of the defect.
+%Figure from~\cite{bergmann2019mvtec}.}
+%\label{fig:mvtec-textures}
+%\end{figure}
+%
+%\begin{figure}[ht!]
+%\begin{center}
+%    \includegraphics[width=0.5\textwidth]{img/chap2/mvtec_objects_1}
+%\end{center}
+%\caption{MVTec AD objects (first half), with the same three rows as
+%Figure~\ref{fig:mvtec-textures}. Figure from~\cite{bergmann2019mvtec}.}
+%\label{fig:mvtec-objects-1}
+%\end{figure}
+%
+%\begin{figure}[ht!]
+%\begin{center}
+%    \includegraphics[width=0.5\textwidth]{img/chap2/mvtec_objects_2}
+%\end{center}
+%\caption{MVTec AD objects (second half), with the same three rows as
+%Figure~\ref{fig:mvtec-textures}. Figure from~\cite{bergmann2019mvtec}.}
+%\label{fig:mvtec-objects-2}
+%\end{figure}
+
 \subsection{MVTec AD}%
 \label{sub:MVTec AD}
+
+\begin{wrapfigure}{r}{0.48\textwidth}
+  \centering
+  \vspace{-10pt} % Optional: adjust top spacing to align flush with section title
+
+  \includegraphics[width=0.8\linewidth]{img/chap2/mvtec_textures}
+  \caption{MVTec AD textures.}
+  \label{fig:mvtec-textures}
+  \vspace{10pt}
+
+  \includegraphics[width=0.8\linewidth]{img/chap2/mvtec_objects_1}
+  \caption{MVTec AD objects (first half).}
+  \label{fig:mvtec-objects-1}
+  \vspace{10pt}
+
+  \includegraphics[width=0.8\linewidth]{img/chap2/mvtec_objects_2}
+  \caption{MVTec AD objects (second half).}
+  \label{fig:mvtec-objects-2}
+
+  \vspace{-10pt} % Optional: reduce bottom gap
+\end{wrapfigure}
+
 MVTec AD~\cite{bergmann2019mvtec} is a real-world dataset for unsupervised industrial
-anomaly detection, introduced in 2019.
-It simulates real industrial production scenarios, where the images used for training
-come from a production line and are all defect-free.
+anomaly detection, introduced in 2019. It simulates real industrial production scenarios,
+where the images used for training come from a production line and are all defect-free.
 For this reason the training set contains only normal samples, while the test set
 contains both normal and anomalous images.
 
 The dataset contains $15$ categories, divided into $10$ object categories (such as
 bottle, cable, pill and screw) and $5$ texture categories (carpet, grid, leather, tile
-and wood).
-The images have high resolution, and every anomalous image is provided with a
-pixel-precise mask that indicates the position of the defect.
-Overall there are $73$ different defect types, such as scratches, dents, contamination
-and missing parts.
+and wood). The images have high resolution, and every anomalous image is provided with a
+pixel-precise mask that indicates the position of the defect. Overall there are $73$
+different defect types, such as scratches, dents, contamination and missing parts.
 
 MVTec AD is the most widely used benchmark in the field, because it allows a fair
 comparison between methods and covers both anomaly detection and anomaly localization.
-Table~\ref{tab:mvtec} summarizes its main properties.
+Figures~\ref{fig:mvtec-textures} to~\ref{fig:mvtec-objects-2} show one example from
+each category, and Figure~\ref{fig:mvtec-statistics} reports how the images and the
+defects are distributed across the categories. In total the dataset contains $3629$
+training images, $1725$ test images ($467$ normal and $1258$ anomalous) and $73$ defect groups.
 
-\begin{table}[ht!]
-\centering
-\caption{Summary of the MVTec AD dataset~\cite{bergmann2019mvtec}.}
-\label{tab:mvtec}
-\begin{tabular}{ll}
-\hline
-\textbf{Property} & \textbf{Value}\\
-\hline
-Categories & 15 (10 objects, 5 textures) \\
-Defect types & 73 \\
-Training images & 3629 (normal only) \\
-Test images & 1725 (467 normal, 1258 anomalous) \\
-Total images & 5354 \\
-Ground truth & pixel-precise anomaly masks \\
-Task & unsupervised detection and localization \\
-\hline
-\end{tabular}
-\end{table}
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=\textwidth]{img/chap2/mvtec_statistics}
+\end{center}
+\caption{Number of training and test images per category (top, logarithmic scale) and
+number of defect groups per category (bottom). Data from~\cite{bergmann2019mvtec}.}
+\label{fig:mvtec-statistics}
+\end{figure}
 
 \subsection{MIRAGE}%
 \label{sub:MIRAGE}
