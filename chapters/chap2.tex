@@ -1,5 +1,11 @@
 \chapter{Visual Anomaly Detection}%
 \label{cha:Visual Anomaly Detection}
+In this chapter we introduce visual anomaly detection, the application considered in this
+thesis.
+We first define the problem and discuss its main challenges.
+We then describe how diffusion models can be used for this task, both to reconstruct
+images and to generate synthetic defects, and we present the two datasets used in the
+experiments, MVTec AD and MIRAGE.
 
 \section{Introduction to visual anomaly detection}%
 \label{sec:Introduction to visual anomaly detection}
@@ -11,7 +17,6 @@ In the industrial context, the goal is quality inspection: given an image of a p
 we want to know whether it contains a defect and where the defect is.
 This makes VAD a key tool for fault prevention and quality control in production
 lines~\cite{lin2025survey}.
-
 The problem is usually studied in the unsupervised setting, where only normal images
 are available for training.
 Given a training set of normal samples $\{x_1, \dots, x_N\}$, the model $f$ must learn
@@ -33,14 +38,6 @@ anomalous regions.
 Figure~\ref{fig:vad_train_inference_scheme} shows an high level view of
 the training and inference procedures.
 
-\begin{figure}[ht!]
-\begin{center}
-    \includegraphics[scale=0.35]{img/chap2/vad_train_inference_scheme}
-\end{center}
-\caption{The training and inference phases of Unsupervised industrial Image Anomaly Detection (UIAD).}
-\label{fig:vad_train_inference_scheme}
-\end{figure}
-
 \subsection{Why unsupervised}
 Unsupervised methods are the most common choice in industrial VAD for three
 reasons~\cite{lin2025survey}:
@@ -53,6 +50,15 @@ reasons~\cite{lin2025survey}:
         \emph{recognize new types of anomalies} that never appeared during training, 
         which gives them better generalization.
 \end{enumerate}
+
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[scale=0.3]{img/chap2/vad_train_inference_scheme}
+\end{center}
+\caption{The training and inference phases of Unsupervised industrial Image Anomaly Detection (UIAD).}
+\label{fig:vad_train_inference_scheme}
+\end{figure}
+
 %First, in a real production line most products are correct, so anomalous samples are
 %rare and it is difficult to collect a large labeled set of defects.
 %Second, anomalies are very diverse and their types are hard to define in advance, so it
@@ -101,7 +107,7 @@ rendering them unsuitable for certain scenarios.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.3]{img/chap2/vad-reconstruction}
+    \includegraphics[scale=0.28]{img/chap2/vad-reconstruction}
 \end{center}
 \caption{Process of reconstruction paradigm. Figure from~\cite{lin2025survey}.}
 \label{fig:vad-reconstruction}
@@ -141,7 +147,7 @@ method.
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[scale=0.35]{img/chap2/anomaly-generation}
+    \includegraphics[scale=0.3]{img/chap2/anomaly-generation}
 \end{center}
 \caption{Anomaly generation pipeline.}
 \label{fig:anomaly-generation}
@@ -157,17 +163,17 @@ method.
   \centering
   \vspace{-10pt} % Optional: adjust top spacing to align flush with section title
 
-  \includegraphics[width=0.8\linewidth]{img/chap2/mvtec_textures}
+  \includegraphics[width=0.75\linewidth]{img/chap2/mvtec_textures}
   \caption{MVTec AD textures.}
   \label{fig:mvtec-textures}
   \vspace{10pt}
 
-  \includegraphics[width=0.8\linewidth]{img/chap2/mvtec_objects_1}
+  \includegraphics[width=0.75\linewidth]{img/chap2/mvtec_objects_1}
   \caption{MVTec AD objects (first half).}
   \label{fig:mvtec-objects-1}
   \vspace{10pt}
 
-  \includegraphics[width=0.8\linewidth]{img/chap2/mvtec_objects_2}
+  \includegraphics[width=0.75\linewidth]{img/chap2/mvtec_objects_2}
   \caption{MVTec AD objects (second half).}
   \label{fig:mvtec-objects-2}
 
@@ -195,7 +201,7 @@ training images, $1725$ test images ($467$ normal and $1258$ anomalous) and $73$
 
 \begin{figure}[ht!]
 \begin{center}
-    \includegraphics[width=\textwidth]{img/chap2/mvtec_statistics}
+    \includegraphics[width=0.85\textwidth]{img/chap2/mvtec_statistics}
 \end{center}
 \caption{Number of training and test images per category (top, logarithmic scale) and
 number of defect groups per category (bottom). Data from~\cite{bergmann2019mvtec}.}
