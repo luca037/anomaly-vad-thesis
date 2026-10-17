@@ -150,59 +150,6 @@ method.
 \section{Datasets}%
 \label{sec:Datasets}
 
-%\subsection{MVTec AD}%
-%\label{sub:MVTec AD}
-%MVTec AD~\cite{bergmann2019mvtec} is a real-world dataset for unsupervised industrial
-%anomaly detection, introduced in 2019.
-%It simulates real industrial production scenarios, where the images used for training
-%come from a production line and are all defect-free.
-%For this reason the training set contains only normal samples, while the test set
-%contains both normal and anomalous images.
-%
-%The dataset contains $15$ categories, divided into $10$ object categories (such as
-%bottle, cable, pill and screw) and $5$ texture categories (carpet, grid, leather, tile
-%and wood).
-%The images have high resolution, and every anomalous image is provided with a
-%pixel-precise mask that indicates the position of the defect.
-%Overall there are $73$ different defect types, such as scratches, dents, contamination
-%and missing parts.
-%
-%MVTec AD is the most widely used benchmark in the field, because it allows a fair
-%comparison between methods and covers both anomaly detection and anomaly localization.
-%Figures~\ref{fig:mvtec-textures} to~\ref{fig:mvtec-objects-2} show one example from
-%each category, and Figure~\ref{fig:mvtec-statistics} reports how the images and the
-%defects are distributed across the categories.
-%In total the dataset contains $3629$ training images, $1725$ test images ($467$ normal
-%and $1258$ anomalous) and $73$ defect groups.
-%
-%\begin{figure}[ht!]
-%\begin{center}
-%    \includegraphics[width=0.5\textwidth]{img/chap2/mvtec_textures}
-%\end{center}
-%\caption{MVTec AD textures. For each category, the top row shows a defect-free image,
-%the middle row an anomalous image, and the bottom row a close-up of the defect.
-%Figure from~\cite{bergmann2019mvtec}.}
-%\label{fig:mvtec-textures}
-%\end{figure}
-%
-%\begin{figure}[ht!]
-%\begin{center}
-%    \includegraphics[width=0.5\textwidth]{img/chap2/mvtec_objects_1}
-%\end{center}
-%\caption{MVTec AD objects (first half), with the same three rows as
-%Figure~\ref{fig:mvtec-textures}. Figure from~\cite{bergmann2019mvtec}.}
-%\label{fig:mvtec-objects-1}
-%\end{figure}
-%
-%\begin{figure}[ht!]
-%\begin{center}
-%    \includegraphics[width=0.5\textwidth]{img/chap2/mvtec_objects_2}
-%\end{center}
-%\caption{MVTec AD objects (second half), with the same three rows as
-%Figure~\ref{fig:mvtec-textures}. Figure from~\cite{bergmann2019mvtec}.}
-%\label{fig:mvtec-objects-2}
-%\end{figure}
-
 \subsection{MVTec AD}%
 \label{sub:MVTec AD}
 
@@ -257,6 +204,16 @@ number of defect groups per category (bottom). Data from~\cite{bergmann2019mvtec
 
 \subsection{MIRAGE}%
 \label{sub:MIRAGE}
+
+\begin{wrapfigure}{r}{0.48\textwidth}
+  \centering
+  \vspace{-10pt} % Adjust top spacing to align flush with the text/section
+  \includegraphics[width=0.7\linewidth]{img/chap2/mirage_examples_vertical}
+  \caption{One generated defect for each MVTec category in the MIRAGE dataset.}
+  \label{fig:mirage-examples}
+  \vspace{-10pt} % Adjust bottom spacing to fit neatly above following text
+\end{wrapfigure}
+
 MIRAGE~\cite{hu2026mirage} is a fully automated pipeline for generating realistic
 anomalous images together with pixel-level masks, and the large synthetic dataset that it
 produces.
@@ -274,33 +231,23 @@ Third, a CLIP-based filter keeps only the generated images that actually contain
 requested defect and discards the failed ones.
 A pixel-level mask for each generated defect is obtained automatically, without any
 training or manual annotation.
+Figure~\ref{fig:mirage-examples} shows one generated defect for each object.
 
 The dataset released with MIRAGE contains $500$ image--mask pairs for every category of
 MVTec AD and VisA, for a total of more than $13{,}000$ pairs.
 For each category, the defects cover $10$ different types, with $50$ generated images per
 type.
+Figure~\ref{fig:mirage-statistics} shows how the images and the defect types are
+distributed across the objects of the MVTec split.
 Together with the images and masks, the authors also release the generation prompts and
 the pipeline code.
-Table~\ref{tab:mirage} summarizes the main properties of the dataset.
 
-\begin{table}[ht!]
-\centering
-\caption{Summary of the MIRAGE dataset~\cite{hu2026mirage}.}
-\label{tab:mirage}
-\begin{tabular}{ll}
-\hline
-\textbf{Property} & \textbf{Value}\\
-\hline
-Type & synthetic anomalies (generated) \\
-Source categories & MVTec AD (15), VisA (12) \\
-Categories & 27 \\
-Image--mask pairs & $> 13{,}000$ (500 per category) \\
-Defect types & 10 per category \\
-Generation model & Gemini 2.5 Flash Image \\
-Prompts & generated automatically by a VLM \\
-Masks & automatic, pixel-level \\
-Released with & generation prompts and code \\
-\hline
-\end{tabular}
-\end{table}
+\begin{figure}[ht!]
+\begin{center}
+    \includegraphics[width=0.85\textwidth]{img/chap2/mirage_statistics}
+\end{center}
+\caption{For the MVTec split of MIRAGE: number of images per object (top) and number of
+defect groups, which equals the number of unique prompts, per object (bottom).}
+\label{fig:mirage-statistics}
+\end{figure}
 
