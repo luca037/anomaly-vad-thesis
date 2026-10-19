@@ -57,18 +57,18 @@ This choice is driven by three main properties:
 Figure~\ref{fig:pipeline} illustrates the complete Anomaly InstructPix2Pix pipeline,
 which is organized into four stages:
 \begin{enumerate}
-    \item \textbf{Stage 1 --- Knowledge Distillation}: we fine-tune all the weights of
+    \item \emph{Knowledge Distillation}: we fine-tune all the weights of
         the Instruct-Pix2Pix UNet on image-editing pairs built from MVTec AD and MIRAGE,
         enriched with LLM-generated prompt paraphrases.
-    \item \textbf{Stage 2 --- Preference Alignment}: starting from the distilled
+    \item \emph{Preference Alignment}: starting from the distilled
         checkpoint, we apply Diffusion-DPO~\cite{wallace2023diffusion} on curated
         winner/loser pairs to eliminate undesired edits on fine object details while
         preserving defect quality.
-    \item \textbf{Stage 3 --- Generation and Filtering}: given clean images from MVTec
+    \item \emph{Generation and Filtering}: given clean images from MVTec
         AD and short defect instructions, the generator produces synthetic defective
         images, computes their binary masks via Otsu thresholding on the pixel
         difference, and filters out failed generations with OpenCLIP.
-    \item \textbf{Stage 4 --- Evaluation}: we evaluate the visual fidelity of the
+    \item \emph{Evaluation}: we evaluate the visual fidelity of the
         generated defects with the Kernel Inception Distance (KID) and measure their
         downstream utility by training a ResNet-34 defect classifier and a DRAEM U-Net
         anomaly segmentor, both tested on the real MVTec AD test split.
@@ -76,16 +76,16 @@ which is organized into four stages:
 
 \begin{figure}[ht!]
 \centering
-\includegraphics[width=\textwidth]{img/chap4/pipeline_overview.pdf}
+\includegraphics[width=0.8\textwidth]{img/chap4/pipeline_overview.pdf}
 \caption{High-level overview of the four-stage Anomaly InstructPix2Pix pipeline.}
 \label{fig:pipeline}
 \end{figure}
 
 \section{Dataset construction and prompt augmentation}%
 \label{sec:Data preparation}
-The two training phases of our pipeline --- knowledge distillation and preference
-alignment --- require two different types of supervision: supervised editing triples for
-distillation, and ranked preference quadruples for Diffusion-DPO.
+The two training phases of our pipeline require two different types 
+of supervision: supervised editing triples for distillation, 
+and ranked preference quadruples for Diffusion-DPO.
 
 \subsection{Distillation dataset and category split}%
 \label{sub:Fine-tuning data}
@@ -124,6 +124,7 @@ each), the distillation training set consists of $7 \times 500 = 3{,}500$ editin
 \caption{MVTec AD categories used for distillation training (seen) and for the
 leave-one-out generalization evaluation (unseen).}
 \label{tab:categories}
+\resizebox{0.9\textwidth}{!}{
 \begin{tabular}{llcc}
 \hline
 Split & Categories & Objects / Textures & Training pairs \\
@@ -135,13 +136,14 @@ Unseen (leave-one-out) & \texttt{capsule}, \texttt{metal\_nut}, \texttt{wood},
 \texttt{carpet} & $2$ / $2$ & $0$ \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 \subsection{LLM-based prompt augmentation}%
 \label{sub:Prompt augmentation}
 As shown in Chapter~\ref{cha:Visual Anomaly Detection}, a limitation of the raw MIRAGE
 tracking metadata is that all $50$ images belonging to the same
-$(\text{object}, \text{defect type})$ group share the exact same text description.
+\texttt{(object, defect type)} group share the exact same text description.
 As a consequence, each category has only $10$ unique prompts across its $500$ images.
 Training Instruct-Pix2Pix directly on these repeated strings would cause the text
 conditioning to overfit to fixed phrases, making the model brittle when prompted with
@@ -168,6 +170,7 @@ its generated paraphrases.
 defect of \texttt{transistor}. The defect-type prefix is preserved while the description
 is paraphrased into $49$ variations.}
 \label{tab:prompt-aug}
+\resizebox{0.9\textwidth}{!}{
 \begin{tabular}{lp{0.74\textwidth}}
 \hline
 Source & Edit prompt $c_T$ \\
@@ -187,6 +190,7 @@ sits at the transistor's face center, formed when the plastic exploded due to in
 pressure from a catastrophic breakdown.} \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 \subsection{Synchronized spatial preprocessing}%
@@ -228,39 +232,37 @@ is labelled as a winner if it introduces a realistic defect while keeping the or
 red-dot pattern intact, and as a loser if it alters or removes the red speckles.
 
 We collect preference pairs across five defect types: \texttt{crack},
-\texttt{embedded contaminant}, \texttt{hairline crack}, \texttt{hole} (insect bore
-hole), and \texttt{chipped edge}.
+\texttt{embedded contaminant}, \texttt{hairline crack}, \texttt{hole}, 
+and \texttt{chipped edge}.
 For each defect type we manually curate $40$ pairs, resulting in a total of
 $5 \times 40 = 200$ preference quadruples.
-Each edit prompt is prepended with a control prefix tag (for example,
-\texttt{<retain red dots> add a crack to the pill}) to explicitly associate the aligned
-behaviour with the instruction.
+Each edit prompt is prepended with a control prefix tag (namely,
+\texttt{<style1>}, as in \texttt{<style1>add a crack to the pill}) to explicitly
+associate the aligned behaviour with the instruction.
 During training, the three images $(c_I, x_0^w, x_0^l)$ are concatenated before
 applying a $512 \times 512$ center crop and random horizontal flip, so that all three
 remain pixel-aligned.
-Figure~\ref{fig:dpo-pair} shows a representative preference quadruple from our dataset.
+Figure~\ref{fig:dpo-pair} shows one representative preference quadruple for each of the
+five defect types in our dataset.
 
 \begin{figure}[ht!]
 \centering
-\fbox{\parbox[c][5.2cm][c]{0.92\textwidth}{\centering
-\textbf{TODO (Figure 4.2 --- DPO preference pair example)}\\[0.4em]
-\small Provide $1$ or $2$ triplets from
-\texttt{dpo\_train\_images/pill/<defect>/\{winner,loser\}/<img>.png} together with the
-matching \texttt{mvtec/pill/train/good/<img>.png}.\\[0.2em]
-Layout: 3 columns (\emph{Clean input $c_I$} $\mid$ \emph{Winner $x_0^w$ (red dots preserved)}
-$\mid$ \emph{Loser $x_0^l$ (red dots altered)}), with zoom-in insets on the red speckles.}}
-\caption{Example of a preference quadruple $(c_I, x_0^w, x_0^l, c_T)$ used to align the
-generator on the \texttt{pill} category.}
+\includegraphics[width=0.9\textwidth]{img/chap4/dpo_preference_pairs.pdf}
+\caption{Examples of preference quadruples $(c_I, x_0^w, x_0^l, c_T)$ for each of the
+five defect types on \texttt{pill}. For every column, the clean input $c_I$ (top) is
+paired with a preferred generation $x_0^w$ (middle, green border) that adds the defect
+while preserving the red-dot pattern, and a dispreferred generation $x_0^l$ (bottom, red
+border) that alters or erases the red speckles.}
 \label{fig:dpo-pair}
 \end{figure}
 
-\section{Stage 1: Knowledge distillation}%
+\section{Knowledge distillation}%
 \label{sec:Distillation}
 In the first stage, we distil the anomaly generation capability of the frontier model
 into Instruct-Pix2Pix~\cite{brooks2023instructpix2pix}.
 We initialize the model from the public \texttt{timbrooks/instruct-pix2pix} checkpoint
-and fine-tune all parameters of the UNet denoiser $\epsilon_\theta$ (full fine-tuning,
-without LoRA), while keeping the pretrained VAE ($\mathcal{E}, \mathcal{D}$) and the
+and fine-tune all parameters of the UNet denoiser $\epsilon_\theta$,
+while keeping the pretrained VAE ($\mathcal{E}, \mathcal{D}$) and the
 CLIP text encoder frozen in \texttt{bfloat16} precision.
 
 For each training triple $(c_I, x_0, c_T)$, the target defective image $x_0$ is encoded
@@ -309,6 +311,7 @@ Table~\ref{tab:sft-hparams} summarizes all hyperparameters of the distillation s
 \centering
 \caption{Hyperparameters used for the knowledge distillation stage (Stage 1).}
 \label{tab:sft-hparams}
+\resizebox{0.9\textwidth}{!}{
 \begin{tabular}{ll}
 \hline
 Hyperparameter & Value \\
@@ -327,10 +330,11 @@ Mixed precision / compilation & \texttt{bfloat16}, TF32 enabled, \texttt{torch.c
 Inference scheduler & Euler Ancestral Discrete ($20$ steps) \\
 \hline
 \end{tabular}
+}
 \end{table}
 
-\section{Stage 2: Preference alignment with Diffusion-DPO}%
-\label{sec:Alignment with Diffusion-DPO}
+\section{Preference alignment with Diffusion-DPO}%
+\label{sec:Preference Alignment with Diffusion-DPO}
 In the second stage, we align the distilled model using
 \emph{Diffusion-DPO}~\cite{wallace2023diffusion}, whose theoretical derivation was
 presented in Chapter~\ref{cha:Fine-Tuning and Alignment}.
@@ -401,6 +405,7 @@ Table~\ref{tab:dpo-hparams} lists the hyperparameters used for the alignment sta
 \centering
 \caption{Hyperparameters used for the Diffusion-DPO alignment stage (Stage 2).}
 \label{tab:dpo-hparams}
+\resizebox{0.9\textwidth}{!}{
 \begin{tabular}{ll}
 \hline
 Hyperparameter & Value \\
@@ -415,10 +420,11 @@ Training steps & $750$ (checkpoint every $250$ steps) \\
 Mixed precision / compilation & \texttt{bfloat16}, TF32 enabled, \texttt{torch.compile} \\
 \hline
 \end{tabular}
+}
 \end{table}
 
-\section{Stage 3: Defect generation, mask extraction, and filtering}%
-\label{sec:Anomaly generation and filtering}
+\section{Defect generation, mask extraction, and filtering}%
+\label{sec:Defect generation, mask extraction, and filtering}
 Once the generator is trained, Stage~3 uses it to build a complete synthetic anomaly
 dataset that mirrors the directory layout of MVTec AD and can be fed directly into
 downstream anomaly detection trainers.
@@ -427,9 +433,9 @@ downstream anomaly detection trainers.
 \label{sub:Batched generation}
 Although the distillation stage was trained on long, multi-word descriptions from
 MIRAGE, at inference time we prompt the generator with short, natural editing
-instructions (defined in \texttt{mvtec\_eval\_prompts.json}), such as \emph{``add a
-crack''}, \emph{``a kinked cable''}, \emph{``chipped housing''}, or \emph{``add a
-chemical stain to the tile''}.
+instructions, such as \texttt{add a crack}, 
+\texttt{a kinked cable}, \texttt{chipped housing}, or \texttt{add a chemical
+stain to the tile}.
 For each of the $11$ evaluated categories ($7$ seen during distillation and $4$ unseen
 leave-one-out categories) and for each defect type of that category, we cycle through
 the clean images in the MVTec \texttt{train/good} folder, resize them to
@@ -537,7 +543,7 @@ generated image to be more likely intact than damaged.
 Rejected indices are simply skipped by the downstream data loaders without deleting
 files from disk.
 
-\section{Stage 4: Evaluation protocol}%
+\section{Evaluation protocol}%
 \label{sec:Evaluation methodology}
 We evaluate our method along two complementary axes: (i) the intrinsic visual realism of
 the synthetic defects compared to real MVTec anomalies, and (ii) their downstream

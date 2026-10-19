@@ -420,9 +420,9 @@ characteristic red-dot surface pattern while synthesizing defects.
 Figure~\ref{fig:dpo-training-curve} shows the evolution of the Diffusion-DPO training
 objective $\Lloss_{\mathrm{DPO}}$ and the implicit preference accuracy
 $\mathrm{Acc}_{\mathrm{implicit}}$ over the $750$ optimization steps.
-Figure~\ref{fig:alignment-pill} compares images generated from the same clean
-\texttt{pill} inputs before alignment (Stage~1 distilled model) and after alignment
-(Stage~2 Diffusion-DPO model).
+Figure~\ref{fig:dpo-contamination-full} compares all $25$ images generated from the same clean
+\texttt{pill} inputs before alignment (Stage~1 distilled model, left) and after alignment
+(Stage~2 Diffusion-DPO model, right).
 We test the aligned generator under two regimes:
 \begin{enumerate}
     \item \textbf{Seen defect types}: the five defect instructions included in the $200$
@@ -446,16 +446,48 @@ alignment steps.}
 
 \begin{figure}[ht!]
 \centering
-\fbox{\parbox[c][6.0cm][c]{0.94\textwidth}{\centering
-\textbf{TODO (Figure 5.10 --- Qualitative effect of Diffusion-DPO on \texttt{pill})}\\[0.4em]
-\small Provide generated \texttt{pill} images from \texttt{results.json} comparing the
-Distilled SFT model vs.\ the Diffusion-DPO aligned model, both on seen defects (e.g.\
-\texttt{crack}, \texttt{chipped edge}, \texttt{hole}) and on unseen defects.\\[0.2em]
-Layout: Row 1 = Clean input pill; Row 2 = Distilled SFT (red dots altered/blurred);
-Row 3 = Aligned with Diffusion-DPO (red-dot pattern preserved + defect added).}}
-\caption{Qualitative comparison on the \texttt{pill} category before and after
-Diffusion-DPO alignment, across both seen and unseen defect prompts.}
-\label{fig:alignment-pill}
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/chap5/dpo_contamination_sft_full.pdf}\\[0.4em]
+{\small \textbf{SFT (Stage 1)}: many pills are plain white}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/chap5/dpo_contamination_dpo_full.pdf}\\[0.4em]
+{\small \textbf{DPO (Stage 2)}: the red-dot pattern is preserved}
+\end{minipage}
+\caption{Full comparison of all $25$ \texttt{contamination} outputs on \texttt{pill}:
+SFT outputs (left, red \texttimes\ badges) vs.\ DPO outputs (right, green
+\checkmark\ badges) for the same clean input images (same index $\Rightarrow$ same
+\texttt{train/good} source image). While several SFT generations erase the red
+speckles and return plain white pills (e.g.\ indices $001$, $002$, $003$, $008$,
+$010$, $019$), the DPO-aligned model consistently preserves the red-dot pattern while
+adding the defect.}
+\label{fig:dpo-contamination-full}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/chap5/dpo_hole_sft_full.pdf}\\[0.4em]
+{\small \textbf{SFT (Stage 1)}: many pills are plain white}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/chap5/dpo_hole_dpo_full.pdf}\\[0.4em]
+{\small \textbf{DPO (Stage 2)}: the red-dot pattern is preserved}
+\end{minipage}
+\caption{Full comparison of all $25$ \texttt{hole} outputs on \texttt{pill}:
+SFT outputs (left, red \texttimes\ badges) vs.\ DPO outputs (right, green
+\checkmark\ badges) for the same clean input images (same index $\Rightarrow$ same
+\texttt{train/good} source image). Most SFT generations erase the red speckles and
+return plain white pills (e.g.\ indices $005$, $008$, $010$, $015$, $019$, $023$),
+while the DPO-aligned model consistently preserves the red-dot pattern while adding
+the insect bore hole.}
+\label{fig:dpo-hole-full}
 \end{figure}
 
 \subsection{Quantitative red-dot preservation}%
