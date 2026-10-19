@@ -35,19 +35,19 @@ open-weight image editing model.
 We build upon \emph{Instruct-Pix2Pix}~\cite{brooks2023instructpix2pix}, the
 instruction-based latent diffusion editor introduced in
 Chapter~\ref{cha:Diffusion Models}.
-This choice is driven by three main properties:
+This choice is driven by three main reasons:
 \begin{enumerate}
-    \item \textbf{Natural task formulation}: adding a defect to a fault-free inspection
-        image (for example, \emph{``add a crack to the surface''}) is naturally an
+    \item Adding a defect to a fault-free inspection
+        image (for example, \texttt{add a crack to the surface}) is naturally an
         instruction-guided image-to-image editing task, where the background and the
         healthy structure of the object must remain unchanged.
-    \item \textbf{Pixel-aligned supervision}: because Instruct-Pix2Pix conditions on the
+    \item Because Instruct-Pix2Pix conditions on the
         latent representation of the input image via channel concatenation, the generated
         image stays spatially aligned with the clean input. As we show in
         Section~\ref{sec:Anomaly generation and filtering}, this property allows us to
         extract pixel-level binary masks directly from the difference between the input
         and the output image, without needing an external segmentation network.
-    \item \textbf{Low computational footprint}: with a Stable Diffusion 1.5 backbone,
+    \item With a Stable Diffusion 1.5 backbone,
         Instruct-Pix2Pix requires only about $5$~GB of GPU memory at inference time, so
         it can generate large synthetic datasets locally on a single GPU.
 \end{enumerate}
@@ -90,14 +90,18 @@ and ranked preference quadruples for Diffusion-DPO.
 \subsection{Distillation dataset and category split}%
 \label{sub:Fine-tuning data}
 To train the distilled generator, we pair each synthetic defective image in the MVTec
-split of MIRAGE~\cite{hu2026mirage} with the clean MVTec \texttt{train/good} image from
-which it was originally generated.
+split of MIRAGE~\cite{hu2026mirage} with the clean MVTec image from which it was
+originally generated.
 Each training example is therefore a triple
 \[
     (c_I,\ x_0,\ c_T),
 \]
-where $c_I$ is the clean input image from MVTec AD, $x_0$ is the target defective image
-from MIRAGE, and $c_T$ is the text instruction that describes the anomaly.
+where 
+\begin{itemize}
+    \item $c_I$ is the clean input image from MVTec AD;
+    \item $x_0$ is the target defective image from MIRAGE;
+    \item $c_T$ is the text instruction that describes the anomaly.
+\end{itemize}
 
 Rather than training on all $15$ MVTec AD categories, we select a subset of $7$
 categories for training and hold out $4$ additional categories as an unseen
@@ -105,14 +109,14 @@ categories for training and hold out $4$ additional categories as an unseen
 The $7$ training categories were chosen to cover diverse visual structures and surface
 types:
 \begin{itemize}
-    \item \texttt{cable}, \texttt{screw} and \texttt{transistor} represent structurally
+    \item \texttt{\{cable, screw, transistor\}} represent structurally
         complex industrial objects with geometric anomalies (such as bent leads,
         scratched threads and cut insulation); in particular, \texttt{screw} provides
         metallic surface priors that are useful for \texttt{metal\_nut}.
-    \item \texttt{hazelnut} and \texttt{pill} cover organic and pharmaceutical objects
+    \item \texttt{\{hazelnut, pill\}} cover organic and pharmaceutical objects
         whose localized defects (cracks, holes, surface contamination and imprints)
         transfer well to other objects such as \texttt{capsule}.
-    \item \texttt{leather} and \texttt{tile} are flat texture categories that teach the
+    \item \texttt{\{leather, tile\}} are flat texture categories that teach the
         model how to synthesize cuts, stains, cracks and surface roughness, which can
         then generalize to unseen textures such as \texttt{wood} and \texttt{carpet}.
 \end{itemize}
@@ -148,9 +152,12 @@ As a consequence, each category has only $10$ unique prompts across its $500$ im
 Training Instruct-Pix2Pix directly on these repeated strings would cause the text
 conditioning to overfit to fixed phrases, making the model brittle when prompted with
 shorter or slightly different instructions at inference time.
-
 To increase linguistic diversity, we introduce an automated \emph{prompt augmentation}
 step before training.
+
+\paragraph{Augmentation pipeline}%
+\label{par:Augmentation pipeline}
+
 Each original MIRAGE prompt is formatted as \texttt{<defect\_type>: <description>}.
 For every unique prompt, we keep the defect-type prefix before the colon fixed and query
 the DeepSeek language model (\texttt{deepseek-chat}~\cite{deepseek2024v3}, with sampling
@@ -193,20 +200,21 @@ pressure from a catastrophic breakdown.} \\
 }
 \end{table}
 
-\subsection{Synchronized spatial preprocessing}%
-\label{sub:Synchronized preprocessing}
-In standard image classification, random crops and flips are applied independently to
-each image.
-In instruction-based defect generation, however, applying different spatial transforms
-to the clean image $c_I$ and the defective target image $x_0$ would break their
-pixel-by-pixel correspondence, teaching the network to shift or warp the object.
-
-To prevent this, we concatenate $c_I$ and $x_0$ along the channel axis before applying
-data augmentation, perform a shared random crop to $512 \times 512$ pixels and a shared
-random horizontal flip with probability $0.5$, normalize pixel values to $[-1, 1]$, and
-finally split the tensor back into the two aligned images.
-This guarantees that the clean input and the edited target always share the exact same
-camera viewpoint and background layout.
+% TODO: keep or remove? I think that is not necessary 
+%\subsection{Synchronized spatial preprocessing}%
+%\label{sub:Synchronized preprocessing}
+%In standard image classification, random crops and flips are applied independently to
+%each image.
+%In instruction-based defect generation, however, applying different spatial transforms
+%to the clean image $c_I$ and the defective target image $x_0$ would break their
+%pixel-by-pixel correspondence, teaching the network to shift or warp the object.
+%
+%To prevent this, we concatenate $c_I$ and $x_0$ along the channel axis before applying
+%data augmentation, perform a shared random crop to $512 \times 512$ pixels and a shared
+%random horizontal flip with probability $0.5$, normalize pixel values to $[-1, 1]$, and
+%finally split the tensor back into the two aligned images.
+%This guarantees that the clean input and the edited target always share the exact same
+%camera viewpoint and background layout.
 
 \subsection{Preference dataset for alignment}%
 \label{sub:Preference data}
@@ -223,10 +231,14 @@ Each preference sample is a quadruple
 \[
     (c_I,\ x_0^w,\ x_0^l,\ c_T),
 \]
-where $c_I$ is a clean pill image from \texttt{train/good}, $x_0^w$ is the preferred
-generated image (\emph{winner}), $x_0^l$ is the dispreferred generated image
-(\emph{loser}) produced from the exact same clean image $c_I$, and $c_T$ is the edit
+where 
+\begin{itemize}
+    \item $c_I$ is a clean pill image from MVTec;
+    \item $x_0^w$ is the preferred generated image (\emph{winner}) produced from $c_I$;
+    \item $x_0^l$ is the dispreferred generated image (\emph{loser}) produced from $c_I$;
+    \item $c_T$ is the edit
 prompt.
+\end{itemize}
 Both candidates $x_0^w$ and $x_0^l$ are sampled from the distilled model: a generation
 is labelled as a winner if it introduces a realistic defect while keeping the original
 red-dot pattern intact, and as a loser if it alters or removes the red speckles.
@@ -236,9 +248,12 @@ We collect preference pairs across five defect types: \texttt{crack},
 and \texttt{chipped edge}.
 For each defect type we manually curate $40$ pairs, resulting in a total of
 $5 \times 40 = 200$ preference quadruples.
-Each edit prompt is prepended with a control prefix tag (namely,
-\texttt{<style1>}, as in \texttt{<style1>add a crack to the pill}) to explicitly
-associate the aligned behaviour with the instruction.
+Each edit prompt is prepended with a control prefix tag (\texttt{<style1>})
+to explicitly associate the aligned behaviour with the instruction.
+For example: 
+\begin{center}
+\texttt{<style1>add a crack to the pill}.
+\end{center}
 During training, the three images $(c_I, x_0^w, x_0^l)$ are concatenated before
 applying a $512 \times 512$ center crop and random horizontal flip, so that all three
 remain pixel-aligned.
@@ -248,8 +263,7 @@ five defect types in our dataset.
 \begin{figure}[ht!]
 \centering
 \includegraphics[width=0.9\textwidth]{img/chap4/dpo_preference_pairs.pdf}
-\caption{Examples of preference quadruples $(c_I, x_0^w, x_0^l, c_T)$ for each of the
-five defect types on \texttt{pill}. For every column, the clean input $c_I$ (top) is
+\caption{For every column, the clean input $c_I$ (top) is
 paired with a preferred generation $x_0^w$ (middle, green border) that adds the defect
 while preserving the red-dot pattern, and a dispreferred generation $x_0^l$ (bottom, red
 border) that alters or erases the red speckles.}
@@ -263,35 +277,25 @@ into Instruct-Pix2Pix~\cite{brooks2023instructpix2pix}.
 We initialize the model from the public \texttt{timbrooks/instruct-pix2pix} checkpoint
 and fine-tune all parameters of the UNet denoiser $\epsilon_\theta$,
 while keeping the pretrained VAE ($\mathcal{E}, \mathcal{D}$) and the
-CLIP text encoder frozen in \texttt{bfloat16} precision.
+CLIP text encoder frozen.
 
-For each training triple $(c_I, x_0, c_T)$, the target defective image $x_0$ is encoded
-into the latent space by sampling from the posterior of the VAE encoder,
-$z_0 = \mathcal{E}(x_0)$, scaled by the standard latent scaling factor.
-A random diffusion timestep $t \sim \mathcal{U}(\{1, \dots, T\})$ and Gaussian noise
-$\pmb{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ are sampled to form the noisy
-latent $z_t$.
-At the same time, the clean input image $c_I$ is encoded deterministically via the mode
-of the VAE posterior, $\mathcal{E}(c_I)$, and concatenated with $z_t$ along the channel
-dimension to form an $8$-channel input tensor $[z_t;\, \mathcal{E}(c_I)]$.
-The edit instruction $c_T$ is tokenized and mapped to token embeddings by the CLIP text
-encoder, which are injected into the UNet through cross-attention layers.
-
-To support dual classifier-free guidance~\cite{ho2022classifier,brooks2023instructpix2pix}
-at inference time, we apply conditioning dropout during training with a base probability
-$p_{\mathrm{drop}} = 0.05$.
-Specifically, for each sample we draw $u \sim \mathcal{U}(0, 1)$ and:
-\begin{itemize}
-    \item if $u < 2 p_{\mathrm{drop}}$ ($10\%$ total), we replace the text prompt $c_T$
-        with the empty string $\emptyset$;
-    \item if $p_{\mathrm{drop}} \le u < 3 p_{\mathrm{drop}}$ ($10\%$ total), we zero out
-        the conditioning image latent $\mathcal{E}(c_I) = \mathbf{0}$.
-\end{itemize}
-Because the two intervals overlap on $[p_{\mathrm{drop}}, 2 p_{\mathrm{drop}})$, the
-network sees $5\%$ text-only dropout, $5\%$ image-only dropout, and $5\%$ joint dropout
-where both conditions are removed simultaneously.
-
-The UNet is trained to minimize the standard latent denoising objective:
+\paragraph{Distillation pipeline}%
+\label{par:Distillation pipeline}
+\begin{enumerate}
+    \item For each training triple $(c_I, x_0, c_T)$, the target defective image $x_0$ is encoded
+        into the latent space by sampling from the posterior of the VAE encoder,
+        $z_0 = \mathcal{E}(x_0)$.
+    \item A random diffusion timestep $t \sim \mathcal{U}(\{1, \dots, T\})$ and Gaussian noise
+        $\pmb{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ are sampled to form the noisy
+        latent $z_t$.
+    \item At the same time, the clean input image $c_I$ is encoded deterministically via the mode
+        of the VAE posterior, $\mathcal{E}(c_I)$, and concatenated with $z_t$ along the channel
+        dimension to form an $8$-channel input tensor $[z_t;\, \mathcal{E}(c_I)]$.
+    \item The edit instruction $c_T$ is tokenized and mapped to token embeddings by the CLIP text
+        encoder, which are injected into the UNet through cross-attention layers.
+\end{enumerate}
+Finally the UNet is trained to minimize the standard latent denoising objective\footnote{
+Same loss function introduced in subsection~\ref{sub:Instruct-Pix2Pix}.}:
 \begin{equation}
     \label{eq:distill-loss}
     \Lloss_{\mathrm{distill}}(\theta)
@@ -306,6 +310,24 @@ The UNet is trained to minimize the standard latent denoising objective:
 We maintain an exponential moving average (EMA) of the UNet weights throughout training
 and use the EMA weights at inference time.
 Table~\ref{tab:sft-hparams} summarizes all hyperparameters of the distillation stage.
+%TODO: align the equation in chapter 1 (ip2p section) with the one above!
+
+% TODO: remove or keep?
+%To support dual classifier-free guidance~\cite{ho2022classifier,brooks2023instructpix2pix}
+%at inference time, we apply conditioning dropout during training with a base probability
+%$p_{\mathrm{drop}} = 0.05$.
+
+% TODO: remove or keep?
+%Specifically, for each sample we draw $u \sim \mathcal{U}(0, 1)$ and:
+%\begin{itemize}
+%    \item if $u < 2 p_{\mathrm{drop}}$ ($10\%$ total), we replace the text prompt $c_T$
+%        with the empty string $\emptyset$;
+%    \item if $p_{\mathrm{drop}} \le u < 3 p_{\mathrm{drop}}$ ($10\%$ total), we zero out
+%        the conditioning image latent $\mathcal{E}(c_I) = \mathbf{0}$.
+%\end{itemize}
+%Because the two intervals overlap on $[p_{\mathrm{drop}}, 2 p_{\mathrm{drop}})$, the
+%network sees $5\%$ text-only dropout, $5\%$ image-only dropout, and $5\%$ joint dropout
+%where both conditions are removed simultaneously.
 
 \begin{table}[ht!]
 \centering
@@ -342,38 +364,43 @@ Both the trainable policy network $\epsilon_\theta$ and the frozen reference net
 $\epsilon_{\mathrm{ref}}$ are initialized from the distilled UNet checkpoint obtained in
 Stage~1.
 
-Given a preference quadruple $(c_I, x_0^w, x_0^l, c_T)$, the winner and loser images are
-encoded into latents $z_0^w = \mathcal{E}(x_0^w)$ and $z_0^l = \mathcal{E}(x_0^l)$,
-while the clean input image is encoded via the posterior mode $\mathcal{E}(c_I)$.
-A key implementation detail is that, for each preference pair in a mini-batch, we sample
-a \emph{single shared timestep} $t \sim \mathcal{U}(\{1, \dots, T\})$ and a \emph{single
-shared Gaussian noise tensor} $\pmb{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$,
-and corrupt both latents with the same realization:
-\begin{equation}
-    \label{eq:dpo-shared-noise}
-    z_t^w = \sqrt{\bar{\alpha}_t}\, z_0^w + \sqrt{1 - \bar{\alpha}_t}\, \pmb{\epsilon},
-    \qquad
-    z_t^l = \sqrt{\bar{\alpha}_t}\, z_0^l + \sqrt{1 - \bar{\alpha}_t}\, \pmb{\epsilon}.
-\end{equation}
-Sharing $(t, \pmb{\epsilon})$ reduces the variance of the difference between the winner
-and loser denoising errors, which is crucial when training on a compact dataset of $200$
-pairs.
-
-Both noisy latents are concatenated channel-wise with $\mathcal{E}(c_I)$ and passed in a
-single batched forward pass through the policy $\epsilon_\theta$ and (without gradients)
-through the reference network $\epsilon_{\mathrm{ref}}$.
-Let the per-sample squared denoising errors be
-\[
-    e_\theta^w = \bigl\|\epsilon_\theta(z_t^w, t, \mathcal{E}(c_I), c_T) - \pmb{\epsilon}\bigr\|_2^2,
-    \qquad
-    e_\theta^l = \bigl\|\epsilon_\theta(z_t^l, t, \mathcal{E}(c_I), c_T) - \pmb{\epsilon}\bigr\|_2^2,
-\]
-and analogously $e_{\mathrm{ref}}^w$ and $e_{\mathrm{ref}}^l$ for the reference model
-(averaged over the latent spatial and channel dimensions).
+\paragraph{Alignment pipeline}%
+\label{par:Alignment pipeline}
+\begin{enumerate}
+    \item Given a preference quadruple $(c_I, x_0^w, x_0^l, c_T)$, the winner and loser images are
+        encoded into latents $z_0^w = \mathcal{E}(x_0^w)$ and $z_0^l = \mathcal{E}(x_0^l)$,
+        while the clean input image is encoded via the posterior mode $\mathcal{E}(c_I)$.
+    \item For each preference pair in a mini-batch, we sample
+    a \emph{single shared timestep} $t \sim \mathcal{U}(\{1, \dots, T\})$ and a \emph{single
+    shared Gaussian noise tensor} $\pmb{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$,
+    and corrupt both latents with the same realization:
+    \begin{equation}
+        \label{eq:dpo-shared-noise}
+        z_t^w = \sqrt{\bar{\alpha}_t}\, z_0^w + \sqrt{1 - \bar{\alpha}_t}\, \pmb{\epsilon},
+        \qquad
+        z_t^l = \sqrt{\bar{\alpha}_t}\, z_0^l + \sqrt{1 - \bar{\alpha}_t}\, \pmb{\epsilon}.
+    \end{equation}
+    % TODO: keep or remove?
+    Sharing $(t, \pmb{\epsilon})$ reduces the variance of the difference between the winner
+    and loser denoising errors.
+    %, which is crucial when training on a compact dataset of $200$
+    %pairs.
+    \item 
+    Both noisy latents are concatenated channel-wise with $\mathcal{E}(c_I)$ and passed in a
+    single batched forward pass through the policy $\epsilon_\theta$ and (without gradients)
+    through the reference network $\epsilon_{\mathrm{ref}}$.
+    Let the per-sample squared denoising errors be\footnote{See equation~\ref{eq:diffusion-dpo-delta}.}
+    \begin{align*}
+        e_\theta^w &= \bigl\|\pmb{\epsilon} - \epsilon_\theta(z_t^w, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2, 
+                   & e_\theta^l &= \bigl\|\pmb{\epsilon} - \epsilon_\theta(z_t^l, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2, \\
+        e_{\mathrm{ref}}^w &= \bigl\|\pmb{\epsilon} - \epsilon_{\mathrm{ref}}(z_t^w, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2, 
+                           & e_{\mathrm{ref}}^l &= \bigl\|\pmb{\epsilon} - \epsilon_{\mathrm{ref}}(z_t^l, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2,
+    \end{align*}.
+\end{enumerate}
 Defining the relative error changes
 $\Delta_\theta^w = e_\theta^w - e_{\mathrm{ref}}^w$ and
 $\Delta_\theta^l = e_\theta^l - e_{\mathrm{ref}}^l$, the policy is updated by minimizing
-the Diffusion-DPO loss:
+the Diffusion-DPO loss\footnote{See equation~\ref{eq:diffusion-dpo-loss}.}:
 \begin{equation}
     \label{eq:chap4-dpo-loss}
     \Lloss_{\mathrm{DPO}}(\theta)
@@ -386,20 +413,21 @@ the Diffusion-DPO loss:
         \right)
     \right],
 \end{equation}
-where $\sigma(u) = (1 + e^{-u})^{-1}$ is the logistic sigmoid and
+where $\sigma$ is the logistic sigmoid and
 $\beta_{\mathrm{DPO}} = 5000$ controls the KL regularization towards
 $\epsilon_{\mathrm{ref}}$.
-
-During training we also monitor the \emph{implicit accuracy}, defined as the fraction of
-preference pairs in a batch for which the policy assigns a lower relative denoising
-error to the winner than to the loser:
-\begin{equation}
-    \label{eq:implicit-acc}
-    \mathrm{Acc}_{\mathrm{implicit}}
-    =
-    \frac{1}{B} \sum_{i=1}^{B} \mathbb{I}\!\left(\Delta_{\theta, i}^w < \Delta_{\theta, i}^l\right).
-\end{equation}
 Table~\ref{tab:dpo-hparams} lists the hyperparameters used for the alignment stage.
+
+% TODO: remove or keep?
+%During training we also monitor the \emph{implicit accuracy}, defined as the fraction of
+%preference pairs in a batch for which the policy assigns a lower relative denoising
+%error to the winner than to the loser:
+%\begin{equation}
+%    \label{eq:implicit-acc}
+%    \mathrm{Acc}_{\mathrm{implicit}}
+%    =
+%    \frac{1}{B} \sum_{i=1}^{B} \mathbb{I}\!\left(\Delta_{\theta, i}^w < \Delta_{\theta, i}^l\right).
+%\end{equation}
 
 \begin{table}[ht!]
 \centering
@@ -424,7 +452,7 @@ Mixed precision / compilation & \texttt{bfloat16}, TF32 enabled, \texttt{torch.c
 \end{table}
 
 \section{Defect generation, mask extraction, and filtering}%
-\label{sec:Defect generation, mask extraction, and filtering}
+\label{sec:Anomaly generation and filtering}
 Once the generator is trained, Stage~3 uses it to build a complete synthetic anomaly
 dataset that mirrors the directory layout of MVTec AD and can be fed directly into
 downstream anomaly detection trainers.
@@ -433,9 +461,13 @@ downstream anomaly detection trainers.
 \label{sub:Batched generation}
 Although the distillation stage was trained on long, multi-word descriptions from
 MIRAGE, at inference time we prompt the generator with short, natural editing
-instructions, such as \texttt{add a crack}, 
-\texttt{a kinked cable}, \texttt{chipped housing}, or \texttt{add a chemical
-stain to the tile}.
+instructions, such as
+\begin{center}
+\texttt{add a crack}\\
+\texttt{a kinked cable}\\
+\texttt{chipped housing}\\
+\texttt{add a chemical stain to the tile}.
+\end{center}
 For each of the $11$ evaluated categories ($7$ seen during distillation and $4$ unseen
 leave-one-out categories) and for each defect type of that category, we cycle through
 the clean images in the MVTec \texttt{train/good} folder, resize them to
