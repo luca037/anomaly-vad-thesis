@@ -470,8 +470,8 @@ instructions, such as
 \end{center}
 For each of the $11$ evaluated categories ($7$ seen during distillation and $4$ unseen
 leave-one-out categories) and for each defect type of that category, we cycle through
-the clean images in the MVTec \texttt{train/good} folder, resize them to
-$512 \times 512$, and run the Euler Ancestral sampler for $20$ inference steps.
+the clean images in the MVTec training split, resize them to
+$512 \times 512$, and run our fine-tuned model for $20$ inference steps.
 Positive and negative CLIP prompt embeddings are precomputed once per defect type, and
 generation is executed in mini-batches with \texttt{torch.compile} enabled on both the
 UNet and the VAE decoder.
@@ -483,53 +483,58 @@ for every synthetic defective image.
 Because our generator is conditioned on the latent of the clean input image $c_I$ and is
 trained on pixel-aligned pairs, it modifies only the pixels belonging to the synthesized
 defect while leaving the rest of the object and the background virtually identical to
-$c_I$.
-
-We exploit this property to extract binary masks automatically without any external
+$c_I$. We exploit this property to extract binary masks automatically without any external
 segmentation model.
-Let $I_{\mathrm{in}}, I_{\mathrm{gen}} \in [0, 1]^{H \times W \times 3}$ be the clean
-input image and the generated defective image at resolution $H = W = 512$.
-First, we compute the per-pixel mean absolute difference across the three RGB channels,
-which defines the \emph{difference heatmap}:
-\begin{equation}
-    \label{eq:diff-heatmap}
-    D(u, v)
-    =
-    \frac{1}{3} \sum_{c \in \{R, G, B\}}
-    \bigl| I_{\mathrm{gen}}^{(c)}(u, v) - I_{\mathrm{in}}^{(c)}(u, v) \bigr|.
-\end{equation}
-Next, we rescale $D(u, v)$ to an $8$-bit grayscale map
-$D_{255}(u, v) = \mathrm{round}(255 \cdot D(u, v)) \in \{0, \dots, 255\}$ and compute
-the optimal global threshold $\tau^\star$ using \emph{Otsu's method}~\cite{otsu1979threshold},
-which maximizes the inter-class variance between foreground (changed) and background
-(unchanged) pixels.
-The binary anomaly mask $M(u, v) \in \{0, 1\}$ is then obtained as:
-\begin{equation}
-    \label{eq:otsu-mask}
-    M(u, v)
-    =
-    \begin{cases}
-        1 & \text{if } D_{255}(u, v) > \tau^\star, \\
-        0 & \text{otherwise.}
-    \end{cases}
-\end{equation}
-Figure~\ref{fig:generation-masks} illustrates the four steps of this process: the clean
+% TODO: dire che questo non è il metodo migliore per generare le maschere
+% ed infatti rimangono molti artefatti. Si può dire che abbiamo sfruttato il fatto
+% che in molti casi il modello è fedele all'immagine in input
+
+\paragraph{Mask computation pipeline}%
+\label{par:Mask computation pipeline}
+\begin{enumerate}
+    \item Let $I_{\mathrm{in}}, I_{\mathrm{gen}} \in [0, 1]^{H \times W \times 3}$ be the clean
+        input image and the generated defective image at resolution $H = W = 512$.
+        First, we compute the per-pixel mean absolute difference across the three RGB channels,
+        which defines the \emph{difference heatmap}:
+        \begin{equation}
+            \label{eq:diff-heatmap}
+            D(u, v)
+            =
+            \frac{1}{3} \sum_{c \in \{R, G, B\}}
+            \bigl| I_{\mathrm{gen}}^{(c)}(u, v) - I_{\mathrm{in}}^{(c)}(u, v) \bigr|.
+        \end{equation}
+    \item Next, we rescale $D(u, v)$ to an $8$-bit grayscale map
+        $D_{255}(u, v) = \mathrm{round}(255 \cdot D(u, v)) \in \{0, \dots, 255\}$ and compute
+        the optimal global threshold $\tau^\star$ using \emph{Otsu's method}~\cite{otsu1979threshold},
+        which maximizes the inter-class variance between foreground (changed) and background
+        (unchanged) pixels.
+    \item Finally the binary anomaly mask $M(u, v) \in \{0, 1\}$ is then obtained as:
+        \begin{equation}
+            \label{eq:otsu-mask}
+            M(u, v)
+            =
+            \begin{cases}
+                1 & \text{if } D_{255}(u, v) > \tau^\star, \\
+                0 & \text{otherwise.}
+            \end{cases}
+        \end{equation}
+\end{enumerate}
+Figure~\ref{fig:generation-masks} illustrates the steps of this process: the clean
 input image, the generated defective image, the continuous difference heatmap $D(u, v)$,
 and the resulting binary Otsu mask $M(u, v)$.
 
 \begin{figure}[ht!]
 \centering
-\fbox{\parbox[c][5.2cm][c]{0.92\textwidth}{\centering
-\textbf{TODO (Figure 4.3 --- Automatic mask extraction pipeline)}\\[0.4em]
-\small Provide $2$ or $3$ pairs of $(\text{clean input image},\ \text{generated defect image})$.\\[0.2em]
-I will run \texttt{compute\_defect\_mask} in a Python script to plot a $4$-column figure:\\
-\emph{Clean input $I_{\mathrm{in}}$} $\mid$ \emph{Generated defect $I_{\mathrm{gen}}$}
-$\mid$ \emph{Difference heatmap $D(u,v)$} $\mid$ \emph{Binary Otsu mask $M(u,v)$}.}}
-\caption{Automatic extraction of pixel-level ground-truth masks from the absolute pixel
-difference between the generated defective image and the clean input image.}
+\includegraphics[width=0.9\textwidth]{img/chap4/otsu_mask_extraction.pdf}
+\caption{Automatic extraction of pixel-level ground-truth masks on three representative
+categories (\texttt{hazelnut}, \texttt{tile}, and \texttt{transistor}). From left to
+right: clean input image $I_{\mathrm{in}}$, generated defective image
+$I_{\mathrm{gen}}$, continuous pixel difference heatmap $D(u, v)$, and binary mask
+$M(u, v)$ obtained via Otsu's threshold.}
 \label{fig:generation-masks}
 \end{figure}
 
+% TODO: delete or simplify
 \subsection{OpenCLIP quality filtering}%
 \label{sub:CLIP filter}
 Diffusion models are stochastic and can occasionally fail to render a subtle defect,
@@ -590,48 +595,62 @@ model, and the MIRAGE dataset.
 To quantify how closely the distribution of generated defects matches the distribution
 of real defective images in MVTec AD~\cite{bergmann2019mvtec}, we compute the
 \emph{Kernel Inception Distance} (KID)~\cite{binkowski2018demystifying}.
-Unlike the Fr\'echet Inception Distance (FID), KID is an \emph{unbiased} estimator and
-does not assume a Gaussian distribution in feature space, making it reliable even when
-the number of real test images per defect class is small (typically $10$ to $30$ images
-in MVTec AD).
+KID is an \emph{unbiased} estimator and does not assume a Gaussian distribution in feature space, 
+making it reliable even when the number of real test images per defect class is 
+small (typically $10$ to $30$ images in MVTec AD).
 
-Each real and synthetic defective image is resized to $299 \times 299$ and passed
-through an ImageNet-pretrained Inception-v3 network up to the final global average
-pooling layer, yielding a $d = 2048$ dimensional feature vector.
-Given $m$ real feature vectors $X = \{x_1, \dots, x_m\}$ and $n$ synthetic feature
-vectors $Y = \{y_1, \dots, y_n\}$ for a specific $(\text{category}, \text{defect})$
-pair, KID estimates the squared Maximum Mean Discrepancy ($\mathrm{MMD}^2$) with the
-cubic polynomial kernel $k(x, y) = \bigl(\frac{1}{d} x^\top y + 1\bigr)^3$:
-\begin{equation}
-    \label{eq:kid}
-    \mathrm{KID}(X, Y)
-    =
-    \frac{1}{m(m-1)} \sum_{\substack{i,j=1 \\ i \neq j}}^{m} k(x_i, x_j)
-    +
-    \frac{1}{n(n-1)} \sum_{\substack{i,j=1 \\ i \neq j}}^{n} k(y_i, y_j)
-    -
-    \frac{2}{mn} \sum_{i=1}^{m} \sum_{j=1}^{n} k(x_i, y_j).
-\end{equation}
-Following standard practice, for each defect class we average Equation~\eqref{eq:kid}
-over $50$ random subsets of size $\min(10, m)$, average the resulting scores across the
-defect classes of each category, and report $\mathrm{KID} \times 1000$ (lower values
-indicate higher visual similarity to real anomalies).
+\paragraph{KID computation}%
+\label{par:KID computation}
+
+\begin{enumerate}
+    \item Each real and synthetic defective image is resized and passed
+        through an ImageNet-pretrained Inception-v3 network up to the final global average
+        pooling layer, yielding a $d = 2048$ dimensional feature vector.
+    \item Given $m$ real feature vectors $X = \{x_1, \dots, x_m\}$ and $n$ synthetic feature
+        vectors $Y = \{y_1, \dots, y_n\}$ for a specific \texttt{(category, defect)}
+        pair, KID estimates the squared Maximum Mean Discrepancy with the
+        cubic polynomial kernel $k(x, y) = \bigl(\frac{1}{d} x^\top y + 1\bigr)^3$:
+        \begin{equation}
+        \label{eq:kid}
+        \begin{split}
+            \mathrm{KID}(X, Y)
+            & =
+            \frac{1}{m(m-1)}
+            \overbrace{ \sum_{\substack{i,j=1 \\ i \neq j}}^{m} k(x_i, x_j) }^{\text{\begin{tabular}{c} similarity between \\ real images \end{tabular}}}
+            +
+            \frac{1}{n(n-1)}
+            \overbrace{\sum_{\substack{i,j=1 \\ i \neq j}}^{n} k(y_i, y_j)}^{\text{\begin{tabular}{c} similarity between \\ fake images \end{tabular}}}\\
+            &\quad -
+            \frac{2}{mn}
+            \overbrace{\sum_{i=1}^{m} \sum_{j=1}^{n} k(x_i, y_j)}^{\text{\begin{tabular}{c} similarity between \\ real and fake images \end{tabular}}}
+            \end{split}
+        \end{equation}
+\end{enumerate}
+The lower the value, the higher the visual similarity to real anomalies.
+
+% TODO: too many details 
+%Following standard practice, for each defect class we average Equation~\eqref{eq:kid}
+%over $50$ random subsets of size $\min(10, m)$, average the resulting scores across the
+%defect classes of each category, and report $\mathrm{KID} \times 1000$ (lower values
+%indicate higher visual similarity to real anomalies).
 
 \subsection{Downstream multi-class defect classification}%
 \label{sub:Downstream classification}
 The first downstream task evaluates whether the synthetic images capture the distinctive
 visual semantics of each individual defect type within an object category.
-For each category $o$ with $K_o$ defect classes, we initialize an ImageNet-pretrained
+For each category we initialize an ImageNet-pretrained
 \emph{ResNet-34}~\cite{he2016deep} classifier and replace its final fully connected
-layer with a $K_o$-way linear head.
+layer with a $n$-way linear head, where $n$ is the number of defect classes.
 
-Crucially, the classifier is trained \emph{exclusively on synthetic defective images}
-(resized to $256 \times 256$ and filtered via OpenCLIP) using the standard multi-class
-cross-entropy loss for $30$ epochs with Adam ($\text{lr} = 10^{-4}$, batch size $8$, and
-a multi-step learning rate decay by $\gamma = 0.2$ at $80\%$ and $90\%$ of training).
-The trained classifier is then evaluated directly on the \emph{real} MVTec AD defective
-test images of category $o$, and we report the top-1 multi-class classification accuracy
-(both overall per category and per defect class).
+\paragraph{Classification pipeline}%
+\label{par:Classification pipeline}
+\begin{enumerate}
+    \item The classifier is trained \emph{exclusively on synthetic defective images}
+        using the standard multi-class cross-entropy loss 
+        for $30$ epochs with Adam.
+    \item The trained classifier is then evaluated directly on the \emph{real} MVTec AD defective
+        test images of the considered category, and we report the top-1 multi-class classification accuracy.
+\end{enumerate}
 High accuracy on real test defects indicates that the synthetic anomalies produced by
 the generator faithfully reproduce the real-world appearance of each defect class.
 
@@ -641,52 +660,51 @@ The second and most comprehensive downstream task evaluates both pixel-level ano
 segmentation (\emph{where} the defect is) and binary image-level anomaly detection
 (\emph{whether} an image is normal or anomalous).
 For each category, we train the discriminative segmentation network from
-DRAEM~\cite{zavrtanik2021drem} (\texttt{DiscriminativeSubNetwork}), a $6$-stage
-U-Net~\cite{ronneberger2015unet} encoder--decoder architecture with skip connections and
+DRAEM~\cite{zavrtanik2021drem}, a $6$-stage U-Net~\cite{ronneberger2015unet} 
+encoder--decoder architecture with skip connections and
 a single-channel sigmoid output head that predicts a pixel-wise anomaly probability map
 $\hat{M} \in [0, 1]^{256 \times 256}$.
 
-\paragraph{Training mixture and composite loss}
-Each training epoch draws $500$ samples of size $256 \times 256$ according to a fixed
-three-branch probability mixture:
-\begin{itemize}
-    \item \textbf{$50\%$ clean normal images} from MVTec \texttt{train/good}, paired
-        with an all-zero ground-truth mask $M = \mathbf{0}$;
-    \item \textbf{$10\%$ real defective images} from MVTec, paired with their real
-        ground-truth masks;
-    \item \textbf{$40\%$ synthetic defective images} produced by our generator (after
-        OpenCLIP filtering), paired with their automatically extracted Otsu masks.
-\end{itemize}
-Both anomalous branches are augmented with random spatial perturbations (applied with
-probability $0.5$): random cropping of up to $1/16$ of the image border, random rotation
-in $[-30^\circ, 30^\circ]$, and random translation in $[-16, 16]$ pixels.
-Because anomalous pixels typically occupy only a small fraction of the image area, the
-segmentor is trained for $30$ epochs (Adam, $\text{lr} = 10^{-4}$, batch size $8$) with
-a composite objective that combines Focal Loss~\cite{lin2017focal} ($\gamma = 2$) and
-Structural Similarity (SSIM) Loss~\cite{wang2004image}:
-\begin{equation}
-    \label{eq:loc-loss}
-    \Lloss_{\mathrm{loc}}(\hat{M}, M)
-    =
-    \Lloss_{\mathrm{Focal}}(\hat{M}, M) + 0.1 \cdot \bigl(1 - \mathrm{SSIM}(\hat{M}, M)\bigr).
-\end{equation}
+\paragraph{Anomaly localization pipeline}
+\begin{enumerate}
+    \item Each training epoch draws $500$ samples of size $256 \times 256$ according to a fixed
+        three-branch probability mixture:
+        \begin{itemize}
+            \item \emph{$50\%$ clean normal images} from MVTec training split, paired
+                with an all-zero ground-truth mask $M = \mathbf{0}$;
+            \item \emph{$10\%$ real defective images} from MVTec, paired with their real
+                ground-truth masks;
+            \item \emph{$40\%$ synthetic defective images} produced by our generator,
+                paired with their automatically extracted Otsu masks.
+        \end{itemize}
+    \item Both anomalous branches are augmented with random spatial perturbations: random cropping,
+        random rotation in $[-30^\circ, 30^\circ]$, and random translation in $[-16, 16]$ pixels.
+    \item The segmentor is trained for $30$ epochs (Adam, $\text{lr} = 10^{-4}$, batch size $8$) with
+        a composite objective that combines Focal Loss~\cite{lin2017focal} and
+        Structural Similarity (SSIM) Loss~\cite{wang2004image}:
+        \begin{equation}
+            \label{eq:loc-loss}
+            \Lloss_{\mathrm{loc}}(\hat{M}, M)
+            =
+            \Lloss_{\mathrm{Focal}}(\hat{M}, M) + 0.1 \cdot \bigl(1 - \mathrm{SSIM}(\hat{M}, M)\bigr).
+        \end{equation}
+\end{enumerate}
 The best checkpoint for each category is selected according to the minimum composite
 loss on the validation set.
 
 \paragraph{Pixel-level and image-level evaluation metrics}
 At test time, the trained segmentor is evaluated on the full real MVTec test split of
-the category (including both defective test folders and \texttt{test/good} normal
-images).
+the category (including both defective test folders and defective-free images).
 We compute four pixel-level localization metrics:
 \begin{itemize}
-    \item \textbf{Pixel AUROC (P-AUROC)}: the area under the receiver operating
+    \item \emph{Pixel AUROC (P-AUROC)}: the area under the receiver operating
         characteristic curve computed across all pixels.
-    \item \textbf{Pixel AP (P-AP)}: the area under the pixel-level precision--recall
+    \item \emph{Pixel AP (P-AP)}: the area under the pixel-level precision--recall
         curve, which is sensitive to class imbalance when defects are small.
-    \item \textbf{Pixel F1 (P-F1)}: the maximum pixel-level F1 score across all
+    \item \emph{Pixel F1 (P-F1)}: the maximum pixel-level F1 score across all
         binarization thresholds.
-    \item \textbf{AU-PRO (P-AUPRO)}: the area under the Per-Region Overlap curve
-        integrated up to a false positive rate of $0.3$~\cite{bergmann2019mvtec}.
+    \item \emph{AU-PRO (P-AUPRO)}: the area under the Per-Region Overlap curve
+        integrated up to a false positive rate of $0.3$~\cite{bergmann2019mvtec}. % TODO: why this citation???
         Unlike pixel-wise metrics, AU-PRO weights every connected defect component
         equally regardless of its pixel area.
 \end{itemize}
@@ -698,5 +716,5 @@ and taking the maximum value over the spatial grid:
     s(x) = \max_{u, v} \bigl(\mathrm{AvgPool}_{21 \times 21}(\hat{M})\bigr)(u, v).
 \end{equation}
 Using $s(x)$ to score all defective test images (positives) against the real
-\texttt{test/good} images (negatives), we report image-level \textbf{I-AUROC},
-\textbf{I-AP}, and \textbf{I-F1}.
+defect-free images (negatives), we report image-level \emph{I-AUROC},
+\emph{I-AP}, and \emph{I-F1}.
