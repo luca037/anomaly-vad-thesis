@@ -16,38 +16,45 @@ and discuss the main findings and limitations of our study.
 
 \section{Experimental setup and computational cost}%
 \label{sec:Experimental setup}
-% TODO: fill in the exact GPU model, number of GPUs, and wall-clock training times.
-All training and evaluation experiments were conducted using PyTorch with
+All training and evaluation experiments were executed on a Linux workstation equipped
+with $3 \times$ NVIDIA RTX A6000 GPUs ($48$~GB GDDR6 VRAM each, Ampere architecture), a
+$64$-core CPU ($128$ logical threads), and $512$~GB of system RAM, using PyTorch with
 \texttt{bfloat16} mixed precision, TensorFloat-32 (TF32) matrix multiplications, and
 graph compilation via \texttt{torch.compile}.
 
 \begin{table}[ht!]
 \centering
-\caption{Computational requirements of each stage of the pipeline.
-\textbf{TODO}: fill in the GPU model, GPU count, and wall-clock times.}
+\caption{Hardware setup and computational cost of the pipeline stages on NVIDIA RTX A6000
+($48$~GB) GPUs.}
 \label{tab:compute-cost}
+\resizebox{0.9\textwidth}{!}{
 \begin{tabular}{lcccc}
 \hline
-Stage & GPUs & Steps / Epochs & Wall-clock time & Peak VRAM \\
+Stage & Hardware & Steps / Epochs & Wall-clock time & Allocated VRAM \\
 \hline
-Stage 1: Distillation (SFT) & TODO $\times$ [GPU] & $12{,}000$ steps & TODO & TODO \\
-Stage 2: Alignment (Diffusion-DPO) & TODO $\times$ [GPU] & $750$ steps & TODO & TODO \\
-Stage 3: Defect generation ($20$ steps) & $1 \times$ [GPU] & --- & TODO / img & $\approx 5$~GB \\
-Stage 4: ResNet-34 / DRAEM U-Net & $1 \times$ [GPU] & $30$ epochs / cat. & TODO & TODO \\
+Stage 1: Distillation (SFT) & $1 \times$ RTX A6000 & $12{,}000$ steps ($55$ ep.) & $6$~h $07$~min & $20.5$--$25.1$~GiB \\
+Stage 2: Alignment (DPO) & $1 \times$ RTX A6000 & $750$ steps ($58$ ep.) & $43.6$~min & $29.2$--$38.9$~GiB \\
+Stage 3: Defect generation & $1 \times$ RTX A6000 & $20$ Euler steps / img & --- & $\approx 5$~GiB \\
+Stage 4: ResNet-34 / DRAEM & $1 \times$ RTX A6000 & $30$ epochs / cat. & --- & $< 4$~GiB \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 Table~\ref{tab:compute-cost} summarizes the computational cost of each stage.
 The knowledge distillation stage ($12{,}000$ optimization steps at $512 \times 512$
-resolution) is a one-time cost, while the Diffusion-DPO alignment stage requires only
-$750$ steps on the $200$ preference pairs and completes in a fraction of the SFT time.
-At inference time, the distilled generator requires only about $5$~GB of VRAM on a
-single GPU.
-By precomputing the positive and negative CLIP text embeddings once per defect class and
-running batched inference with \texttt{torch.compile}, the model can synthesize large
-collections of $512 \times 512$ defective images and Otsu masks locally without any
-external API cost.
+resolution, with batch size $8$ and gradient accumulation $2$, corresponding to an
+effective batch size of $16$ over $55$ epochs) completes in about $6$~hours on a single
+RTX A6000 GPU and uses $20.5$--$25.1$~GiB of VRAM during training (with brief peaks up to
+$35.4$~GiB during periodic validation and checkpointing).
+The Diffusion-DPO alignment stage requires only $750$ optimization steps ($58$ epochs on
+the $200$ preference quadruples) and finishes in $43.6$~minutes; its higher memory
+footprint ($29.2$--$38.9$~GiB) stems from keeping both the trainable policy UNet
+$\epsilon_\theta$ and the frozen reference UNet $\epsilon_{\mathrm{ref}}$ in GPU memory
+and forwarding both the winner and loser latents in each micro-batch.
+At inference time, the distilled generator requires only about $5$~GiB of VRAM on a
+single GPU, enabling local batched generation of $512 \times 512$ defective images and
+Otsu masks without any external API cost.
 
 \section{Qualitative evaluation of the distilled model}%
 \label{sec:Qualitative distillation}
@@ -204,33 +211,32 @@ distilled Anomaly InstructPix2Pix model, and MIRAGE.
 \begin{table}[ht!]
 \centering
 \caption{Kernel Inception Distance ($\mathrm{KID} \times 1000$, lower is better) per
-category between synthetic defective images and real MVTec AD test anomalies.
-\textbf{TODO}: provide \texttt{kid\_score\_log.txt} for each method.}
+category between synthetic defective images and real MVTec AD test anomalies.}
 \label{tab:kid}
 \begin{tabular}{llccc}
 \hline
 Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
 \hline
 \multirow{7}{*}{Seen (train)}
- & \texttt{cable}       & TODO & TODO & TODO \\
- & \texttt{screw}       & TODO & TODO & TODO \\
- & \texttt{transistor}  & TODO & TODO & TODO \\
- & \texttt{leather}     & TODO & TODO & TODO \\
- & \texttt{hazelnut}    & TODO & TODO & TODO \\
- & \texttt{pill}        & TODO & TODO & TODO \\
- & \texttt{tile}        & TODO & TODO & TODO \\
+ & \texttt{cable}       & TODO & $130.24$ & TODO \\
+ & \texttt{screw}       & TODO & $8.81$   & TODO \\
+ & \texttt{transistor}  & TODO & $94.31$  & TODO \\
+ & \texttt{leather}     & TODO & $275.79$ & TODO \\
+ & \texttt{hazelnut}    & TODO & $58.98$  & TODO \\
+ & \texttt{pill}        & TODO & $127.46$ & TODO \\
+ & \texttt{tile}        & TODO & $154.42$ & TODO \\
 \cline{2-5}
- & \textbf{Mean (Seen)} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Seen)} & \textbf{TODO} & $\mathbf{121.43}$ & \textbf{TODO} \\
 \hline
 \multirow{4}{*}{Unseen (L-O-O)}
- & \texttt{carpet}      & TODO & TODO & TODO \\
- & \texttt{capsule}     & TODO & TODO & TODO \\
- & \texttt{wood}        & TODO & TODO & TODO \\
- & \texttt{metal\_nut}  & TODO & TODO & TODO \\
+ & \texttt{carpet}      & TODO & $138.45$ & TODO \\
+ & \texttt{capsule}     & TODO & $75.74$  & TODO \\
+ & \texttt{wood}        & TODO & $170.49$ & TODO \\
+ & \texttt{metal\_nut}  & TODO & $341.01$ & TODO \\
 \cline{2-5}
- & \textbf{Mean (Unseen)} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Unseen)} & \textbf{TODO} & $\mathbf{181.42}$ & \textbf{TODO} \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & \textbf{TODO} & $\mathbf{143.25}$ & \textbf{TODO} \\
 \hline
 \end{tabular}
 \end{table}
@@ -261,32 +267,32 @@ cross-entropy loss curves and per-defect accuracy breakdowns.
 \centering
 \caption{Multi-class defect classification accuracy ($\%$, higher is better) of a
 ResNet-34 trained only on synthetic anomalies and tested on real MVTec AD test
-anomalies. \textbf{TODO}: provide stdout of \texttt{eval/test-classification.py}.}
+anomalies.}
 \label{tab:classification}
 \begin{tabular}{llcccc}
 \hline
 Split & Category & Defect classes & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
 \hline
 \multirow{7}{*}{Seen (train)}
- & \texttt{cable}       & $8$ & TODO & TODO & TODO \\
- & \texttt{screw}       & $5$ & TODO & TODO & TODO \\
- & \texttt{transistor}  & $4$ & TODO & TODO & TODO \\
- & \texttt{leather}     & $5$ & TODO & TODO & TODO \\
- & \texttt{hazelnut}    & $4$ & TODO & TODO & TODO \\
- & \texttt{pill}        & $7$ & TODO & TODO & TODO \\
- & \texttt{tile}        & $5$ & TODO & TODO & TODO \\
+ & \texttt{cable}       & $8$ & TODO & $15.22\%$ ($14/92$)  & TODO \\
+ & \texttt{screw}       & $5$ & TODO & $24.37\%$ ($29/119$) & TODO \\
+ & \texttt{transistor}  & $4$ & TODO & $40.00\%$ ($16/40$)  & TODO \\
+ & \texttt{leather}     & $5$ & TODO & $29.35\%$ ($27/92$)  & TODO \\
+ & \texttt{hazelnut}    & $4$ & TODO & $64.29\%$ ($45/70$)  & TODO \\
+ & \texttt{pill}        & $7$ & TODO & $22.70\%$ ($32/141$) & TODO \\
+ & \texttt{tile}        & $5$ & TODO & $67.86\%$ ($57/84$)  & TODO \\
 \cline{2-6}
- & \textbf{Mean (Seen)} & --- & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Seen)} & --- & \textbf{TODO} & $\mathbf{37.68\%}$ & \textbf{TODO} \\
 \hline
 \multirow{4}{*}{Unseen (L-O-O)}
- & \texttt{carpet}      & $4$ & TODO & TODO & TODO \\
- & \texttt{capsule}     & $5$ & TODO & TODO & TODO \\
- & \texttt{wood}        & $5$ & TODO & TODO & TODO \\
- & \texttt{metal\_nut}  & $4$ & TODO & TODO & TODO \\
+ & \texttt{carpet}      & $4$ & TODO & $41.67\%$ ($30/72$)  & TODO \\
+ & \texttt{capsule}     & $5$ & TODO & $23.85\%$ ($26/109$) & TODO \\
+ & \texttt{wood}        & $5$ & TODO & $45.00\%$ ($27/60$)  & TODO \\
+ & \texttt{metal\_nut}  & $4$ & TODO & $48.39\%$ ($45/93$)  & TODO \\
 \cline{2-6}
- & \textbf{Mean (Unseen)} & --- & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Unseen)} & --- & \textbf{TODO} & $\mathbf{39.73\%}$ & \textbf{TODO} \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & --- & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & --- & \textbf{TODO} & $\mathbf{38.43\%}$ & \textbf{TODO} \\
 \hline
 \end{tabular}
 \end{table}
@@ -323,9 +329,7 @@ ground-truth masks.
 \begin{table}[ht!]
 \centering
 \caption{Pixel-level anomaly localization performance (\textbf{P-AUROC} / \textbf{P-AP} /
-\textbf{P-F1} / \textbf{P-AUPRO}, higher is better) on the real MVTec AD test set.
-\textbf{TODO}: provide \texttt{eval/checkpoints/localization/result.csv} for each
-method.}
+\textbf{P-F1} / \textbf{P-AUPRO}, higher is better) on the real MVTec AD test set.}
 \label{tab:localization-pixel}
 \small
 \begin{tabular}{llccc}
@@ -334,25 +338,25 @@ Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
  & & \scriptsize (AUROC / AP / F1 / PRO) & \scriptsize (AUROC / AP / F1 / PRO) & \scriptsize (AUROC / AP / F1 / PRO) \\
 \hline
 \multirow{7}{*}{Seen}
- & \texttt{cable}       & TODO & TODO & TODO \\
- & \texttt{screw}       & TODO & TODO & TODO \\
- & \texttt{transistor}  & TODO & TODO & TODO \\
- & \texttt{leather}     & TODO & TODO & TODO \\
- & \texttt{hazelnut}    & TODO & TODO & TODO \\
- & \texttt{pill}        & TODO & TODO & TODO \\
- & \texttt{tile}        & TODO & TODO & TODO \\
+ & \texttt{cable}       & TODO & $0.995$ / $0.869$ / $0.813$ / $0.972$ & TODO \\
+ & \texttt{screw}       & TODO & $0.964$ / $0.359$ / $0.384$ / $0.886$ & TODO \\
+ & \texttt{transistor}  & TODO & $0.993$ / $0.885$ / $0.826$ / $0.969$ & TODO \\
+ & \texttt{leather}     & TODO & $0.998$ / $0.748$ / $0.705$ / $0.982$ & TODO \\
+ & \texttt{hazelnut}    & TODO & $0.998$ / $0.957$ / $0.899$ / $0.968$ & TODO \\
+ & \texttt{pill}        & TODO & $0.994$ / $0.750$ / $0.709$ / $0.969$ & TODO \\
+ & \texttt{tile}        & TODO & $0.993$ / $0.918$ / $0.870$ / $0.925$ & TODO \\
 \cline{2-5}
- & \textbf{Mean (Seen)} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Seen)} & \textbf{TODO} & $\mathbf{0.991}$ / $\mathbf{0.784}$ / $\mathbf{0.744}$ / $\mathbf{0.953}$ & \textbf{TODO} \\
 \hline
 \multirow{4}{*}{Unseen}
- & \texttt{carpet}      & TODO & TODO & TODO \\
- & \texttt{capsule}     & TODO & TODO & TODO \\
- & \texttt{wood}        & TODO & TODO & TODO \\
- & \texttt{metal\_nut}  & TODO & TODO & TODO \\
+ & \texttt{carpet}      & TODO & $0.994$ / $0.845$ / $0.775$ / $0.956$ & TODO \\
+ & \texttt{capsule}     & TODO & $0.923$ / $0.137$ / $0.211$ / $0.720$ & TODO \\
+ & \texttt{wood}        & TODO & $0.989$ / $0.878$ / $0.797$ / $0.959$ & TODO \\
+ & \texttt{metal\_nut}  & TODO & $0.997$ / $0.925$ / $0.864$ / $0.970$ & TODO \\
 \cline{2-5}
- & \textbf{Mean (Unseen)} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Unseen)} & \textbf{TODO} & $\mathbf{0.976}$ / $\mathbf{0.696}$ / $\mathbf{0.662}$ / $\mathbf{0.901}$ & \textbf{TODO} \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & \textbf{TODO} & $\mathbf{0.985}$ / $\mathbf{0.752}$ / $\mathbf{0.714}$ / $\mathbf{0.934}$ & \textbf{TODO} \\
 \hline
 \end{tabular}
 \end{table}
@@ -362,8 +366,7 @@ Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
 \caption{Binary image-level anomaly detection performance (\textbf{I-AUROC} /
 \textbf{I-AP} / \textbf{I-F1}, higher is better) derived from the $21 \times 21$
 smoothed localization maps on the full MVTec AD test split (defective +
-\texttt{test/good}). \textbf{TODO}: populated from the \texttt{image-level} rows of
-\texttt{result.csv}.}
+\texttt{test/good}).}
 \label{tab:localization-image}
 \small
 \begin{tabular}{llccc}
@@ -372,25 +375,25 @@ Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
  & & \scriptsize (I-AUROC / I-AP / I-F1) & \scriptsize (I-AUROC / I-AP / I-F1) & \scriptsize (I-AUROC / I-AP / I-F1) \\
 \hline
 \multirow{7}{*}{Seen}
- & \texttt{cable}       & TODO & TODO & TODO \\
- & \texttt{screw}       & TODO & TODO & TODO \\
- & \texttt{transistor}  & TODO & TODO & TODO \\
- & \texttt{leather}     & TODO & TODO & TODO \\
- & \texttt{hazelnut}    & TODO & TODO & TODO \\
- & \texttt{pill}        & TODO & TODO & TODO \\
- & \texttt{tile}        & TODO & TODO & TODO \\
+ & \texttt{cable}       & TODO & $0.999$ / $0.999$ / $0.989$ & TODO \\
+ & \texttt{screw}       & TODO & $0.912$ / $0.970$ / $0.907$ & TODO \\
+ & \texttt{transistor}  & TODO & $1.000$ / $0.999$ / $0.970$ & TODO \\
+ & \texttt{leather}     & TODO & $1.000$ / $1.000$ / $0.995$ & TODO \\
+ & \texttt{hazelnut}    & TODO & $1.000$ / $1.000$ / $0.993$ & TODO \\
+ & \texttt{pill}        & TODO & $0.987$ / $0.998$ / $0.975$ & TODO \\
+ & \texttt{tile}        & TODO & $1.000$ / $1.000$ / $0.980$ & TODO \\
 \cline{2-5}
- & \textbf{Mean (Seen)} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Seen)} & \textbf{TODO} & $\mathbf{0.985}$ / $\mathbf{0.995}$ / $\mathbf{0.973}$ & \textbf{TODO} \\
 \hline
 \multirow{4}{*}{Unseen}
- & \texttt{carpet}      & TODO & TODO & TODO \\
- & \texttt{capsule}     & TODO & TODO & TODO \\
- & \texttt{wood}        & TODO & TODO & TODO \\
- & \texttt{metal\_nut}  & TODO & TODO & TODO \\
+ & \texttt{carpet}      & TODO & $0.988$ / $0.996$ / $0.965$ & TODO \\
+ & \texttt{capsule}     & TODO & $0.684$ / $0.919$ / $0.905$ & TODO \\
+ & \texttt{wood}        & TODO & $0.992$ / $0.997$ / $0.976$ & TODO \\
+ & \texttt{metal\_nut}  & TODO & $1.000$ / $1.000$ / $0.995$ & TODO \\
 \cline{2-5}
- & \textbf{Mean (Unseen)} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+ & \textbf{Mean (Unseen)} & \textbf{TODO} & $\mathbf{0.916}$ / $\mathbf{0.978}$ / $\mathbf{0.960}$ & \textbf{TODO} \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & \textbf{TODO} & \textbf{TODO} & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & \textbf{TODO} & $\mathbf{0.960}$ / $\mathbf{0.989}$ / $\mathbf{0.968}$ & \textbf{TODO} \\
 \hline
 \end{tabular}
 \end{table}
@@ -435,12 +438,12 @@ We test the aligned generator under two regimes:
 
 \begin{figure}[ht!]
 \centering
-\fbox{\parbox[c][4.5cm][c]{0.88\textwidth}{\centering
-\textbf{TODO (Figure 5.9 --- Diffusion-DPO training loss and implicit accuracy)}\\[0.4em]
-\small Optional: export the W\&B CSV for the DPO run (\texttt{train\_loss} and
-\texttt{implicit\_acc} vs.\ step) and I will plot a two-panel vector PDF curve.}}
-\caption{Evolution of the Diffusion-DPO loss and implicit accuracy over the $750$
-alignment steps.}
+\includegraphics[width=\textwidth]{img/chap5/dpo_training_curve.pdf}
+\caption{Evolution of the Diffusion-DPO training loss $\Lloss_{\mathrm{DPO}}$ (left) and
+implicit preference accuracy $\mathrm{Acc}_{\mathrm{implicit}}$ (right) over the $750$
+alignment steps on \texttt{pill}. The policy rapidly learns to assign lower denoising
+error to the red-dot-preserving winners than to the losers, reaching nearly $100\%$
+implicit accuracy within the first $150$ steps.}
 \label{fig:dpo-training-curve}
 \end{figure}
 
@@ -505,6 +508,7 @@ unseen defect types.
 pattern of the clean input image, evaluated on seen DPO defect types and unseen defect
 types. \textbf{TODO}: fill with the measured percentages / counts.}
 \label{tab:alignment}
+\small
 \begin{tabular}{lccc}
 \hline
 Method & Seen defects ($5$ types) & Unseen defects & Overall \\
