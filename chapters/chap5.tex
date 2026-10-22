@@ -100,26 +100,27 @@ shifts the boundaries of the object, the pixel difference $D(u, v)$ in
 Equation~\eqref{eq:diff-heatmap} becomes noisy and the resulting Otsu binary mask is
 corrupted.
 
-Figure~\ref{fig:heatmap-examples} shows examples of clean input images, multiple
-synthetic defects generated from different prompts, and their corresponding difference
-heatmaps $D(u, v)$ produced by \texttt{generate.py heatmap}.
-Across both object categories (such as \texttt{hazelnut} and \texttt{transistor}) and
-surface textures (such as \texttt{leather} and \texttt{tile}), the high-activation
-regions in the heatmaps match the shape and location of the synthesized defect, while
-the background remains close to zero (dark blue).
+Figure~\ref{fig:heatmap-examples} shows four examples (\texttt{hazelnut},
+\texttt{leather}, \texttt{screw}, and \texttt{transistor}) where, for each clean input
+image and text prompt, the distilled model generates three distinct stochastic
+variations together with their pixel-wise difference heatmaps $D(u, v)$.
+Across both object categories and surface textures, the model produces diverse defect
+patterns from the same instruction, and the high-activation regions in the heatmaps
+strictly match the shape and location of each synthesized defect (for example, the
+smooth shank of the screw or the three metal leads of the transistor), while the
+background remains close to zero (dark blue).
 This confirms that the synchronized crop/flip augmentation and latent channel
 concatenation preserve pixel alignment between the input and output images.
 
-\begin{figure}[ht!]
+\begin{figure}[p]
 \centering
-\fbox{\parbox[c][5.8cm][c]{0.94\textwidth}{\centering
-\textbf{TODO (Figure 5.2 --- Generated defects and difference heatmaps)}\\[0.4em]
-\small Provide $3$--$4$ examples from \texttt{output\_heatmap/} (or pairs of clean +
-generated images so I can plot the $2$-row grid in Python).\\[0.2em]
-Layout: Row 1 = Clean input image followed by generated defective images for different
-prompts; Row 2 = Corresponding jet difference heatmaps $D(u,v) = \mathrm{mean}_c |I_{\mathrm{gen}} - I_{\mathrm{in}}|$.}}
-\caption{Generated anomalies (top row) and pixel-wise difference heatmaps $D(u, v)$
-(bottom row), showing that modifications are concentrated on the defect area.}
+\includegraphics[width=0.90\textwidth]{img/chap5/difference_heatmaps.pdf}
+\caption{Stochastic defect generation and pixel-wise difference heatmaps $D(u, v)$ across
+four categories (\texttt{hazelnut}, \texttt{leather}, \texttt{screw}, and
+\texttt{transistor}). For each block, the left column shows the clean input image
+$I_{\mathrm{in}}$ and the edit prompt, while the three right columns show three
+independent generations (top row) and their corresponding difference heatmaps (bottom
+row).}
 \label{fig:heatmap-examples}
 \end{figure}
 
@@ -130,10 +131,11 @@ memorizing category-specific templates, we perform two qualitative generalizatio
 \begin{enumerate}
     \item \textbf{Cross-defect generalization on seen objects}: we prompt a seen object
         with defect descriptions that belong to other categories in MIRAGE (for example,
-        applying organic or rodent damage, surface mold, coloured dots, or text
-        inscriptions such as \emph{``write HELLO on the surface of the hazelnut''} from
-        \texttt{test\_set.json}). Figure~\ref{fig:cross-defect} shows that the model can
-        transfer defect semantics across objects in a realistic manner.
+        adding dirt particles from \texttt{pill} to \texttt{hazelnut}, an insect bore hole
+        from \texttt{hazelnut} to \texttt{leather}, a burned surface from \texttt{cable}
+        to \texttt{pill}, or surface abrasions from \texttt{hazelnut} to
+        \texttt{transistor}). Figure~\ref{fig:cross-defect} shows that the model transfers
+        defect semantics across objects in a realistic and spatially localized manner.
     \item \textbf{Leave-one-out generalization to unseen categories}: we evaluate the
         distilled model on the $4$ held-out categories that were completely excluded from
         training: \texttt{wood} and \texttt{carpet} (unseen textures), and
@@ -144,28 +146,27 @@ memorizing category-specific templates, we perform two qualitative generalizatio
         generalize effectively to \texttt{capsule} and \texttt{metal\_nut}.
 \end{enumerate}
 
-\begin{figure}[ht!]
+\begin{figure}[p]
 \centering
-\fbox{\parbox[c][5.2cm][c]{0.94\textwidth}{\centering
-\textbf{TODO (Figure 5.3 --- Cross-defect generalization)}\\[0.4em]
-\small Provide selected examples from \texttt{test\_set.json} where defects from one
-category (or out-of-domain instructions such as \emph{``add blue dots''},
-\emph{``add surface mold''}, \emph{``write HELLO''}) are applied to another object.}}
-\caption{Examples of cross-defect generalization: applying defect prompts across
-different object categories.}
+\includegraphics[width=0.90\textwidth]{img/chap5/cross_defect_generalization.pdf}
+\caption{Cross-defect generalization across four seen categories (\texttt{hazelnut},
+\texttt{leather}, \texttt{pill}, and \texttt{transistor}) when prompted with anomalies
+learned on other objects. For each block, the left column shows the clean input image
+$I_{\mathrm{in}}$, the edit prompt, and the source category of the defect, while the
+three right columns show three independent generations (top row) and their corresponding
+difference heatmaps (bottom row).}
 \label{fig:cross-defect}
 \end{figure}
 
-\begin{figure}[ht!]
+\begin{figure}[p]
 \centering
-\fbox{\parbox[c][5.5cm][c]{0.94\textwidth}{\centering
-\textbf{TODO (Figure 5.4 --- Leave-one-out generalization on unseen categories)}\\[0.4em]
-\small Provide generated examples for the $4$ unseen categories: \texttt{wood},
-\texttt{carpet}, \texttt{capsule}, and \texttt{metal\_nut} (Clean input $\to$ Distilled
-output $\to$ Heatmap / Otsu mask).}}
-\caption{Zero-shot defect generation on the four leave-one-out categories
-(\texttt{wood}, \texttt{carpet}, \texttt{capsule}, and \texttt{metal\_nut}) that were
-never seen during distillation.}
+\includegraphics[width=0.90\textwidth]{img/chap5/leave_one_out_unseen.pdf}
+\caption{Zero-shot defect generation and pixel-wise difference heatmaps $D(u, v)$ on the
+four leave-one-out categories (\texttt{wood}, \texttt{carpet}, \texttt{capsule}, and
+\texttt{metal\_nut}) that were never seen during distillation. For each block, the left
+column shows the clean input image $I_{\mathrm{in}}$ and the edit prompt, while the
+three right columns show three independent generations (top row) and their corresponding
+difference heatmaps (bottom row).}
 \label{fig:leave-one-out}
 \end{figure}
 
@@ -181,74 +182,81 @@ In every table we report per-category scores together with the separate averages
 Before training the downstream anomaly detectors, we run the OpenCLIP quality filter
 (\texttt{eval/clip\_filter.py}) on the generated dataset to identify samples where the
 requested anomaly was not visibly rendered.
-Figure~\ref{fig:clip-filter-stats} reports the percentage of accepted and rejected
-generations per category.
+Figure~\ref{fig:clip-filter-stats} summarizes the filtering results in terms of
+rejection percentages across all $11$ categories (left) and for the individual defect
+classes with the highest rejection rates (right).
+
+Across all $11$ categories, the average rejection rate is only $1.2\%$ (corresponding to
+an acceptance rate of $98.8\%$).
+Texture and surface categories (\texttt{leather}, \texttt{tile}, \texttt{wood}, and
+\texttt{carpet}) as well as unseen objects (\texttt{capsule} and \texttt{metal\_nut})
+exhibit near-zero rejection rates ($\le 0.3\%$).
+As shown in Figure~\ref{fig:clip-filter-stats}b, the slightly higher rejection rates on
+\texttt{cable} ($4.3\%$), \texttt{screw} ($3.2\%$), and \texttt{transistor} ($2.9\%$)
+are concentrated in a small number of fine structural defect classes --- such as
+\texttt{cable/bent\_wire} ($9.5\%$), \texttt{transistor/cut\_lead} ($9.0\%$),
+\texttt{cable/poke\_insulation} ($7.5\%$), and \texttt{screw/manipulated\_front}
+($6.8\%$) --- where subtle geometric edits occasionally fail to trigger a strong semantic
+shift in the global CLIP embedding.
 
 \begin{figure}[ht!]
 \centering
-\fbox{\parbox[c][5.0cm][c]{0.92\textwidth}{\centering
-\textbf{TODO (Figure 5.5 --- OpenCLIP filtering statistics per category)}\\[0.4em]
-\small Provide \texttt{clip\_bad.json} or the console output of
-\texttt{uv run eval/clip\_filter.py --overview}.\\[0.2em]
-I will generate a vector PDF bar chart showing the acceptance/rejection rate across the
-$7$ seen and $4$ unseen categories.}}
-\caption{Per-category acceptance and rejection rates computed by the OpenCLIP quality
-filter across the $7$ seen and $4$ unseen categories.}
+\includegraphics[width=\textwidth]{img/chap5/clip_filter_stats.pdf}
+\caption{OpenCLIP quality filtering statistics across the $11$ evaluated categories:
+(a)~rejection percentage per object category across the $7$ seen (blue) and $4$ unseen
+leave-one-out (orange) categories; (b)~individual defect classes with a rejection rate
+of at least $2.0\%$.}
 \label{fig:clip-filter-stats}
 \end{figure}
 
 \subsection{Generation quality: Kernel Inception Distance}%
 \label{sub:Results KID}
-Table~\ref{tab:kid} and Figure~\ref{fig:kid-bars} report the Kernel Inception Distance
+Table~\ref{tab:kid} reports the Kernel Inception Distance
 ($\mathrm{KID} \times 1000$, lower is better) between the real defective images of MVTec
-AD and the synthetic defective images produced by Vanilla Instruct-Pix2Pix, our
-distilled Anomaly InstructPix2Pix model, and MIRAGE.
+AD and the synthetic defective images produced by the vanilla Instruct-Pix2Pix baseline
+and our distilled Anomaly InstructPix2Pix model.
+
+On the $7$ seen categories, knowledge distillation improves the KID score on every
+single category, reducing the mean KID from $228.51$ to $121.43$ (a $46.9\%$ reduction),
+with the largest gains on \texttt{screw} ($114.01 \to 8.81$), \texttt{transistor}
+($300.51 \to 94.31$), and \texttt{pill} ($251.38 \to 127.46$).
+On the $4$ unseen leave-one-out categories, the distilled model substantially lowers the
+KID on \texttt{capsule} ($171.54 \to 75.74$) and \texttt{carpet} ($178.26 \to 138.45$),
+and achieves an overall $11$-category mean KID of $143.25$ compared to $200.46$ for the
+vanilla baseline.
 
 \begin{table}[ht!]
 \centering
 \caption{Kernel Inception Distance ($\mathrm{KID} \times 1000$, lower is better) per
 category between synthetic defective images and real MVTec AD test anomalies.}
 \label{tab:kid}
-\begin{tabular}{llccc}
+\begin{tabular}{llcc}
 \hline
-Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
+Split & Category & Vanilla IP2P & Distilled (Ours) \\
 \hline
 \multirow{7}{*}{Seen (train)}
- & \texttt{cable}       & TODO & $130.24$ & TODO \\
- & \texttt{screw}       & TODO & $8.81$   & TODO \\
- & \texttt{transistor}  & TODO & $94.31$  & TODO \\
- & \texttt{leather}     & TODO & $275.79$ & TODO \\
- & \texttt{hazelnut}    & TODO & $58.98$  & TODO \\
- & \texttt{pill}        & TODO & $127.46$ & TODO \\
- & \texttt{tile}        & TODO & $154.42$ & TODO \\
-\cline{2-5}
- & \textbf{Mean (Seen)} & \textbf{TODO} & $\mathbf{121.43}$ & \textbf{TODO} \\
+ & \texttt{cable}       & $196.53$ & $\mathbf{130.24}$ \\
+ & \texttt{screw}       & $114.01$ & $\mathbf{8.81}$   \\
+ & \texttt{transistor}  & $300.51$ & $\mathbf{94.31}$  \\
+ & \texttt{leather}     & $356.34$ & $\mathbf{275.79}$ \\
+ & \texttt{hazelnut}    & $109.97$ & $\mathbf{58.98}$  \\
+ & \texttt{pill}        & $251.38$ & $\mathbf{127.46}$ \\
+ & \texttt{tile}        & $270.83$ & $\mathbf{154.42}$ \\
+\cline{2-4}
+ & \textbf{Mean (Seen)} & $228.51$ & $\mathbf{121.43}$ \\
 \hline
 \multirow{4}{*}{Unseen (L-O-O)}
- & \texttt{carpet}      & TODO & $138.45$ & TODO \\
- & \texttt{capsule}     & TODO & $75.74$  & TODO \\
- & \texttt{wood}        & TODO & $170.49$ & TODO \\
- & \texttt{metal\_nut}  & TODO & $341.01$ & TODO \\
-\cline{2-5}
- & \textbf{Mean (Unseen)} & \textbf{TODO} & $\mathbf{181.42}$ & \textbf{TODO} \\
+ & \texttt{carpet}      & $178.26$ & $\mathbf{138.45}$ \\
+ & \texttt{capsule}     & $171.54$ & $\mathbf{75.74}$  \\
+ & \texttt{wood}        & $\mathbf{134.18}$ & $170.49$ \\
+ & \texttt{metal\_nut}  & $\mathbf{121.47}$ & $341.01$ \\
+\cline{2-4}
+ & \textbf{Mean (Unseen)} & $\mathbf{151.36}$ & $181.42$ \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & \textbf{TODO} & $\mathbf{143.25}$ & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & $200.46$ & $\mathbf{143.25}$ \\
 \hline
 \end{tabular}
 \end{table}
-
-\begin{figure}[ht!]
-\centering
-\fbox{\parbox[c][5.0cm][c]{0.92\textwidth}{\centering
-\textbf{TODO (Figure 5.6 --- Per-category KID bar chart)}\\[0.4em]
-\small Once the numbers in Table~\ref{tab:kid} are provided from
-\texttt{kid\_score\_log.txt}, I will generate a grouped bar chart in Python
-(\texttt{scripts/plot\_kid\_results.py}) comparing Vanilla IP2P, Distilled (Ours), and
-MIRAGE across all $11$ categories.}}
-\caption{Comparison of $\mathrm{KID} \times 1000$ (lower is better) across the $7$ seen
-and $4$ unseen MVTec AD categories.}
-\label{fig:kid-bars}
-\end{figure}
 
 \subsection{Downstream multi-class defect classification}%
 \label{sub:Results classification}
@@ -256,8 +264,11 @@ Table~\ref{tab:classification} reports the top-1 multi-class defect classificati
 accuracy on the real MVTec AD test split for the per-object ResNet-34 classifiers trained
 exclusively on synthetic defects (\texttt{eval/train-classification.py} and
 \texttt{eval/test-classification.py}).
-Figure~\ref{fig:cls-curves} complements the table with the training and validation
-cross-entropy loss curves and per-defect accuracy breakdowns.
+Our distilled model outperforms the vanilla baseline on all $11$ categories, raising the
+mean accuracy from $24.52\%$ to $37.68\%$ on the seen categories ($+13.16$ percentage
+points) and from $26.32\%$ to $39.73\%$ on the unseen leave-one-out categories
+($+13.41$ percentage points), for an overall gain of $+13.26$ percentage points across
+all $11$ categories.
 
 \begin{table}[ht!]
 \centering
@@ -265,46 +276,34 @@ cross-entropy loss curves and per-defect accuracy breakdowns.
 ResNet-34 trained only on synthetic anomalies and tested on real MVTec AD test
 anomalies.}
 \label{tab:classification}
-\begin{tabular}{llcccc}
+\small
+\begin{tabular}{llccc}
 \hline
-Split & Category & Defect classes & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
+Split & Category & Defect classes & Vanilla IP2P & Distilled (Ours) \\
 \hline
 \multirow{7}{*}{Seen (train)}
- & \texttt{cable}       & $8$ & TODO & $15.22\%$ ($14/92$)  & TODO \\
- & \texttt{screw}       & $5$ & TODO & $24.37\%$ ($29/119$) & TODO \\
- & \texttt{transistor}  & $4$ & TODO & $40.00\%$ ($16/40$)  & TODO \\
- & \texttt{leather}     & $5$ & TODO & $29.35\%$ ($27/92$)  & TODO \\
- & \texttt{hazelnut}    & $4$ & TODO & $64.29\%$ ($45/70$)  & TODO \\
- & \texttt{pill}        & $7$ & TODO & $22.70\%$ ($32/141$) & TODO \\
- & \texttt{tile}        & $5$ & TODO & $67.86\%$ ($57/84$)  & TODO \\
-\cline{2-6}
- & \textbf{Mean (Seen)} & --- & \textbf{TODO} & $\mathbf{37.68\%}$ & \textbf{TODO} \\
+ & \texttt{cable}       & $8$ & $13.04\%$ ($12/92$)  & $\mathbf{15.22\%}$ ($14/92$)  \\
+ & \texttt{screw}       & $5$ & $21.85\%$ ($26/119$) & $\mathbf{24.37\%}$ ($29/119$) \\
+ & \texttt{transistor}  & $4$ & $25.00\%$ ($10/40$)  & $\mathbf{40.00\%}$ ($16/40$)  \\
+ & \texttt{leather}     & $5$ & $20.65\%$ ($19/92$)  & $\mathbf{29.35\%}$ ($27/92$)  \\
+ & \texttt{hazelnut}    & $4$ & $41.43\%$ ($29/70$)  & $\mathbf{64.29\%}$ ($45/70$)  \\
+ & \texttt{pill}        & $7$ & $12.77\%$ ($18/141$) & $\mathbf{22.70\%}$ ($32/141$) \\
+ & \texttt{tile}        & $5$ & $36.90\%$ ($31/84$)  & $\mathbf{67.86\%}$ ($57/84$)  \\
+\cline{2-5}
+ & \textbf{Mean (Seen)} & --- & $24.52\%$ & $\mathbf{37.68\%}$ \\
 \hline
 \multirow{4}{*}{Unseen (L-O-O)}
- & \texttt{carpet}      & $4$ & TODO & $41.67\%$ ($30/72$)  & TODO \\
- & \texttt{capsule}     & $5$ & TODO & $23.85\%$ ($26/109$) & TODO \\
- & \texttt{wood}        & $5$ & TODO & $45.00\%$ ($27/60$)  & TODO \\
- & \texttt{metal\_nut}  & $4$ & TODO & $48.39\%$ ($45/93$)  & TODO \\
-\cline{2-6}
- & \textbf{Mean (Unseen)} & --- & \textbf{TODO} & $\mathbf{39.73\%}$ & \textbf{TODO} \\
+ & \texttt{carpet}      & $4$ & $30.56\%$ ($22/72$)  & $\mathbf{41.67\%}$ ($30/72$)  \\
+ & \texttt{capsule}     & $5$ & $22.94\%$ ($25/109$) & $\mathbf{23.85\%}$ ($26/109$) \\
+ & \texttt{wood}        & $5$ & $21.67\%$ ($13/60$)  & $\mathbf{45.00\%}$ ($27/60$)  \\
+ & \texttt{metal\_nut}  & $4$ & $30.10\%$ ($28/93$)  & $\mathbf{48.39\%}$ ($45/93$)  \\
+\cline{2-5}
+ & \textbf{Mean (Unseen)} & --- & $26.32\%$ & $\mathbf{39.73\%}$ \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & --- & \textbf{TODO} & $\mathbf{38.43\%}$ & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & --- & $25.17\%$ & $\mathbf{38.43\%}$ \\
 \hline
 \end{tabular}
 \end{table}
-
-\begin{figure}[ht!]
-\centering
-\fbox{\parbox[c][5.0cm][c]{0.92\textwidth}{\centering
-\textbf{TODO (Figure 5.7 --- Classification accuracy bar chart \& loss curves)}\\[0.4em]
-\small Provide the output of \texttt{test-classification.py} (and optionally the loss
-curves in \texttt{eval/checkpoints/classification/<obj>\_loss.jpg}).\\[0.2em]
-I will generate a clean vector PDF comparing per-category and per-defect classification
-accuracy.}}
-\caption{Downstream ResNet-34 defect-type classification accuracy on real MVTec AD test
-images.}
-\label{fig:cls-curves}
-\end{figure}
 
 \subsection{Downstream anomaly localization and image-level detection}%
 \label{sub:Results localization}
@@ -318,9 +317,22 @@ AD test set across all $11$ categories, while Table~\ref{tab:localization-image}
 the corresponding binary image-level anomaly detection metrics (\textbf{I-AUROC},
 \textbf{I-AP}, and \textbf{I-F1}) computed over the full test set including
 \texttt{test/good}.
-Finally, Figure~\ref{fig:localization-masks} shows qualitative examples of anomaly probability
-maps predicted by the trained segmentor on real MVTec test images alongside the real
-ground-truth masks.
+
+At the pixel level (Table~\ref{tab:localization-pixel}), training with synthetic defects
+from our distilled model outperforms the vanilla baseline on every category, improving
+the overall $11$-category mean from $0.816 / 0.479 / 0.491 / 0.766$ to
+$0.985 / 0.752 / 0.714 / 0.934$ ($+16.9$ points in P-AUROC, $+27.3$ points in P-AP,
+$+22.3$ points in P-F1, and $+16.8$ points in P-AUPRO).
+Notably, on the $4$ unseen leave-one-out categories, the distilled model achieves a mean
+P-AUROC of $0.976$ and P-AUPRO of $0.901$ (compared to $0.797$ and $0.725$ for Vanilla
+IP2P), demonstrating that the localized Otsu masks remain accurate even on novel
+objects.
+A similar improvement holds for binary image-level detection
+(Table~\ref{tab:localization-image}), where the overall mean I-AUROC increases from
+$0.741$ to $0.960$ and the mean I-AP rises from $0.896$ to $0.989$.
+Finally, Figure~\ref{fig:localization-masks} shows qualitative examples of anomaly
+probability maps predicted by the trained segmentor on real MVTec test images alongside
+the real ground-truth masks.
 
 \begin{table}[ht!]
 \centering
@@ -328,31 +340,31 @@ ground-truth masks.
 \textbf{P-F1} / \textbf{P-AUPRO}, higher is better) on the real MVTec AD test set.}
 \label{tab:localization-pixel}
 \small
-\begin{tabular}{llccc}
+\begin{tabular}{llcc}
 \hline
-Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
- & & \scriptsize (AUROC / AP / F1 / PRO) & \scriptsize (AUROC / AP / F1 / PRO) & \scriptsize (AUROC / AP / F1 / PRO) \\
+Split & Category & Vanilla IP2P & Distilled (Ours) \\
+ & & \scriptsize (AUROC / AP / F1 / PRO) & \scriptsize (AUROC / AP / F1 / PRO) \\
 \hline
 \multirow{7}{*}{Seen}
- & \texttt{cable}       & TODO & $0.995$ / $0.869$ / $0.813$ / $0.972$ & TODO \\
- & \texttt{screw}       & TODO & $0.964$ / $0.359$ / $0.384$ / $0.886$ & TODO \\
- & \texttt{transistor}  & TODO & $0.993$ / $0.885$ / $0.826$ / $0.969$ & TODO \\
- & \texttt{leather}     & TODO & $0.998$ / $0.748$ / $0.705$ / $0.982$ & TODO \\
- & \texttt{hazelnut}    & TODO & $0.998$ / $0.957$ / $0.899$ / $0.968$ & TODO \\
- & \texttt{pill}        & TODO & $0.994$ / $0.750$ / $0.709$ / $0.969$ & TODO \\
- & \texttt{tile}        & TODO & $0.993$ / $0.918$ / $0.870$ / $0.925$ & TODO \\
-\cline{2-5}
- & \textbf{Mean (Seen)} & \textbf{TODO} & $\mathbf{0.991}$ / $\mathbf{0.784}$ / $\mathbf{0.744}$ / $\mathbf{0.953}$ & \textbf{TODO} \\
+ & \texttt{cable}       & $0.844$ / $0.332$ / $0.383$ / $0.584$ & $\mathbf{0.995}$ / $\mathbf{0.869}$ / $\mathbf{0.813}$ / $\mathbf{0.972}$ \\
+ & \texttt{screw}       & $0.734$ / $0.037$ / $0.075$ / $0.795$ & $\mathbf{0.964}$ / $\mathbf{0.359}$ / $\mathbf{0.384}$ / $\mathbf{0.886}$ \\
+ & \texttt{transistor}  & $0.853$ / $0.358$ / $0.427$ / $0.630$ & $\mathbf{0.993}$ / $\mathbf{0.885}$ / $\mathbf{0.826}$ / $\mathbf{0.969}$ \\
+ & \texttt{leather}     & $0.850$ / $0.516$ / $0.548$ / $0.865$ & $\mathbf{0.998}$ / $\mathbf{0.748}$ / $\mathbf{0.705}$ / $\mathbf{0.982}$ \\
+ & \texttt{hazelnut}    & $0.779$ / $0.807$ / $0.753$ / $0.911$ & $\mathbf{0.998}$ / $\mathbf{0.957}$ / $\mathbf{0.899}$ / $\mathbf{0.968}$ \\
+ & \texttt{pill}        & $0.853$ / $0.394$ / $0.446$ / $0.864$ & $\mathbf{0.994}$ / $\mathbf{0.750}$ / $\mathbf{0.709}$ / $\mathbf{0.969}$ \\
+ & \texttt{tile}        & $0.875$ / $0.860$ / $0.804$ / $0.881$ & $\mathbf{0.993}$ / $\mathbf{0.918}$ / $\mathbf{0.870}$ / $\mathbf{0.925}$ \\
+\cline{2-4}
+ & \textbf{Mean (Seen)} & $0.827$ / $0.472$ / $0.491$ / $0.790$ & $\mathbf{0.991}$ / $\mathbf{0.784}$ / $\mathbf{0.744}$ / $\mathbf{0.953}$ \\
 \hline
 \multirow{4}{*}{Unseen}
- & \texttt{carpet}      & TODO & $0.994$ / $0.845$ / $0.775$ / $0.956$ & TODO \\
- & \texttt{capsule}     & TODO & $0.923$ / $0.137$ / $0.211$ / $0.720$ & TODO \\
- & \texttt{wood}        & TODO & $0.989$ / $0.878$ / $0.797$ / $0.959$ & TODO \\
- & \texttt{metal\_nut}  & TODO & $0.997$ / $0.925$ / $0.864$ / $0.970$ & TODO \\
-\cline{2-5}
- & \textbf{Mean (Unseen)} & \textbf{TODO} & $\mathbf{0.976}$ / $\mathbf{0.696}$ / $\mathbf{0.662}$ / $\mathbf{0.901}$ & \textbf{TODO} \\
+ & \texttt{carpet}      & $0.780$ / $0.780$ / $0.726$ / $0.874$ & $\mathbf{0.994}$ / $\mathbf{0.845}$ / $\mathbf{0.775}$ / $\mathbf{0.956}$ \\
+ & \texttt{capsule}     & $0.889$ / $0.117$ / $0.178$ / $0.619$ & $\mathbf{0.923}$ / $\mathbf{0.137}$ / $\mathbf{0.211}$ / $\mathbf{0.720}$ \\
+ & \texttt{wood}        & $0.775$ / $0.436$ / $0.438$ / $0.609$ & $\mathbf{0.989}$ / $\mathbf{0.878}$ / $\mathbf{0.797}$ / $\mathbf{0.959}$ \\
+ & \texttt{metal\_nut}  & $0.743$ / $0.634$ / $0.626$ / $0.799$ & $\mathbf{0.997}$ / $\mathbf{0.925}$ / $\mathbf{0.864}$ / $\mathbf{0.970}$ \\
+\cline{2-4}
+ & \textbf{Mean (Unseen)} & $0.797$ / $0.492$ / $0.492$ / $0.725$ & $\mathbf{0.976}$ / $\mathbf{0.696}$ / $\mathbf{0.662}$ / $\mathbf{0.901}$ \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & \textbf{TODO} & $\mathbf{0.985}$ / $\mathbf{0.752}$ / $\mathbf{0.714}$ / $\mathbf{0.934}$ & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & $0.816$ / $0.479$ / $0.491$ / $0.766$ & $\mathbf{0.985}$ / $\mathbf{0.752}$ / $\mathbf{0.714}$ / $\mathbf{0.934}$ \\
 \hline
 \end{tabular}
 \end{table}
@@ -365,31 +377,31 @@ smoothed localization maps on the full MVTec AD test split (defective +
 \texttt{test/good}).}
 \label{tab:localization-image}
 \small
-\begin{tabular}{llccc}
+\begin{tabular}{llcc}
 \hline
-Split & Category & Vanilla IP2P & Distilled (Ours) & MIRAGE \\
- & & \scriptsize (I-AUROC / I-AP / I-F1) & \scriptsize (I-AUROC / I-AP / I-F1) & \scriptsize (I-AUROC / I-AP / I-F1) \\
+Split & Category & Vanilla IP2P & Distilled (Ours) \\
+ & & \scriptsize (I-AUROC / I-AP / I-F1) & \scriptsize (I-AUROC / I-AP / I-F1) \\
 \hline
 \multirow{7}{*}{Seen}
- & \texttt{cable}       & TODO & $0.999$ / $0.999$ / $0.989$ & TODO \\
- & \texttt{screw}       & TODO & $0.912$ / $0.970$ / $0.907$ & TODO \\
- & \texttt{transistor}  & TODO & $1.000$ / $0.999$ / $0.970$ & TODO \\
- & \texttt{leather}     & TODO & $1.000$ / $1.000$ / $0.995$ & TODO \\
- & \texttt{hazelnut}    & TODO & $1.000$ / $1.000$ / $0.993$ & TODO \\
- & \texttt{pill}        & TODO & $0.987$ / $0.998$ / $0.975$ & TODO \\
- & \texttt{tile}        & TODO & $1.000$ / $1.000$ / $0.980$ & TODO \\
-\cline{2-5}
- & \textbf{Mean (Seen)} & \textbf{TODO} & $\mathbf{0.985}$ / $\mathbf{0.995}$ / $\mathbf{0.973}$ & \textbf{TODO} \\
+ & \texttt{cable}       & $0.761$ / $0.852$ / $0.779$ & $\mathbf{0.999}$ / $\mathbf{0.999}$ / $\mathbf{0.989}$ \\
+ & \texttt{screw}       & $0.085$ / $0.553$ / $0.853$ & $\mathbf{0.912}$ / $\mathbf{0.970}$ / $\mathbf{0.907}$ \\
+ & \texttt{transistor}  & $0.845$ / $0.841$ / $0.759$ & $\mathbf{1.000}$ / $\mathbf{0.999}$ / $\mathbf{0.970}$ \\
+ & \texttt{leather}     & $0.787$ / $0.933$ / $0.865$ & $\mathbf{1.000}$ / $\mathbf{1.000}$ / $\mathbf{0.995}$ \\
+ & \texttt{hazelnut}    & $0.909$ / $0.959$ / $0.887$ & $\mathbf{1.000}$ / $\mathbf{1.000}$ / $\mathbf{0.993}$ \\
+ & \texttt{pill}        & $0.789$ / $0.955$ / $0.916$ & $\mathbf{0.987}$ / $\mathbf{0.998}$ / $\mathbf{0.975}$ \\
+ & \texttt{tile}        & $0.999$ / $\mathbf{1.000}$ / $\mathbf{0.988}$ & $\mathbf{1.000}$ / $\mathbf{1.000}$ / $0.980$ \\
+\cline{2-4}
+ & \textbf{Mean (Seen)} & $0.739$ / $0.870$ / $0.864$ & $\mathbf{0.985}$ / $\mathbf{0.995}$ / $\mathbf{0.973}$ \\
 \hline
 \multirow{4}{*}{Unseen}
- & \texttt{carpet}      & TODO & $0.988$ / $0.996$ / $0.965$ & TODO \\
- & \texttt{capsule}     & TODO & $0.684$ / $0.919$ / $0.905$ & TODO \\
- & \texttt{wood}        & TODO & $0.992$ / $0.997$ / $0.976$ & TODO \\
- & \texttt{metal\_nut}  & TODO & $1.000$ / $1.000$ / $0.995$ & TODO \\
-\cline{2-5}
- & \textbf{Mean (Unseen)} & \textbf{TODO} & $\mathbf{0.916}$ / $\mathbf{0.978}$ / $\mathbf{0.960}$ & \textbf{TODO} \\
+ & \texttt{carpet}      & $0.861$ / $0.987$ / $0.937$ & $\mathbf{0.988}$ / $\mathbf{0.996}$ / $\mathbf{0.965}$ \\
+ & \texttt{capsule}     & $0.464$ / $0.833$ / $\mathbf{0.905}$ & $\mathbf{0.684}$ / $\mathbf{0.919}$ / $\mathbf{0.905}$ \\
+ & \texttt{wood}        & $0.891$ / $\mathbf{0.998}$ / $\mathbf{0.983}$ & $\mathbf{0.992}$ / $0.997$ / $0.976$ \\
+ & \texttt{metal\_nut}  & $0.762$ / $0.942$ / $0.903$ & $\mathbf{1.000}$ / $\mathbf{1.000}$ / $\mathbf{0.995}$ \\
+\cline{2-4}
+ & \textbf{Mean (Unseen)} & $0.745$ / $0.940$ / $0.932$ & $\mathbf{0.916}$ / $\mathbf{0.978}$ / $\mathbf{0.960}$ \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & \textbf{TODO} & $\mathbf{0.960}$ / $\mathbf{0.989}$ / $\mathbf{0.968}$ & \textbf{TODO} \\
+\multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & $0.741$ / $0.896$ / $0.889$ & $\mathbf{0.960}$ / $\mathbf{0.989}$ / $\mathbf{0.968}$ \\
 \hline
 \end{tabular}
 \end{table}
