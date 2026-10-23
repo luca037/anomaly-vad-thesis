@@ -35,7 +35,7 @@ A high score means that the sample, or the corresponding pixel, is likely anomal
 VAD is usually divided into two tasks: \emph{anomaly detection}, which decides whether
 an image contains an anomaly, and \emph{anomaly localization}, which identifies the
 anomalous regions.
-Figure~\ref{fig:vad_train_inference_scheme} shows an high level view of
+Figure~\ref{fig:vad_train_inference_scheme} shows a high-level view of
 the training and inference procedures.
 
 \subsection{Why unsupervised}
@@ -55,7 +55,7 @@ reasons~\cite{lin2025survey}:
 \begin{center}
     \includegraphics[scale=0.3]{img/chap2/vad_train_inference_scheme}
 \end{center}
-\caption{The training and inference phases of Unsupervised industrial Image Anomaly Detection (UIAD).}
+\caption{The training and inference phases of Unsupervised Industrial Image Anomaly Detection (UIAD).}
 \label{fig:vad_train_inference_scheme}
 \end{figure}
 
@@ -102,14 +102,14 @@ transformers and diffusion models.
 Diffusion models are particularly good at generating high-fidelity images, so they
 produce accurate reconstructions.
 However, diffusion models are complex to implement and require multiple iterative steps,
-making the training and inference processes time-consuming and com putationally expensive, 
+making the training and inference processes time-consuming and computationally expensive, 
 rendering them unsuitable for certain scenarios.
 
 \begin{figure}[ht!]
 \begin{center}
     \includegraphics[scale=0.28]{img/chap2/vad-reconstruction}
 \end{center}
-\caption{Process of reconstruction paradigm. Figure from~\cite{lin2025survey}.}
+\caption{Process of the reconstruction paradigm. Figure from~\cite{lin2025survey}.}
 \label{fig:vad-reconstruction}
 \end{figure}
 
@@ -196,8 +196,8 @@ MVTec AD is the most widely used benchmark in the field, because it allows a fai
 comparison between methods and covers both anomaly detection and anomaly localization.
 Figures~\ref{fig:mvtec-textures} to~\ref{fig:mvtec-objects-2} show one example from
 each category, and Figure~\ref{fig:mvtec-statistics} reports how the images and the
-defects are distributed across the categories. In total the dataset contains $3629$
-training images, $1725$ test images ($467$ normal and $1258$ anomalous) and $73$ defect groups.
+defects are distributed across the categories. In total the dataset contains $3{,}629$
+training images, $1{,}725$ test images ($467$ normal and $1{,}258$ anomalous) and $73$ defect groups.
 
 \begin{figure}[ht!]
 \begin{center}
