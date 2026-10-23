@@ -83,7 +83,7 @@ geometry and background intact.
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.8\textwidth]{img/chap5/comparison_seen.pdf}
+\includegraphics[width=0.92\textwidth]{img/chap5/comparison_seen.pdf}
 \caption{Qualitative comparison across all seven training categories: clean MVTec input
 image (first column), vanilla Instruct-Pix2Pix baseline (second column, red border), our
 distilled Anomaly InstructPix2Pix model (third column, green border), and the MIRAGE
@@ -519,10 +519,10 @@ types. \textbf{TODO}: fill with the measured percentages / counts.}
 \small
 \begin{tabular}{lccc}
 \hline
-Method & Seen defects ($5$ types) & Unseen defects & Overall \\
+Method & Seen defects ($5$ types) & Unseen defects ($2$ types) & Overall \\
 \hline
-Distilled model (Stage 1, SFT) & TODO\% (TODO/TODO) & TODO\% (TODO/TODO) & TODO\% \\
-Aligned model (Stage 2, SFT + DPO) & \textbf{TODO\%} (TODO/TODO) & \textbf{TODO\%} (TODO/TODO) & \textbf{TODO\%} \\
+Distilled model (Stage 1, SFT) & 46.4\% (58/125) & 25.3\% (19/75) & 38.5\% \\
+Aligned model (Stage 2, SFT + DPO) & \textbf{100\%} (125/125) & \textbf{89.3\%} (67/75) & \textbf{96\%} \\
 \hline
 \end{tabular}
 \end{table}
