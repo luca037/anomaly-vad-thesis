@@ -1,5 +1,3 @@
-%!TEX root = ../main.tex
-
 \chapter{Methodology: Anomaly InstructPix2Pix}%
 \label{cha:Anomaly InstructPix2Pix}
 In this chapter we present Anomaly InstructPix2Pix, the method developed in this
@@ -389,18 +387,18 @@ Stage~1.
     Both noisy latents are concatenated channel-wise with $\mathcal{E}(c_I)$ and passed in a
     single batched forward pass through the policy $\epsilon_\theta$ and (without gradients)
     through the reference network $\epsilon_{\mathrm{ref}}$.
-    Let the per-sample squared denoising errors be\footnote{See equation~\ref{eq:diffusion-dpo-delta}.}
+    Let the per-sample squared denoising errors be\footnote{See Equation~\eqref{eq:diffusion-dpo-delta}.}
     \begin{align*}
         e_\theta^w &= \bigl\|\pmb{\epsilon} - \epsilon_\theta(z_t^w, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2, 
                    & e_\theta^l &= \bigl\|\pmb{\epsilon} - \epsilon_\theta(z_t^l, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2, \\
         e_{\mathrm{ref}}^w &= \bigl\|\pmb{\epsilon} - \epsilon_{\mathrm{ref}}(z_t^w, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2, 
-                           & e_{\mathrm{ref}}^l &= \bigl\|\pmb{\epsilon} - \epsilon_{\mathrm{ref}}(z_t^l, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2,
-    \end{align*}.
+                           & e_{\mathrm{ref}}^l &= \bigl\|\pmb{\epsilon} - \epsilon_{\mathrm{ref}}(z_t^l, t, \mathcal{E}(c_I), c_T)\bigr\|_2^2.
+    \end{align*}
 \end{enumerate}
 Defining the relative error changes
 $\Delta_\theta^w = e_\theta^w - e_{\mathrm{ref}}^w$ and
 $\Delta_\theta^l = e_\theta^l - e_{\mathrm{ref}}^l$, the policy is updated by minimizing
-the Diffusion-DPO loss\footnote{See equation~\ref{eq:diffusion-dpo-loss}.}:
+the Diffusion-DPO loss\footnote{See Equation~\eqref{eq:diffusion-dpo-loss}.}:
 \begin{equation}
     \label{eq:chap4-dpo-loss}
     \Lloss_{\mathrm{DPO}}(\theta)
@@ -418,16 +416,15 @@ $\beta_{\mathrm{DPO}} = 5000$ controls the KL regularization towards
 $\epsilon_{\mathrm{ref}}$.
 Table~\ref{tab:dpo-hparams} lists the hyperparameters used for the alignment stage.
 
-% TODO: remove or keep?
-%During training we also monitor the \emph{implicit accuracy}, defined as the fraction of
-%preference pairs in a batch for which the policy assigns a lower relative denoising
-%error to the winner than to the loser:
-%\begin{equation}
-%    \label{eq:implicit-acc}
-%    \mathrm{Acc}_{\mathrm{implicit}}
-%    =
-%    \frac{1}{B} \sum_{i=1}^{B} \mathbb{I}\!\left(\Delta_{\theta, i}^w < \Delta_{\theta, i}^l\right).
-%\end{equation}
+During training we also monitor the \emph{implicit accuracy}, defined as the fraction of
+preference pairs in a batch for which the policy assigns a lower relative denoising
+error to the winner than to the loser:
+\begin{equation}
+    \label{eq:implicit-acc}
+    \mathrm{Acc}_{\mathrm{implicit}}
+    =
+    \frac{1}{B} \sum_{i=1}^{B} \mathbb{I}\!\left(\Delta_{\theta, i}^w < \Delta_{\theta, i}^l\right).
+\end{equation}
 
 \begin{table}[ht!]
 \centering
@@ -489,6 +486,19 @@ segmentation model.
 % ed infatti rimangono molti artefatti. Si può dire che abbiamo sfruttato il fatto
 % che in molti casi il modello è fedele all'immagine in input
 
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=0.8\textwidth]{img/chap4/otsu_mask_extraction.pdf}
+\caption{Automatic extraction of pixel-level ground-truth masks on three representative
+categories (\texttt{hazelnut}, \texttt{tile}, and \texttt{transistor}).
+%From left to
+%right: clean input image $I_{\mathrm{in}}$, generated defective image
+%$I_{\mathrm{gen}}$, continuous pixel difference heatmap $D(u, v)$, and binary mask
+%$M(u, v)$ obtained via Otsu's threshold.
+}
+\label{fig:generation-masks}
+\end{figure}
+
 \paragraph{Mask computation pipeline}%
 \label{par:Mask computation pipeline}
 \begin{enumerate}
@@ -504,7 +514,8 @@ segmentation model.
             \bigl| I_{\mathrm{gen}}^{(c)}(u, v) - I_{\mathrm{in}}^{(c)}(u, v) \bigr|.
         \end{equation}
     \item Next, we rescale $D(u, v)$ to an $8$-bit grayscale map
-        $D_{255}(u, v) = \mathrm{round}(255 \cdot D(u, v)) \in \{0, \dots, 255\}$ and compute
+        $D_{255}(u, v) %= \mathrm{round}(255 \cdot D(u, v))
+        \in \{0, \dots, 255\}$ and compute
         the optimal global threshold $\tau^\star$ using \emph{Otsu's method}~\cite{otsu1979threshold},
         which maximizes the inter-class variance between foreground (changed) and background
         (unchanged) pixels.
@@ -523,18 +534,6 @@ Figure~\ref{fig:generation-masks} illustrates the steps of this process: the cle
 input image, the generated defective image, the continuous difference heatmap $D(u, v)$,
 and the resulting binary Otsu mask $M(u, v)$.
 
-\begin{figure}[ht!]
-\centering
-\includegraphics[width=0.9\textwidth]{img/chap4/otsu_mask_extraction.pdf}
-\caption{Automatic extraction of pixel-level ground-truth masks on three representative
-categories (\texttt{hazelnut}, \texttt{tile}, and \texttt{transistor}). From left to
-right: clean input image $I_{\mathrm{in}}$, generated defective image
-$I_{\mathrm{gen}}$, continuous pixel difference heatmap $D(u, v)$, and binary mask
-$M(u, v)$ obtained via Otsu's threshold.}
-\label{fig:generation-masks}
-\end{figure}
-
-% TODO: delete or simplify
 \subsection{OpenCLIP quality filtering}%
 \label{sub:CLIP filter}
 Diffusion models are stochastic and can occasionally fail to render a subtle defect,
@@ -564,7 +563,7 @@ softmax probability matrices: $P^{(\mathrm{img})} = \mathrm{softmax}_{\mathrm{co
 $P^{(\mathrm{txt})} = \mathrm{softmax}_{\mathrm{row}}(L)$ (which compares the two prompts
 for each image).
 A generated sample is flagged as a failed generation and recorded in
-\texttt{clip\_bad.json} if all three of the following conditions hold:
+a proper file if all three of the following conditions hold:
 \begin{equation}
     \label{eq:clip-filter}
     P_{0,0}^{(\mathrm{img})} < P_{1,0}^{(\mathrm{img})}
@@ -679,8 +678,8 @@ $\hat{M} \in [0, 1]^{256 \times 256}$.
         \end{itemize}
     \item Both anomalous branches are augmented with random spatial perturbations: random cropping,
         random rotation in $[-30^\circ, 30^\circ]$, and random translation in $[-16, 16]$ pixels.
-    \item The segmentor is trained for $30$ epochs (Adam, $\text{lr} = 10^{-4}$, batch size $8$) with
-        a composite objective that combines Focal Loss~\cite{lin2017focal} and
+    \item The segmentor is trained for $30$ epochs with a composite objective 
+        that combines Focal Loss~\cite{lin2017focal} and
         Structural Similarity (SSIM) Loss~\cite{wang2004image}:
         \begin{equation}
             \label{eq:loc-loss}
@@ -703,8 +702,8 @@ We compute four pixel-level localization metrics:
         curve, which is sensitive to class imbalance when defects are small.
     \item \emph{Pixel F1 (P-F1)}: the maximum pixel-level F1 score across all
         binarization thresholds.
-    \item \emph{AU-PRO (P-AUPRO)}: the area under the Per-Region Overlap curve
-        integrated up to a false positive rate of $0.3$~\cite{bergmann2019mvtec}. % TODO: why this citation???
+    \item \emph{AU-PRO (P-AUPRO)}: the area under the Per-Region Overlap curve.
+        %integrated up to a false positive rate of $0.3$~\cite{bergmann2019mvtec}. % TODO: why this citation???
         Unlike pixel-wise metrics, AU-PRO weights every connected defect component
         equally regardless of its pixel area.
 \end{itemize}
