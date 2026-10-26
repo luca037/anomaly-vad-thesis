@@ -198,22 +198,6 @@ pressure from a catastrophic breakdown.} \\
 }
 \end{table}
 
-% TODO: keep or remove? I think that is not necessary 
-%\subsection{Synchronized spatial preprocessing}%
-%\label{sub:Synchronized preprocessing}
-%In standard image classification, random crops and flips are applied independently to
-%each image.
-%In instruction-based defect generation, however, applying different spatial transforms
-%to the clean image $c_I$ and the defective target image $x_0$ would break their
-%pixel-by-pixel correspondence, teaching the network to shift or warp the object.
-%
-%To prevent this, we concatenate $c_I$ and $x_0$ along the channel axis before applying
-%data augmentation, perform a shared random crop to $512 \times 512$ pixels and a shared
-%random horizontal flip with probability $0.5$, normalize pixel values to $[-1, 1]$, and
-%finally split the tensor back into the two aligned images.
-%This guarantees that the clean input and the edited target always share the exact same
-%camera viewpoint and background layout.
-
 \subsection{Preference dataset for alignment}%
 \label{sub:Preference data}
 While the distilled model generates realistic anomalies across categories, visual
@@ -260,7 +244,7 @@ five defect types in our dataset.
 
 \begin{figure}[ht!]
 \centering
-\includegraphics[width=0.8\textwidth]{img/chap4/dpo_preference_pairs.pdf}
+\includegraphics[width=0.9\textwidth]{img/chap4/dpo_preference_pairs.pdf}
 \caption{For every column, the clean input $c_I$ (top) is
 paired with a preferred generation $x_0^w$ (middle, green border) that adds the defect
 while preserving the red-dot pattern, and a dispreferred generation $x_0^l$ (bottom, red
@@ -308,24 +292,6 @@ Same loss function introduced in subsection~\ref{sub:Instruct-Pix2Pix}.}:
 We maintain an exponential moving average (EMA) of the UNet weights throughout training
 and use the EMA weights at inference time.
 Table~\ref{tab:sft-hparams} summarizes all hyperparameters of the distillation stage.
-%TODO: align the equation in chapter 1 (ip2p section) with the one above!
-
-% TODO: remove or keep?
-%To support dual classifier-free guidance~\cite{ho2022classifier,brooks2023instructpix2pix}
-%at inference time, we apply conditioning dropout during training with a base probability
-%$p_{\mathrm{drop}} = 0.05$.
-
-% TODO: remove or keep?
-%Specifically, for each sample we draw $u \sim \mathcal{U}(0, 1)$ and:
-%\begin{itemize}
-%    \item if $u < 2 p_{\mathrm{drop}}$ ($10\%$ total), we replace the text prompt $c_T$
-%        with the empty string $\emptyset$;
-%    \item if $p_{\mathrm{drop}} \le u < 3 p_{\mathrm{drop}}$ ($10\%$ total), we zero out
-%        the conditioning image latent $\mathcal{E}(c_I) = \mathbf{0}$.
-%\end{itemize}
-%Because the two intervals overlap on $[p_{\mathrm{drop}}, 2 p_{\mathrm{drop}})$, the
-%network sees $5\%$ text-only dropout, $5\%$ image-only dropout, and $5\%$ joint dropout
-%where both conditions are removed simultaneously.
 
 \begin{table}[ht!]
 \centering
@@ -378,13 +344,9 @@ Stage~1.
         \qquad
         z_t^l = \sqrt{\bar{\alpha}_t}\, z_0^l + \sqrt{1 - \bar{\alpha}_t}\, \pmb{\epsilon}.
     \end{equation}
-    % TODO: keep or remove?
     Sharing $(t, \pmb{\epsilon})$ reduces the variance of the difference between the winner
     and loser denoising errors.
-    %, which is crucial when training on a compact dataset of $200$
-    %pairs.
-    \item 
-    Both noisy latents are concatenated channel-wise with $\mathcal{E}(c_I)$ and passed in a
+    \item Both noisy latents are concatenated channel-wise with $\mathcal{E}(c_I)$ and passed in a
     single batched forward pass through the policy $\epsilon_\theta$ and (without gradients)
     through the reference network $\epsilon_{\mathrm{ref}}$.
     Let the per-sample squared denoising errors be\footnote{See Equation~\eqref{eq:diffusion-dpo-delta}.}
@@ -540,44 +502,60 @@ Diffusion models are stochastic and can occasionally fail to render a subtle def
 returning an image that is nearly identical to the clean input.
 Including such false-positive generations in the synthetic training set would provide
 contradictory supervision to downstream detectors.
-
 Following the filtering strategy of MIRAGE~\cite{hu2026mirage}, we pass every generated
 pair $(I_{\mathrm{gen}}, I_{\mathrm{in}})$ through an automated quality filter based on
 \emph{OpenCLIP}~\cite{cherti2023reproducible} (specifically, the \texttt{ViT-bigG-14}
 architecture pretrained on \texttt{laion2b\_s39b\_b160k}).
-For an object category $\langle\text{obj}\rangle$ and a defect description
-$\langle\text{defect}\rangle$, we construct two contrasting text prompts:
-\begin{itemize}
-    \item $T_{\mathrm{anom}}$: \emph{``This is a damaged $\langle\text{obj}\rangle$
-        image with $\langle\text{defect}\rangle$.''}
-    \item $T_{\mathrm{norm}}$: \emph{``This is an intact $\langle\text{obj}\rangle$
-        image without any damage.''}
-\end{itemize}
-Let $\hat{v}_1, \hat{v}_2$ be the $\ell_2$-normalized OpenCLIP image embeddings of
-$(I_{\mathrm{gen}}, I_{\mathrm{in}})$ and $\hat{t}_1, \hat{t}_2$ the $\ell_2$-normalized
-text embeddings of $(T_{\mathrm{anom}}, T_{\mathrm{norm}})$.
-We form the $2 \times 2$ scaled cosine similarity matrix
-$L_{i,j} = \tau_{\mathrm{clip}} \cdot (\hat{v}_i^\top \hat{t}_j)$ and compute two
-softmax probability matrices: $P^{(\mathrm{img})} = \mathrm{softmax}_{\mathrm{col}}(L)$
-(which compares the two images for each prompt) and
-$P^{(\mathrm{txt})} = \mathrm{softmax}_{\mathrm{row}}(L)$ (which compares the two prompts
-for each image).
-A generated sample is flagged as a failed generation and recorded in
-a proper file if all three of the following conditions hold:
-\begin{equation}
-    \label{eq:clip-filter}
-    P_{0,0}^{(\mathrm{img})} < P_{1,0}^{(\mathrm{img})}
-    \quad \land \quad
-    P_{1,1}^{(\mathrm{img})} < P_{0,1}^{(\mathrm{img})}
-    \quad \land \quad
-    P_{0,0}^{(\mathrm{txt})} < P_{0,1}^{(\mathrm{txt})}.
-\end{equation}
+
+\paragraph{Filtering pipeline}%
+\label{par:Filtering pipeline}
+\begin{enumerate}
+    \item For an object category $\langle\text{obj}\rangle$ and a defect description
+        $\langle\text{defect}\rangle$, we construct two contrasting text prompts:
+        \begin{itemize}
+            \item $T_{\mathrm{anom}}$: \emph{``This is a damaged $\langle\text{obj}\rangle$
+                image with $\langle\text{defect}\rangle$.''}
+            \item $T_{\mathrm{norm}}$: \emph{``This is an intact $\langle\text{obj}\rangle$
+                image without any damage.''}
+        \end{itemize}
+
+    \item Let $\hat{v}_0, \hat{v}_1$ be the $\ell_2$-normalized OpenCLIP image embeddings of
+    $(I_{\mathrm{gen}}, I_{\mathrm{in}})$ and $\hat{t}_0, \hat{t}_1$ the $\ell_2$-normalized
+    text embeddings of $(T_{\mathrm{anom}}, T_{\mathrm{norm}})$.
+
+    \item We form the $2 \times 2$ scaled cosine similarity matrix
+        \[
+            L = \tau_{\mathrm{clip}}
+            \begin{bmatrix}
+                \hat{v}_0^\top \hat{t}_0 & \hat{v}_0^\top \hat{t}_1 \\
+                \vspace{1px}\\
+                \hat{v}_1^\top \hat{t}_0 & \hat{v}_1^\top \hat{t}_1 \\
+            \end{bmatrix}
+        \]
+    where $\tau_{\mathrm{clip}}$ is the model's learned positive logit scale. 
+    \item Compute two
+        softmax probability matrices: 
+        \begin{enumerate}
+            \item $P^{(\mathrm{img})} = \mathrm{softmax}_{\mathrm{col}}(L)$
+        which compares the two images for each prompt;
+        \item $P^{(\mathrm{txt})} = \mathrm{softmax}_{\mathrm{row}}(L)$ 
+            which compares the two prompts for each image.
+        \end{enumerate}
+    \item A generated sample is flagged as a failed generation and recorded in
+        a proper file if all three of the following conditions hold:
+        \begin{equation}
+            \label{eq:clip-filter}
+            P_{0,0}^{(\mathrm{img})} < P_{1,0}^{(\mathrm{img})}
+            \quad \land \quad
+            P_{1,1}^{(\mathrm{img})} < P_{0,1}^{(\mathrm{img})}
+            \quad \land \quad
+            P_{0,0}^{(\mathrm{txt})} < P_{0,1}^{(\mathrm{txt})}.
+        \end{equation}
+\end{enumerate}
 In words, Equation~\eqref{eq:clip-filter} rejects $I_{\mathrm{gen}}$ whenever OpenCLIP
 judges the clean image to match the anomaly prompt better than the generated image, the
 generated image to match the intact prompt better than the clean image, and the
 generated image to be more likely intact than damaged.
-Rejected indices are simply skipped by the downstream data loaders without deleting
-files from disk.
 
 \section{Evaluation protocol}%
 \label{sec:Evaluation methodology}
@@ -626,12 +604,6 @@ small (typically $10$ to $30$ images in MVTec AD).
         \end{equation}
 \end{enumerate}
 The lower the value, the higher the visual similarity to real anomalies.
-
-% TODO: too many details 
-%Following standard practice, for each defect class we average Equation~\eqref{eq:kid}
-%over $50$ random subsets of size $\min(10, m)$, average the resulting scores across the
-%defect classes of each category, and report $\mathrm{KID} \times 1000$ (lower values
-%indicate higher visual similarity to real anomalies).
 
 \subsection{Downstream multi-class defect classification}%
 \label{sub:Downstream classification}
@@ -703,7 +675,6 @@ We compute four pixel-level localization metrics:
     \item \emph{Pixel F1 (P-F1)}: the maximum pixel-level F1 score across all
         binarization thresholds.
     \item \emph{AU-PRO (P-AUPRO)}: the area under the Per-Region Overlap curve.
-        %integrated up to a false positive rate of $0.3$~\cite{bergmann2019mvtec}. % TODO: why this citation???
         Unlike pixel-wise metrics, AU-PRO weights every connected defect component
         equally regardless of its pixel area.
 \end{itemize}
