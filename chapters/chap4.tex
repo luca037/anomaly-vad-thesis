@@ -40,10 +40,10 @@ This choice is driven by three main reasons:
         instruction-guided image-to-image editing task, where the background and the
         healthy structure of the object must remain unchanged.
     \item Because Instruct-Pix2Pix conditions on the
-        latent representation of the input image via channel concatenation, the generated
-        image stays spatially aligned with the clean input. As we show in
-        Section~\ref{sec:Anomaly generation and filtering}, this property allows us to
-        extract pixel-level binary masks directly from the difference between the input
+        latent representation of the input image via channel concatenation, it generally
+        preserves the spatial structure of the clean input. As we show in
+        Section~\ref{sec:Anomaly generation and filtering}, this allows us to
+        estimate pixel-level binary masks directly from the difference between the input
         and the output image, without needing an external segmentation network.
     \item With a Stable Diffusion 1.5 backbone,
         Instruct-Pix2Pix requires only about $5$~GB of GPU memory at inference time, so
@@ -60,7 +60,7 @@ which is organized into four stages:
         enriched with LLM-generated prompt paraphrases.
     \item \emph{Preference Alignment}: starting from the distilled
         checkpoint, we apply Diffusion-DPO~\cite{wallace2023diffusion} on curated
-        winner/loser pairs to eliminate undesired edits on fine object details while
+        winner/loser pairs to reduce undesired edits on fine object details while
         preserving defect quality.
     \item \emph{Generation and Filtering}: given clean images from MVTec
         AD and short defect instructions, the generator produces synthetic defective
@@ -126,10 +126,11 @@ each), the distillation training set consists of $7 \times 500 = 3{,}500$ editin
 \caption{MVTec AD categories used for distillation training (seen) and for the
 leave-one-out generalization evaluation (unseen).}
 \label{tab:categories}
-\resizebox{0.9\textwidth}{!}{
-\begin{tabular}{llcc}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}Xcc@{}}
 \hline
-Split & Categories & Objects / Textures & Training pairs \\
+Split & Categories & \shortstack{Objects /\\Textures} & \shortstack{Training\\pairs} \\
 \hline
 Seen (training) & \texttt{cable}, \texttt{screw}, \texttt{transistor},
 \texttt{hazelnut}, \texttt{pill}, \texttt{leather}, \texttt{tile} & $5$ / $2$ &
@@ -137,8 +138,7 @@ $3{,}500$ \\
 Unseen (leave-one-out) & \texttt{capsule}, \texttt{metal\_nut}, \texttt{wood},
 \texttt{carpet} & $2$ / $2$ & $0$ \\
 \hline
-\end{tabular}
-}
+\end{tabularx}
 \end{table}
 
 \subsection{LLM-based prompt augmentation}%
@@ -147,8 +147,8 @@ As shown in Chapter~\ref{cha:Visual Anomaly Detection}, a limitation of the raw 
 tracking metadata is that all $50$ images belonging to the same
 \texttt{(object, defect type)} group share the exact same text description.
 As a consequence, each category has only $10$ unique prompts across its $500$ images.
-Training Instruct-Pix2Pix directly on these repeated strings would cause the text
-conditioning to overfit to fixed phrases, making the model brittle when prompted with
+Training Instruct-Pix2Pix directly on these repeated strings could encourage
+overfitting to fixed phrases, making the model less robust when prompted with
 shorter or slightly different instructions at inference time.
 To increase linguistic diversity, we introduce an automated \emph{prompt augmentation}
 step before training.
@@ -207,7 +207,7 @@ covered with a sparse pattern of small red speckles, and the distilled generator
 blurs, shifts or erases these red dots outside the defect area when inserting an
 anomaly.
 
-To correct this behaviour without losing the defect generation capability learned during
+To correct this behavior without losing the defect generation capability learned during
 distillation, we construct a human preference dataset for the \texttt{pill} category.
 Each preference sample is a quadruple
 \[
@@ -222,7 +222,7 @@ where
 prompt.
 \end{itemize}
 Both candidates $x_0^w$ and $x_0^l$ are sampled from the distilled model: a generation
-is labelled as a winner if it introduces a realistic defect while keeping the original
+is labeled as a winner if it introduces a realistic defect while keeping the original
 red-dot pattern intact, and as a loser if it alters or removes the red speckles.
 
 We collect preference pairs across five defect types: \texttt{crack},
@@ -231,7 +231,7 @@ and \texttt{chipped edge}.
 For each defect type we manually curate $40$ pairs, resulting in a total of
 $5 \times 40 = 200$ preference quadruples.
 Each edit prompt is prepended with a control prefix tag (\texttt{<style1>})
-to explicitly associate the aligned behaviour with the instruction.
+to explicitly associate the aligned behavior with the instruction.
 For example: 
 \begin{center}
 \texttt{<style1>add a crack to the pill}.
@@ -254,7 +254,7 @@ border) that alters or erases the red speckles.}
 
 \section{Knowledge distillation}%
 \label{sec:Distillation}
-In the first stage, we distil the anomaly generation capability of the frontier model
+In the first stage, we distill the anomaly generation capability of the frontier model
 into Instruct-Pix2Pix~\cite{brooks2023instructpix2pix}.
 We initialize the model from the public \texttt{timbrooks/instruct-pix2pix} checkpoint
 and fine-tune all parameters of the UNet denoiser $\epsilon_\theta$,
@@ -276,8 +276,8 @@ CLIP text encoder frozen.
     \item The edit instruction $c_T$ is tokenized and mapped to token embeddings by the CLIP text
         encoder, which are injected into the UNet through cross-attention layers.
 \end{enumerate}
-Finally the UNet is trained to minimize the standard latent denoising objective\footnote{
-Same loss function introduced in subsection~\ref{sub:Instruct-Pix2Pix}.}:
+Finally, the UNet is trained to minimize the standard latent denoising objective\footnote{
+This is the same loss function as introduced in Subsection~\ref{sub:Instruct-Pix2Pix}.}:
 \begin{equation}
     \label{eq:distill-loss}
     \Lloss_{\mathrm{distill}}(\theta)
@@ -437,27 +437,20 @@ UNet and the VAE decoder.
 
 \subsection{Automatic mask extraction via difference heatmaps and Otsu thresholding}%
 \label{sub:Otsu masks}
-Downstream anomaly localization models require a pixel-accurate binary ground-truth mask
-for every synthetic defective image.
-Because our generator is conditioned on the latent of the clean input image $c_I$ and is
-trained on pixel-aligned pairs, it modifies only the pixels belonging to the synthesized
-defect while leaving the rest of the object and the background virtually identical to
-$c_I$. We exploit this property to extract binary masks automatically without any external
-segmentation model.
-% TODO: dire che questo non è il metodo migliore per generare le maschere
-% ed infatti rimangono molti artefatti. Si può dire che abbiamo sfruttato il fatto
-% che in molti casi il modello è fedele all'immagine in input
+Downstream anomaly localization models require a binary mask indicating the defect
+region in every synthetic defective image.
+Our generator is conditioned on the latent of the clean input image $c_I$ and is
+trained on pixel-aligned pairs, which helps preserve the input structure.
+Image differences therefore provide an approximate defect mask without an external
+segmentation model. However, changes outside the defect region, such as altered red
+speckles on pills, can also appear in the mask. We use these automatically estimated
+masks as training labels.
 
 \begin{figure}[ht!]
 \centering
 \includegraphics[width=0.8\textwidth]{img/chap4/otsu_mask_extraction.pdf}
-\caption{Automatic extraction of pixel-level ground-truth masks on three representative
-categories (\texttt{hazelnut}, \texttt{tile}, and \texttt{transistor}).
-%From left to
-%right: clean input image $I_{\mathrm{in}}$, generated defective image
-%$I_{\mathrm{gen}}$, continuous pixel difference heatmap $D(u, v)$, and binary mask
-%$M(u, v)$ obtained via Otsu's threshold.
-}
+\caption{Automatic estimation of binary defect masks on three representative
+categories (\texttt{hazelnut}, \texttt{tile}, and \texttt{transistor}).}
 \label{fig:generation-masks}
 \end{figure}
 
@@ -481,7 +474,7 @@ categories (\texttt{hazelnut}, \texttt{tile}, and \texttt{transistor}).
         the optimal global threshold $\tau^\star$ using \emph{Otsu's method}~\cite{otsu1979threshold},
         which maximizes the inter-class variance between foreground (changed) and background
         (unchanged) pixels.
-    \item Finally the binary anomaly mask $M(u, v) \in \{0, 1\}$ is then obtained as:
+    \item Finally, the binary anomaly mask $M(u, v) \in \{0, 1\}$ is obtained as:
         \begin{equation}
             \label{eq:otsu-mask}
             M(u, v)
@@ -541,8 +534,8 @@ architecture pretrained on \texttt{laion2b\_s39b\_b160k}).
         \item $P^{(\mathrm{txt})} = \mathrm{softmax}_{\mathrm{row}}(L)$ 
             which compares the two prompts for each image.
         \end{enumerate}
-    \item A generated sample is flagged as a failed generation and recorded in
-        a proper file if all three of the following conditions hold:
+    \item A generated sample is flagged as a failed generation and its index is recorded in
+        a rejection file if all three of the following conditions hold:
         \begin{equation}
             \label{eq:clip-filter}
             P_{0,0}^{(\mathrm{img})} < P_{1,0}^{(\mathrm{img})}
@@ -573,9 +566,10 @@ distilled model.
 To quantify how closely the distribution of generated defects matches the distribution
 of real defective images in MVTec AD~\cite{bergmann2019mvtec}, we compute the
 \emph{Kernel Inception Distance} (KID)~\cite{binkowski2018demystifying}.
-KID is an \emph{unbiased} estimator and does not assume a Gaussian distribution in feature space, 
-making it reliable even when the number of real test images per defect class is 
-small (typically $10$ to $30$ images in MVTec AD).
+KID provides an \emph{unbiased} estimate of the squared Maximum Mean Discrepancy
+and does not assume a Gaussian distribution in feature space.
+This avoids finite-sample bias, although estimates based on small samples can still
+have high variance.
 
 \paragraph{KID computation}%
 \label{par:KID computation}
@@ -612,7 +606,7 @@ The first downstream task evaluates whether the synthetic images capture the dis
 visual semantics of each individual defect type within an object category.
 For each category we initialize an ImageNet-pretrained
 \emph{ResNet-34}~\cite{he2016deep} classifier and replace its final fully connected
-layer with a $n$-way linear head, where $n$ is the number of defect classes.
+layer with an $n$-way linear head, where $n$ is the number of defect classes.
 
 \paragraph{Classification pipeline}%
 \label{par:Classification pipeline}
@@ -666,13 +660,14 @@ loss on the validation set.
 
 \paragraph{Pixel-level and image-level evaluation metrics}
 At test time, the trained segmentor is evaluated on the full real MVTec test split of
-the category (including both defective test folders and defective-free images).
+the category (including both defective and defect-free images).
 We compute four pixel-level localization metrics:
 \begin{itemize}
     \item \emph{Pixel AUROC (P-AUROC)}: the area under the receiver operating
         characteristic curve computed across all pixels.
-    \item \emph{Pixel AP (P-AP)}: the area under the pixel-level precision--recall
-        curve, which is sensitive to class imbalance when defects are small.
+    \item \emph{Pixel AP (P-AP)}: the weighted average of pixel-level precision
+        values across thresholds, where each weight is the corresponding increase
+        in recall. This metric is sensitive to class imbalance when defects are small.
     \item \emph{Pixel F1 (P-F1)}: the maximum pixel-level F1 score across all
         binarization thresholds.
     \item \emph{AU-PRO (P-AUPRO)}: the area under the Per-Region Overlap curve.
@@ -688,4 +683,5 @@ and taking the maximum value over the spatial grid:
 \end{equation}
 Using $s(x)$ to score all defective test images (positives) against the real
 defect-free images (negatives), we report image-level \emph{I-AUROC},
-\emph{I-AP}, and \emph{I-F1}.
+\emph{I-AP}, and \emph{I-F1}. As for P-F1, I-F1 is the maximum F1 score across
+binarization thresholds.
