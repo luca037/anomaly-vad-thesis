@@ -33,26 +33,24 @@ graph compilation via \texttt{torch.compile}.
 Stage & Hardware & Steps / Epochs & Wall-clock time & Allocated VRAM \\
 \hline
 Stage 1: Distillation (SFT) & $1 \times$ RTX A6000 & $12{,}000$ steps ($55$ ep.) & $6$~h $07$~min & $20.5$--$25.1$~GiB \\
-Stage 2: Alignment (DPO) & $1 \times$ RTX A6000 & $750$ steps ($58$ ep.) & $43.6$~min & $29.2$--$38.9$~GiB \\
-Stage 3: Defect generation & $1 \times$ RTX A6000 & $20$ Euler steps / img & --- & $\approx 5$~GiB \\
-Stage 4: ResNet-34 / DRAEM & $1 \times$ RTX A6000 & $30$ epochs / cat. & --- & $< 4$~GiB \\
+Stage 2: Alignment (DPO) & $1 \times$ RTX A6000 & $750$ steps ($58$ ep.) & $43.6$~min & $29.2$--$32.9$~GiB \\
+Stage 3: Defect generation & $1 \times$ RTX A6000 & $20$ Euler steps / img & 2 sec / img & $\approx 3.5$~GiB \\
+Stage 4: ResNet-34 / DRAEM & $1 \times$ RTX A6000 & $30$ epochs / cat. & --- & $4$--$25$~GiB \\
 \hline
 \end{tabular}
 }
 \end{table}
 
 Table~\ref{tab:compute-cost} summarizes the computational cost of each stage.
-The knowledge distillation stage ($12{,}000$ optimization steps at $512 \times 512$
-resolution, with batch size $8$ and gradient accumulation $2$, corresponding to an
-effective batch size of $16$ over $55$ epochs) completes in about $6$~hours on a single
-RTX A6000 GPU and uses $20.5$--$25.1$~GiB of VRAM during training (with brief peaks up to
-$35.4$~GiB during periodic validation and checkpointing).
+The knowledge distillation stage (using the hypermarameters shown in
+Table~\ref{tab:sft-hparams}) completes in about $6$~hours on a single
+RTX A6000 GPU and uses $20.5$--$25.1$~GiB of VRAM during training.
 The Diffusion-DPO alignment stage requires only $750$ optimization steps ($58$ epochs on
 the $200$ preference quadruples) and finishes in $43.6$~minutes; its higher memory
-footprint ($29.2$--$38.9$~GiB) stems from keeping both the trainable policy UNet
+footprint stems from keeping both the trainable policy UNet
 $\epsilon_\theta$ and the frozen reference UNet $\epsilon_{\mathrm{ref}}$ in GPU memory
 and forwarding both the winner and loser latents in each micro-batch.
-At inference time, the distilled generator requires only about $5$~GiB of VRAM on a
+At inference time, the distilled generator requires only about $3.5$~GiB of VRAM on a
 single GPU, enabling local batched generation of $512 \times 512$ defective images and
 Otsu masks without any external API cost.
 
@@ -129,14 +127,14 @@ row).}
 To test whether the distilled model has learned composable visual concepts rather than
 memorizing category-specific templates, we perform two qualitative generalization tests:
 \begin{enumerate}
-    \item \textbf{Cross-defect generalization on seen objects}: we prompt a seen object
+    \item \emph{Cross-defect generalization on seen objects}: we prompt a seen object
         with defect descriptions that belong to other categories in MIRAGE (for example,
         adding dirt particles from \texttt{pill} to \texttt{hazelnut}, an insect bore hole
         from \texttt{hazelnut} to \texttt{leather}, a burned surface from \texttt{cable}
         to \texttt{pill}, or surface abrasions from \texttt{hazelnut} to
         \texttt{transistor}). Figure~\ref{fig:cross-defect} shows that the model transfers
         defect semantics across objects in a realistic and spatially localized manner.
-    \item \textbf{Leave-one-out generalization to unseen categories}: we evaluate the
+    \item \emph{Leave-one-out generalization to unseen categories}: we evaluate the
         distilled model on the $4$ held-out categories that were completely excluded from
         training: \texttt{wood} and \texttt{carpet} (unseen textures), and
         \texttt{capsule} and \texttt{metal\_nut} (unseen objects). As shown in
@@ -180,7 +178,7 @@ In every table we report per-category scores together with the separate averages
 \subsection{OpenCLIP quality filtering statistics}%
 \label{sub:CLIP filter stats}
 Before training the downstream anomaly detectors, we run the OpenCLIP quality filter
-(\texttt{eval/clip\_filter.py}) on the generated dataset to identify samples where the
+on the generated dataset to identify samples where the
 requested anomaly was not visibly rendered.
 Figure~\ref{fig:clip-filter-stats} summarizes the filtering results in terms of
 rejection percentages across all $11$ categories (left) and for the individual defect
@@ -188,23 +186,22 @@ classes with the highest rejection rates (right).
 
 Across all $11$ categories, the average rejection rate is only $1.2\%$ (corresponding to
 an acceptance rate of $98.8\%$).
-Texture and surface categories (\texttt{leather}, \texttt{tile}, \texttt{wood}, and
-\texttt{carpet}) as well as unseen objects (\texttt{capsule} and \texttt{metal\_nut})
-exhibit near-zero rejection rates ($\le 0.3\%$).
+Texture and surface categories as well as unseen objects
+exhibit near-zero rejection rates.
 As shown in Figure~\ref{fig:clip-filter-stats}b, the slightly higher rejection rates on
-\texttt{cable} ($4.3\%$), \texttt{screw} ($3.2\%$), and \texttt{transistor} ($2.9\%$)
-are concentrated in a small number of fine structural defect classes --- such as
-\texttt{cable/bent\_wire} ($9.5\%$), \texttt{transistor/cut\_lead} ($9.0\%$),
-\texttt{cable/poke\_insulation} ($7.5\%$), and \texttt{screw/manipulated\_front}
-($6.8\%$) --- where subtle geometric edits occasionally fail to trigger a strong semantic
+\texttt{cable}, \texttt{screw}, and \texttt{transistor}
+are concentrated in a small number of fine structural defect classes (such as
+\texttt{cable/bent\_wire}, \texttt{transistor/cut\_lead},
+\texttt{cable/poke\_insulation}, and \texttt{screw/manipulated\_front})
+where subtle geometric edits occasionally fail to trigger a strong semantic
 shift in the global CLIP embedding.
 
 \begin{figure}[ht!]
 \centering
 \includegraphics[width=\textwidth]{img/chap5/clip_filter_stats.pdf}
 \caption{OpenCLIP quality filtering statistics across the $11$ evaluated categories:
-(a)~rejection percentage per object category across the $7$ seen (blue) and $4$ unseen
-leave-one-out (orange) categories; (b)~individual defect classes with a rejection rate
+(left)~rejection percentage per object category across the $7$ seen (blue) and $4$ unseen
+leave-one-out (orange) categories; (right)~individual defect classes with a rejection rate
 of at least $2.0\%$.}
 \label{fig:clip-filter-stats}
 \end{figure}
@@ -436,10 +433,10 @@ Figure~\ref{fig:dpo-contamination-full} compares all $25$ images generated from 
 (Stage~2 Diffusion-DPO model, right).
 We test the aligned generator under two regimes:
 \begin{enumerate}
-    \item \textbf{Seen defect types}: the five defect instructions included in the $200$
+    \item \emph{Seen defect types}: the five defect instructions included in the $200$
         preference pairs (\texttt{crack}, \texttt{embedded contaminant},
         \texttt{hairline crack}, \texttt{insect bore hole}, and \texttt{chipped edge}).
-    \item \textbf{Unseen defect types}: defect instructions for \texttt{pill} that were
+    \item \emph{Unseen defect types}: defect instructions for \texttt{pill} that were
         \emph{not} part of the DPO preference set (for example, eroded surface, faulty
         imprint, pitted surface, or moisture spotting).
 \end{enumerate}
@@ -514,7 +511,7 @@ unseen defect types.
 \centering
 \caption{Percentage of generated \texttt{pill} images that preserve the original red-dot
 pattern of the clean input image, evaluated on seen DPO defect types and unseen defect
-types. \textbf{TODO}: fill with the measured percentages / counts.}
+types.}
 \label{tab:alignment}
 \small
 \begin{tabular}{lccc}
