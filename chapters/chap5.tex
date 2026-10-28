@@ -98,13 +98,12 @@ Figure~\ref{fig:heatmap-examples} shows four examples (\texttt{hazelnut},
 \texttt{leather}, \texttt{screw}, and \texttt{transistor}) where, for each clean input
 image and text prompt, the distilled model generates three distinct stochastic
 variations together with their pixel-wise difference heatmaps $D(u, v)$.
-Across both object categories and surface textures, the model produces diverse defect
-patterns from the same instruction, and the high-activation regions in the heatmaps
-strictly match the shape and location of each synthesized defect, while the
-background remains close to zero (dark blue).
-These examples show that the model can generate different defect patterns from the
-same clean image and instruction, providing diverse synthetic samples for downstream
-training.
+Across both object categories and surface textures, the heatmaps illustrate the
+location and extent of the changes introduced by the generator. These changes are
+often concentrated around the visible defect, although some examples also show
+differences elsewhere on the object or background. The variation between outputs
+shows that the model can generate different defect patterns from the same clean
+image and instruction, providing diverse synthetic samples for downstream training.
 
 \begin{figure}[p]
 \centering
@@ -652,6 +651,3 @@ for full fine-tuning. Inference cost also depends on resolution, precision, and 
 number of sampling steps.
 LoRA can reduce the cost of adaptation by
 training low-rank adapters while keeping the base weights frozen.
-We also explored the distillation pipeline
-with FLUX.2 Klein 4B using LoRA on only \texttt{hazelnut} and \texttt{pill}; the
-details and outcomes of this preliminary experiment are left for further discussion.
