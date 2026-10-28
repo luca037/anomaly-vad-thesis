@@ -42,17 +42,12 @@ Stage 4: ResNet-34 / DRAEM & $1 \times$ RTX A6000 & $30$ epochs / cat. & --- & $
 \end{table}
 
 Table~\ref{tab:compute-cost} summarizes the computational cost of each stage.
-The knowledge distillation stage (using the hypermarameters shown in
-Table~\ref{tab:sft-hparams}) completes in about $6$~hours on a single
-RTX A6000 GPU and uses $20.5$--$25.1$~GiB of VRAM during training.
-The Diffusion-DPO alignment stage requires only $750$ optimization steps ($58$ epochs on
-the $200$ preference quadruples) and finishes in $43.6$~minutes; its higher memory
-footprint stems from keeping both the trainable policy UNet
-$\epsilon_\theta$ and the frozen reference UNet $\epsilon_{\mathrm{ref}}$ in GPU memory
-and forwarding both the winner and loser latents in each micro-batch.
-At inference time, the distilled generator requires only about $3.5$~GiB of VRAM on a
-single GPU, enabling local batched generation of $512 \times 512$ defective images and
-Otsu masks without any external API cost.
+The distillation hyperparameters are reported in Table~\ref{tab:sft-hparams}.
+Most of the generator training time is devoted to distillation, while Diffusion-DPO
+provides a shorter, targeted refinement stage. However, alignment requires more GPU
+memory because it keeps both the policy and reference UNets in memory and processes
+winner and loser images. Once training is complete, generation requires substantially
+less memory, making local construction of synthetic datasets practical on a single GPU.
 
 \section{Qualitative evaluation of the distilled model}%
 \label{sec:Qualitative distillation}
@@ -105,11 +100,11 @@ image and text prompt, the distilled model generates three distinct stochastic
 variations together with their pixel-wise difference heatmaps $D(u, v)$.
 Across both object categories and surface textures, the model produces diverse defect
 patterns from the same instruction, and the high-activation regions in the heatmaps
-strictly match the shape and location of each synthesized defect (for example, the
-smooth shank of the screw or the three metal leads of the transistor), while the
+strictly match the shape and location of each synthesized defect, while the
 background remains close to zero (dark blue).
-This confirms that the synchronized crop/flip augmentation and latent channel
-concatenation preserve pixel alignment between the input and output images.
+These examples show that the model can generate different defect patterns from the
+same clean image and instruction, providing diverse synthetic samples for downstream
+training.
 
 \begin{figure}[p]
 \centering
@@ -130,10 +125,8 @@ memorizing category-specific templates, we perform two qualitative generalizatio
 \begin{enumerate}
     \item \emph{Cross-defect generalization on seen objects}: we prompt a seen object
         with defect descriptions that belong to other categories in MIRAGE (for example,
-        adding dirt particles from \texttt{pill} to \texttt{hazelnut}, an insect bore hole
-        from \texttt{hazelnut} to \texttt{leather}, a burned surface from \texttt{cable}
-        to \texttt{pill}, or surface abrasions from \texttt{hazelnut} to
-        \texttt{transistor}). Figure~\ref{fig:cross-defect} shows that the model transfers
+        adding dirt particles from \texttt{pill} to \texttt{hazelnut}).
+        Figure~\ref{fig:cross-defect} shows that the model transfers
         defect semantics across objects in a realistic and spatially localized manner.
     \item \emph{Leave-one-out generalization to unseen categories}: we evaluate the
         distilled model on the $4$ held-out categories that were completely excluded from
@@ -185,8 +178,7 @@ Figure~\ref{fig:clip-filter-stats} summarizes the filtering results in terms of
 rejection percentages across all $11$ categories (left) and for the individual defect
 classes with the highest rejection rates (right).
 
-Across all $11$ categories, the average rejection rate is only $1.2\%$ (corresponding to
-an acceptance rate of $98.8\%$).
+Across all $11$ categories, the average rejection rate is only $1.2\%$.
 Texture and surface categories as well as unseen objects
 exhibit near-zero rejection rates.
 As shown in Figure~\ref{fig:clip-filter-stats}b, the slightly higher rejection rates on
@@ -217,14 +209,12 @@ Table~\ref{tab:kid} reports the Kernel Inception Distance
 AD and the synthetic defective images produced by the vanilla Instruct-Pix2Pix baseline
 and our distilled Anomaly InstructPix2Pix model.
 
-On the $7$ seen categories, knowledge distillation improves the KID score on every
-single category, reducing the mean KID from $228.51$ to $121.43$ (a $46.9\%$ reduction),
-with the largest gains on \texttt{screw} ($114.01 \to 8.81$), \texttt{transistor}
-($300.51 \to 94.31$), and \texttt{pill} ($251.38 \to 127.46$).
-On the $4$ unseen leave-one-out categories, the distilled model substantially lowers the
-KID on \texttt{capsule} ($171.54 \to 75.74$) and \texttt{carpet} ($178.26 \to 138.45$),
-and achieves an overall $11$-category mean KID of $143.25$ compared to $200.46$ for the
-vanilla baseline.
+Distillation lowers KID across all seen categories, indicating a closer match between
+the generated images and the real MVTec defect distributions. The results on unseen
+categories are mixed: KID improves for \texttt{capsule} and \texttt{carpet} but worsens
+for \texttt{wood} and \texttt{metal\_nut}, resulting in a higher mean KID on the unseen
+split. Although the overall mean improves, these results show that the gains achieved
+on seen categories do not transfer consistently to every unseen category.
 
 \begin{table}[ht!]
 \centering
@@ -263,13 +253,13 @@ Split & Category & Vanilla IP2P & Distilled (Ours) \\
 \label{sub:Results classification}
 Table~\ref{tab:classification} reports the top-1 multi-class defect classification
 accuracy on the real MVTec AD test split for the per-object ResNet-34 classifiers trained
-exclusively on synthetic defects (\texttt{eval/train-classification.py} and
-\texttt{eval/test-classification.py}).
+exclusively on synthetic defects.
 Our distilled model outperforms the vanilla baseline on all $11$ categories, raising the
-mean accuracy from $24.52\%$ to $37.68\%$ on the seen categories ($+13.16$ percentage
-points) and from $26.32\%$ to $39.73\%$ on the unseen leave-one-out categories
-($+13.41$ percentage points), for an overall gain of $+13.26$ percentage points across
-all $11$ categories.
+mean accuracy from $24.52\%$ to $37.68\%$ on the seen categories 
+and from $26.32\%$ to $39.73\%$ on the unseen leave-one-out categories.
+We attribute the relatively low absolute accuracies mainly to the mismatch between
+MIRAGE and MVTec defect classes, as discussed in
+Section~\ref{sub:Discussion defect mismatch}.
 
 \begin{table}[ht!]
 \centering
@@ -309,33 +299,25 @@ Split & Category & Defect classes & Vanilla IP2P & Distilled (Ours) \\
 \subsection{Downstream anomaly localization and image-level detection}%
 \label{sub:Results localization}
 Next, we evaluate the DRAEM discriminative U-Net segmentors
-(\texttt{eval/train-localization.py} and \texttt{eval/test-localization.py}) trained on
-the $50\%$ normal / $10\%$ real anomaly / $40\%$ synthetic anomaly mixture using the
+trained on the $50\%$ normal / $10\%$ real anomaly / $40\%$ synthetic anomaly mixture using the
 automatically extracted Otsu masks.
 Table~\ref{tab:localization-pixel} reports the four pixel-level localization metrics
-(\textbf{P-AUROC}, \textbf{P-AP}, \textbf{P-F1}, and \textbf{P-AUPRO}) on the real MVTec
+(\emph{P-AUROC}, \emph{P-AP}, \emph{P-F1}, and \emph{P-AUPRO}) on the real MVTec
 AD test set across all $11$ categories, while Table~\ref{tab:localization-image} reports
-the corresponding binary image-level anomaly detection metrics (\textbf{I-AUROC},
-\textbf{I-AP}, and \textbf{I-F1}) computed over the full test set including
-\texttt{test/good}.
+the corresponding binary image-level anomaly detection metrics (\emph{I-AUROC},
+\emph{I-AP}, and \emph{I-F1}) computed over the full test set.
 
-At the pixel level (Table~\ref{tab:localization-pixel}), training with synthetic defects
-from our distilled model outperforms the vanilla baseline on every category, improving
-the overall $11$-category mean from $0.816 / 0.479 / 0.491 / 0.766$ to
-$0.985 / 0.752 / 0.714 / 0.934$ ($+16.9$ points in P-AUROC, $+27.3$ points in P-AP,
-$+22.3$ points in P-F1, and $+16.8$ points in P-AUPRO).
-Notably, on the $4$ unseen leave-one-out categories, the distilled model achieves a mean
-P-AUROC of $0.976$ and P-AUPRO of $0.901$ (compared to $0.797$ and $0.725$ for Vanilla
-IP2P), demonstrating that the localized Otsu masks remain accurate even on novel
-objects.
-A similar improvement holds for binary image-level detection
-(Table~\ref{tab:localization-image}), where the overall mean I-AUROC increases from
-$0.741$ to $0.960$ and the mean I-AP rises from $0.896$ to $0.989$.
+Training with defects from the distilled model consistently improves pixel-level
+localization compared with the vanilla baseline. The gains also extend to categories
+excluded from generator training, suggesting that the generated images and estimated
+masks provide useful supervision beyond the seen categories. Similar improvements
+appear in image-level detection, showing benefits for both locating anomalous regions
+and distinguishing defective images from normal ones.
 
 \begin{table}[ht!]
 \centering
-\caption{Pixel-level anomaly localization performance (\textbf{P-AUROC} / \textbf{P-AP} /
-\textbf{P-F1} / \textbf{P-AUPRO}, higher is better) on the real MVTec AD test set.}
+\caption{Pixel-level anomaly localization performance (\emph{P-AUROC} / \emph{P-AP} /
+\emph{P-F1} / \emph{P-AUPRO}, higher is better) on the real MVTec AD test set.}
 \label{tab:localization-pixel}
 \small
 \begin{tabular}{llcc}
@@ -369,8 +351,8 @@ Split & Category & Vanilla IP2P & Distilled (Ours) \\
 
 \begin{table}[ht!]
 \centering
-\caption{Binary image-level anomaly detection performance (\textbf{I-AUROC} /
-\textbf{I-AP} / \textbf{I-F1}, higher is better) derived from the $21 \times 21$
+\caption{Binary image-level anomaly detection performance (\emph{I-AUROC} /
+\emph{I-AP} / \emph{I-F1}, higher is better) derived from the $21 \times 21$
 smoothed localization maps on the full MVTec AD test split (defective +
 \texttt{test/good}).}
 \label{tab:localization-image}
@@ -415,8 +397,9 @@ characteristic red-dot surface pattern while synthesizing defects.
 Figure~\ref{fig:dpo-training-curve} shows the evolution of the Diffusion-DPO training
 objective $\Lloss_{\mathrm{DPO}}$ and the implicit preference accuracy
 $\mathrm{Acc}_{\mathrm{implicit}}$ over the $750$ optimization steps.
-Figure~\ref{fig:dpo-contamination-full} compares all $25$ images generated from the same clean
-\texttt{pill} inputs before alignment (Stage~1 distilled model, left) and after alignment
+Figure~\ref{fig:dpo-full-comparison} compares all $25$ outputs per defect for
+\texttt{contamination} and \texttt{hole}, generated from the same clean \texttt{pill}
+inputs before alignment (Stage~1 distilled model, left) and after alignment
 (Stage~2 Diffusion-DPO model, right).
 We test the aligned generator under two regimes:
 \begin{enumerate}
@@ -424,8 +407,8 @@ We test the aligned generator under two regimes:
         preference pairs (\texttt{crack}, \texttt{embedded contaminant},
         \texttt{hairline crack}, \texttt{insect bore hole}, and \texttt{chipped edge}).
     \item \emph{Unseen defect types}: defect instructions for \texttt{pill} that were
-        \emph{not} part of the DPO preference set (for example, eroded surface, faulty
-        imprint, pitted surface, or moisture spotting).
+        \emph{not} part of the DPO preference set (\texttt{faulty imprint}, \texttt{pill type}
+        and \texttt{wrong color}).
 \end{enumerate}
 
 \begin{figure}[ht!]
@@ -439,8 +422,9 @@ implicit accuracy within the first $150$ steps.}
 \label{fig:dpo-training-curve}
 \end{figure}
 
-\begin{figure}[ht!]
+\begin{figure}[p]
 \centering
+{\small\textbf{Contamination}}\par\smallskip
 \begin{minipage}[t]{0.49\textwidth}
 \centering
 \includegraphics[width=\textwidth]{img/chap5/dpo_contamination_sft_full.pdf}\\[0.4em]
@@ -452,18 +436,8 @@ implicit accuracy within the first $150$ steps.}
 \includegraphics[width=\textwidth]{img/chap5/dpo_contamination_dpo_full.pdf}\\[0.4em]
 {\small \textbf{DPO (Stage 2)}: the red-dot pattern is preserved}
 \end{minipage}
-\caption{Full comparison of all $25$ \texttt{contamination} outputs on \texttt{pill}:
-SFT outputs (left, red \texttimes\ badges) vs.\ DPO outputs (right, green
-\checkmark\ badges) for the same clean input images (same index $\Rightarrow$ same
-\texttt{train/good} source image). While several SFT generations erase the red
-speckles and return plain white pills (e.g.\ indices $001$, $002$, $003$, $008$,
-$010$, $019$), the DPO-aligned model consistently preserves the red-dot pattern while
-adding the defect.}
-\label{fig:dpo-contamination-full}
-\end{figure}
-
-\begin{figure}[ht!]
-\centering
+\par\medskip
+{\small\textbf{Hole}}\par\smallskip
 \begin{minipage}[t]{0.49\textwidth}
 \centering
 \includegraphics[width=\textwidth]{img/chap5/dpo_hole_sft_full.pdf}\\[0.4em]
@@ -475,14 +449,13 @@ adding the defect.}
 \includegraphics[width=\textwidth]{img/chap5/dpo_hole_dpo_full.pdf}\\[0.4em]
 {\small \textbf{DPO (Stage 2)}: the red-dot pattern is preserved}
 \end{minipage}
-\caption{Full comparison of all $25$ \texttt{hole} outputs on \texttt{pill}:
-SFT outputs (left, red \texttimes\ badges) vs.\ DPO outputs (right, green
-\checkmark\ badges) for the same clean input images (same index $\Rightarrow$ same
-\texttt{train/good} source image). Most SFT generations erase the red speckles and
-return plain white pills (e.g.\ indices $005$, $008$, $010$, $015$, $019$, $023$),
-while the DPO-aligned model consistently preserves the red-dot pattern while adding
-the insect bore hole.}
-\label{fig:dpo-hole-full}
+\caption{Full comparison of all $25$ outputs per defect on \texttt{pill}:
+\texttt{contamination} (top) and \texttt{hole} (bottom). SFT outputs (left) and DPO
+outputs (right) use the same clean input images within each comparison, with matching
+indices identifying the same source image. Several SFT generations erase the red
+speckles and return plain white pills, while the DPO-aligned model consistently
+preserves the red-dot pattern while adding the requested defect.}
+\label{fig:dpo-full-comparison}
 \end{figure}
 
 \subsection{Quantitative red-dot preservation}%
@@ -503,7 +476,7 @@ types.}
 \small
 \begin{tabular}{lccc}
 \hline
-Method & Seen defects ($5$ types) & Unseen defects ($2$ types) & Overall \\
+Method & Seen defects ($5$ types) & Unseen defects ($3$ types) & Overall \\
 \hline
 Distilled model (Stage 1, SFT) & 46.4\% (58/125) & 25.3\% (19/75) & 38.5\% \\
 Aligned model (Stage 2, SFT + DPO) & \textbf{100\%} (125/125) & \textbf{89.3\%} (67/75) & \textbf{96\%} \\
@@ -513,30 +486,24 @@ Aligned model (Stage 2, SFT + DPO) & \textbf{100\%} (125/125) & \textbf{89.3\%} 
 
 \section{Discussion and limitations}%
 \label{sec:Discussion and limitations}
-% TODO: refine the discussion once the exact numbers are filled in.
-The experimental results highlight three main takeaways:
-\begin{enumerate}
-    \item \textbf{Effective frontier-to-compact distillation}: full fine-tuning of
-        Instruct-Pix2Pix on $3{,}500$ prompt-augmented MIRAGE pairs bridges the gap
-        between vanilla open-weight diffusion editors and large proprietary multimodal
-        models. At a fraction of the computational cost ($\approx 5$~GB of VRAM), the
-        distilled generator produces realistic defects whose pixel difference directly
-        yields accurate Otsu binary masks for anomaly localization.
-    \item \textbf{Cross-category and zero-shot generalization}: thanks to the diverse
-        selection of the $7$ training categories and the $50\times$ DeepSeek prompt
-        augmentation, the model transfers learned surface and structural defects to the
-        $4$ unseen leave-one-out categories (\texttt{wood}, \texttt{carpet},
-        \texttt{capsule}, and \texttt{metal\_nut}), improving downstream classification
-        and segmentation over the un-finetuned baseline.
-    \item \textbf{Targeted refinement via Diffusion-DPO}: when supervised distillation
-        alone alters fine-grained object textures (such as the red speckles on
-        \texttt{pill}), preference alignment with only $200$ winner/loser pairs and $750$
-        optimization steps successfully suppresses the undesired edits while generalizing
-        to defect types not included in the preference set.
-\end{enumerate}
+The results show that knowledge distillation can adapt a general-purpose image editor
+to industrial anomaly generation. Compared with vanilla Instruct-Pix2Pix, the
+distilled model produces defects that more closely resemble the MIRAGE examples and
+provides more useful synthetic data for downstream classification and localization.
+This supports the use of frontier-generated images to train a model that can
+subsequently generate defects locally.
 
-At the same time, our study has some limitations that point to natural directions for
-future work.
+The model also shows flexibility in transferring defect concepts across objects and
+generating anomalies on categories excluded from training. However, the mixed results
+on unseen categories show that successful qualitative examples do not guarantee
+consistent performance across all objects and defect types.
+
+Preference alignment provides a complementary way to refine the generator's behaviour.
+In the \texttt{pill} case study, Diffusion-DPO improves preservation of the red-dot
+pattern while maintaining defect generation. This demonstrates the value of preference
+feedback for correcting a specific failure of the distilled model. The following
+subsections discuss the limitations that affect generation, evaluation, and the scope
+of these conclusions.
 
 \subsection{Generalization across object categories}%
 \label{sub:Discussion generalization}
@@ -682,8 +649,8 @@ defects requires task-specific evaluation.
 
 Larger backbones generally require more memory for their weights and more resources
 for full fine-tuning. Inference cost also depends on resolution, precision, and the
-number of sampling steps: for example, the step-distilled FLUX.2 Klein 4B uses only
-four steps~\cite{bfl2026flux2klein}. LoRA can reduce the cost of adaptation by
+number of sampling steps.
+LoRA can reduce the cost of adaptation by
 training low-rank adapters while keeping the base weights frozen.
 We also explored the distillation pipeline
 with FLUX.2 Klein 4B using LoRA on only \texttt{hazelnut} and \texttt{pill}; the
