@@ -1,5 +1,3 @@
-%!TEX root = ../main.tex
-
 \chapter{Experimental Results}%
 \label{cha:Experimental Results}
 In this chapter we present the experimental evaluation of Anomaly InstructPix2Pix.
@@ -51,10 +49,8 @@ less memory, making local construction of synthetic datasets practical on a sing
 
 \section{Qualitative evaluation of the distilled model}%
 \label{sec:Qualitative distillation}
-Before turning to numerical benchmarks, we inspect the visual quality of the synthetic
-anomalies along the three qualitative criteria defined in our study: (i) visual
-similarity to MIRAGE and improvement over the vanilla Instruct-Pix2Pix checkpoint,
-(ii) spatial localization of the edit via difference heatmaps, and (iii) zero-shot
+We assess the distilled model through visual similarity to MIRAGE, 
+spatial localization of the edit via difference heatmaps, and
 generalization across defects and unseen object categories.
 
 \subsection{Comparison with vanilla Instruct-Pix2Pix and MIRAGE}%
@@ -75,17 +71,6 @@ closely matches the MIRAGE references across several object and texture categori
 This improvement provides qualitative evidence that distillation successfully transfers
 the teacher model's defect-generation capability to Instruct-Pix2Pix.
 
-\begin{figure}[p]
-\centering
-\includegraphics[width=0.92\textwidth]{img/chap5/comparison_seen.pdf}
-\caption{Qualitative comparison across all seven training categories: clean MVTec input
-image (first column), vanilla Instruct-Pix2Pix baseline (second column, red border), our
-distilled Anomaly InstructPix2Pix model (third column, green border), and the MIRAGE
-teacher reference (fourth column, blue border). The label on the left indicates the
-category and the target defect.}
-\label{fig:before-after}
-\end{figure}
-
 \subsection{Difference heatmaps and localized editing}%
 \label{sub:Qual heatmaps}
 A critical requirement for synthetic anomaly generation is that the edit must be
@@ -105,9 +90,41 @@ differences elsewhere on the object or background. The variation between outputs
 shows that the model can generate different defect patterns from the same clean
 image and instruction, providing diverse synthetic samples for downstream training.
 
+\subsection{Cross-defect and leave-one-out generalization}%
+\label{sub:Qual generalization}
+To test whether the distilled model has learned composable visual concepts rather than
+memorizing category-specific templates, we perform two qualitative generalization tests:
+\begin{enumerate}
+    \item \emph{Cross-defect generalization on seen objects}: we prompt a seen object
+        with defect descriptions that belong to other categories in MIRAGE.
+        Figure~\ref{fig:cross-defect} shows that the model transfers
+        defect semantics across objects in a realistic and spatially localized manner.
+    \item \emph{Leave-one-out generalization to unseen categories}: we evaluate the
+        distilled model on the $4$ held-out categories that were completely excluded from
+        training: \texttt{wood}, \texttt{carpet}, \texttt{capsule} and \texttt{metal\_nut}. 
+        As shown in Figure~\ref{fig:leave-one-out}, surface defects learned on \texttt{leather} and
+        \texttt{tile} transfer smoothly to \texttt{wood} and \texttt{carpet}, while
+        structural and surface anomalies learned on \texttt{pill} and \texttt{screw}
+        generalize effectively to \texttt{capsule} and \texttt{metal\_nut}.
+\end{enumerate}
+
+% Keep the qualitative discussion together, followed by four figure pages.
+\clearpage
+
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.90\textwidth]{img/chap5/difference_heatmaps.pdf}
+\includegraphics[width=0.92\textwidth,height=0.84\textheight,keepaspectratio]{img/chap5/comparison_seen.pdf}
+\caption{Qualitative comparison across all seven training categories: clean MVTec input
+image (first column), vanilla Instruct-Pix2Pix baseline (second column, red border), our
+distilled Anomaly InstructPix2Pix model (third column, green border), and the MIRAGE
+teacher reference (fourth column, blue border). The label on the left indicates the
+category and the target defect.}
+\label{fig:before-after}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.90\textwidth,height=0.84\textheight,keepaspectratio]{img/chap5/difference_heatmaps.pdf}
 \caption{Stochastic defect generation and pixel-wise difference heatmaps $D(u, v)$ across
 four categories (\texttt{hazelnut}, \texttt{leather}, \texttt{screw}, and
 \texttt{transistor}). For each block, the left column shows the clean input image
@@ -117,29 +134,9 @@ row).}
 \label{fig:heatmap-examples}
 \end{figure}
 
-\subsection{Cross-defect and leave-one-out generalization}%
-\label{sub:Qual generalization}
-To test whether the distilled model has learned composable visual concepts rather than
-memorizing category-specific templates, we perform two qualitative generalization tests:
-\begin{enumerate}
-    \item \emph{Cross-defect generalization on seen objects}: we prompt a seen object
-        with defect descriptions that belong to other categories in MIRAGE (for example,
-        adding dirt particles from \texttt{pill} to \texttt{hazelnut}).
-        Figure~\ref{fig:cross-defect} shows that the model transfers
-        defect semantics across objects in a realistic and spatially localized manner.
-    \item \emph{Leave-one-out generalization to unseen categories}: we evaluate the
-        distilled model on the $4$ held-out categories that were completely excluded from
-        training: \texttt{wood} and \texttt{carpet} (unseen textures), and
-        \texttt{capsule} and \texttt{metal\_nut} (unseen objects). As shown in
-        Figure~\ref{fig:leave-one-out}, surface defects learned on \texttt{leather} and
-        \texttt{tile} transfer smoothly to \texttt{wood} and \texttt{carpet}, while
-        structural and surface anomalies learned on \texttt{pill} and \texttt{screw}
-        generalize effectively to \texttt{capsule} and \texttt{metal\_nut}.
-\end{enumerate}
-
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.90\textwidth]{img/chap5/cross_defect_generalization.pdf}
+\includegraphics[width=0.90\textwidth,height=0.84\textheight,keepaspectratio]{img/chap5/cross_defect_generalization.pdf}
 \caption{Cross-defect generalization across four seen categories (\texttt{hazelnut},
 \texttt{leather}, \texttt{pill}, and \texttt{transistor}) when prompted with anomalies
 learned on other objects. For each block, the left column shows the clean input image
@@ -151,7 +148,7 @@ difference heatmaps (bottom row).}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.90\textwidth]{img/chap5/leave_one_out_unseen.pdf}
+\includegraphics[width=0.90\textwidth,height=0.84\textheight,keepaspectratio]{img/chap5/leave_one_out_unseen.pdf}
 \caption{Zero-shot defect generation and pixel-wise difference heatmaps $D(u, v)$ on the
 four leave-one-out categories (\texttt{wood}, \texttt{carpet}, \texttt{capsule}, and
 \texttt{metal\_nut}) that were never seen during distillation. For each block, the left
@@ -160,6 +157,9 @@ three right columns show three independent generations (top row) and their corre
 difference heatmaps (bottom row).}
 \label{fig:leave-one-out}
 \end{figure}
+
+% Flush the qualitative figures before the quantitative evaluation.
+\clearpage
 
 \section{Quantitative evaluation of the distilled model}%
 \label{sec:Quantitative distillation}
@@ -220,6 +220,7 @@ on seen categories do not transfer consistently to every unseen category.
 \caption{Kernel Inception Distance ($\mathrm{KID} \times 1000$, lower is better) per
 category between synthetic defective images and real MVTec AD test anomalies.}
 \label{tab:kid}
+\resizebox{0.7\textwidth}{!}{
 \begin{tabular}{llcc}
 \hline
 Split & Category & Vanilla IP2P & Distilled (Ours) \\
@@ -243,9 +244,10 @@ Split & Category & Vanilla IP2P & Distilled (Ours) \\
 \cline{2-4}
  & \textbf{Mean (Unseen)} & $\mathbf{151.36}$ & $181.42$ \\
 \hline
-\multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & $200.46$ & $\mathbf{143.25}$ \\
+\multicolumn{2}{l}{\textbf{Overall Mean}} & $200.46$ & $\mathbf{143.25}$ \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 \subsection{Downstream multi-class defect classification}%
@@ -266,7 +268,7 @@ Section~\ref{sub:Discussion defect mismatch}.
 ResNet-34 trained only on synthetic anomalies and tested on real MVTec AD test
 anomalies.}
 \label{tab:classification}
-\small
+\resizebox{0.8\textwidth}{!}{
 \begin{tabular}{llccc}
 \hline
 Split & Category & Defect classes & Vanilla IP2P & Distilled (Ours) \\
@@ -293,6 +295,7 @@ Split & Category & Defect classes & Vanilla IP2P & Distilled (Ours) \\
 \multicolumn{2}{l}{\textbf{Overall Mean (11 categories)}} & --- & $25.17\%$ & $\mathbf{38.43\%}$ \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 \subsection{Downstream anomaly localization and image-level detection}%
@@ -318,7 +321,7 @@ and distinguishing defective images from normal ones.
 \caption{Pixel-level anomaly localization performance (\emph{P-AUROC} / \emph{P-AP} /
 \emph{P-F1} / \emph{P-AUPRO}, higher is better) on the real MVTec AD test set.}
 \label{tab:localization-pixel}
-\small
+\resizebox{0.8\textwidth}{!}{
 \begin{tabular}{llcc}
 \hline
 Split & Category & Vanilla IP2P & Distilled (Ours) \\
@@ -346,6 +349,7 @@ Split & Category & Vanilla IP2P & Distilled (Ours) \\
 \multicolumn{2}{l}{\textbf{Overall Mean (11 cat.)}} & $0.816$ / $0.479$ / $0.491$ / $0.766$ & $\mathbf{0.985}$ / $\mathbf{0.752}$ / $\mathbf{0.714}$ / $\mathbf{0.934}$ \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 \begin{table}[ht!]
@@ -472,7 +476,7 @@ unseen defect types.
 pattern of the clean input image, evaluated on seen DPO defect types and unseen defect
 types.}
 \label{tab:alignment}
-\small
+\resizebox{0.85\textwidth}{!}{
 \begin{tabular}{lccc}
 \hline
 Method & Seen defects ($5$ types) & Unseen defects ($3$ types) & Overall \\
@@ -481,6 +485,7 @@ Distilled model (Stage 1, SFT) & 46.4\% (58/125) & 25.3\% (19/75) & 38.5\% \\
 Aligned model (Stage 2, SFT + DPO) & \textbf{100\%} (125/125) & \textbf{89.3\%} (67/75) & \textbf{96\%} \\
 \hline
 \end{tabular}
+}
 \end{table}
 
 \section{Discussion and limitations}%
@@ -526,8 +531,7 @@ instructions associated with \texttt{cable}, \texttt{pill}, \texttt{hazelnut}, a
 \texttt{transistor} (top to bottom). Each block shows the shared clean input and
 prompt (left), three generated images (top), and their difference heatmaps (bottom).
 Some outputs introduce material or structural features that are inappropriate for a
-capsule, such as the metallic appearance in the transistor examples.
-Heatmaps are normalized independently for display.}
+capsule, such as the metallic appearance in the transistor examples.}
 \label{fig:generalization-problem}
 \end{figure}
 
@@ -566,7 +570,7 @@ on semantic and visual similarity. ``No close counterpart'' indicates no obvious
 match in the MIRAGE defect descriptions; ``No single counterpart'' indicates a
 combined instruction without an equivalent individual MIRAGE class.}
 \label{tab:defect-prompt-mapping}
-\small
+\resizebox{0.9\textwidth}{!}{
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
 \hline
@@ -582,6 +586,7 @@ Object & MVTec defect & Evaluation prompt & Related MIRAGE defect \\
 \texttt{transistor} & \texttt{misplaced} & \emph{the transistor is misplaced} & No close counterpart \\
 \hline
 \end{tabularx}
+}
 \end{table}
 
 \subsection{Limitations of filtering and mask extraction}%
