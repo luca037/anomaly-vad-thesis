@@ -7,9 +7,98 @@
 %       marked by a section number, so we need to add it manually to the
 %       ToC, as done above.
 
-TODO find a proper introduction.
-What I need to write:
-\begin{itemize}
-    \item Background and motivations
-    \item Objective of the thesis
-\end{itemize}
+\section*{Background and motivation}
+Visual inspection is an important part of industrial quality control. Given an image
+of a product, an inspection system must identify whether a defect is present and,
+when necessary, locate the affected region. Defects include scratches, cracks,
+contamination, and structural changes.
+Visual anomaly detection addresses this problem by identifying deviations from the
+expected appearance of normal products~\cite{lin2025survey}.
+
+A central challenge is the scarcity of representative defective images. Normal
+products are usually easier to collect, while defects are rare and can vary greatly
+in appearance. Obtaining pixel-level annotations also requires additional work.
+For these reasons, many anomaly detection methods learn primarily from normal
+images. Synthetic anomaly generation offers a complementary source of training
+data: a generator can introduce defects into clean images and provide examples
+for training downstream classifiers and segmentation models.
+
+Generative image models make it possible to describe a desired defect through
+natural language. MIRAGE~\cite{hu2026mirage}, for example, uses a frontier image
+model to generate realistic industrial anomalies from clean reference images and
+text descriptions. Its released dataset provides paired normal and defective
+images that can also serve as supervision for training another generator.
+These pairs offer a way to transfer defect-generation capabilities into a smaller,
+adaptable model.
+
+Such a transfer has practical value. Using a proprietary generator through a paid
+application programming interface (API) introduces an external dependency and a
+cost for repeated generation. It also prevents direct changes to the model weights
+when a specific failure needs to be corrected. A locally executable, open-weight
+editor instead allows control over training and generation. However, adapting a
+general-purpose editor to industrial defects requires both learning the requested
+changes and preserving the unaffected parts of the input image.
+
+\section*{Objectives and proposed approach}
+This thesis investigates whether frontier-generated examples can be used to adapt
+a compact, locally executable image editor for industrial defect generation.
+It also studies whether human preferences can improve the preservation of object
+details after this adaptation.
+
+\begin{samepage}
+We address these objectives through Anomaly InstructPix2Pix, a pipeline that
+combines knowledge distillation and preference alignment. In the distillation
+stage, clean MVTec AD images~\cite{bergmann2019mvtec} are paired with the
+corresponding defective images from MIRAGE. These examples are used to fine-tune
+Instruct-Pix2Pix~\cite{brooks2023instructpix2pix}, transferring the desired editing
+behavior through the teacher-generated outputs. Prompt paraphrases provide
+different ways to express the same defect instruction during training.
+\end{samepage}
+
+Instruct-Pix2Pix is a suitable starting point because defect insertion is naturally
+an instruction guided editing task. It receives a clean image and an instruction,
+such as \texttt{add a crack to the surface}. Its image conditioning helps retain
+the input structure, while the Stable Diffusion 1.5 backbone makes local generation
+and fine-tuning practical on a single GPU.
+
+The preference alignment stage applies Diffusion-DPO~\cite{wallace2023diffusion}
+to a specific failure observed after distillation. On the \texttt{pill} category,
+the generator can remove the original red-dot pattern while adding a defect.
+We collect preferred and dispreferred outputs from the distilled model and use
+these comparisons to encourage preservation of the pattern. This experiment
+examines targeted behavioral refinement after supervised fine-tuning.
+
+Automatic mask estimation and OpenCLIP-based filtering complete the pipeline.
+We evaluate image quality and downstream usefulness against vanilla
+Instruct-Pix2Pix, including on categories excluded from generator training.
+
+\section*{Contributions and scope}
+The main contributions of this thesis are:
+\begin{enumerate}
+    \item An implemented pipeline that adapts Instruct-Pix2Pix to industrial anomaly
+        generation using MIRAGE editing pairs and augmented prompts, together with
+        procedures for estimating defect masks and filtering generated images.
+    \item An experimental evaluation of visual quality, defect diversity, transfer
+        across categories, and downstream defect classification, anomaly
+        localization, and image-level detection on MVTec AD.
+    \item A focused Diffusion-DPO case study that investigates preference feedback
+        for preserving fine object details during defect generation.
+\end{enumerate}
+The distillation experiments use seven training categories and four additional
+categories held out from generator training. Preference alignment is studied only
+on \texttt{pill}. The analysis also examines limitations involving cross-category
+transfer, differences between training and evaluation defect classes, and the
+reliability of automatic filtering and estimated masks.
+
+\section*{Thesis organization}
+The remainder of the thesis is organized as follows:
+Chapter~\ref{cha:Diffusion Models} introduces diffusion models, conditioning,
+latent diffusion, Stable Diffusion, and Instruct-Pix2Pix.
+Chapter~\ref{cha:Fine-Tuning and Alignment} presents fine-tuning and preference
+alignment, moving from language models to Diffusion-DPO.
+Chapter~\ref{cha:Visual Anomaly Detection} introduces visual anomaly detection,
+synthetic anomaly generation, and the MVTec AD and MIRAGE datasets.
+Chapter~\ref{cha:Anomaly InstructPix2Pix} describes the pipeline and evaluation
+protocol. Finally, Chapter~\ref{cha:Experimental Results} reports the experimental
+setup, qualitative and quantitative results, the alignment case study, and the
+discussion of findings and limitations.

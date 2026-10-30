@@ -593,9 +593,6 @@
 \newcommand{\abstractpage} {
     % english version
     \input{docs/abstract}
-    % italian version
-    \cleardoublepage
-    \input{docs/sommario}
 }
 
 % -- ACRONYMS/ABBREVIATIONS --
@@ -648,12 +645,6 @@
     \phantomsection
     \addcontentsline{toc}{chapter}{\bibname}
     \printbibliography
-  
-    % acknowledgments
-    \cleardoublepage
-    \phantomsection
-    \addcontentsline{toc}{chapter}{\UPD@acknowledgments}
-    \acknowledgments
 }
 \makeatother
 

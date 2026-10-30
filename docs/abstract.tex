@@ -2,6 +2,36 @@
 
 \begin{abstract}
 
-Write your abstract in \textit{docs/abstract.txt}.
+Industrial visual anomaly detection is limited by the scarcity of real defective
+images. Synthetic anomaly generation can provide additional training data, and
+frontier image models can produce realistic defects from clean images and text
+instructions. However, dependence on paid APIs and restricted access to model
+weights limit local deployment and task-specific adaptation.
+
+This thesis presents Anomaly InstructPix2Pix, a pipeline that combines knowledge
+distillation and preference alignment for synthetic defect generation. We fine-tune
+Instruct-Pix2Pix, an open-weight image editor based on Stable Diffusion 1.5, using
+clean images paired with frontier-generated defective images from MIRAGE.
+LLM-generated prompt paraphrases increase the variety of training instructions.
+The resulting model generates defects locally on a single GPU, guided by short
+text prompts. The pipeline also estimates defect masks from input-output
+differences and applies an OpenCLIP-based filter to identify failed generations.
+
+We evaluate the distilled model on eleven MVTec AD categories, including seven
+used during training and four held out. Compared with vanilla Instruct-Pix2Pix,
+distillation improves the overall Kernel Inception Distance and provides more
+useful synthetic data for downstream defect classification, anomaly localization,
+and image-level detection. Qualitative examples show diverse defects and successful
+transfers across objects, although quantitative results on unseen categories are
+mixed. Differences between training and evaluation defect classes further limit
+generation consistency and downstream performance.
+
+Finally, we investigate Diffusion-DPO in a focused case study on pills, where the
+distilled model often removes the original red-dot pattern while adding defects.
+Using manually curated preference pairs, alignment increases the overall pattern
+preservation rate from $38.5\%$ to $96\%$ in the evaluated outputs. These results
+support the use of frontier-generated examples to adapt a compact local editor,
+with preference feedback providing targeted improvements in the preservation of
+object details.
 
 \end{abstract}
