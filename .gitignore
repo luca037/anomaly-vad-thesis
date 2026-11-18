@@ -4,9 +4,5 @@ latex_out/
 .cache/
 __pycache__/
 *.pyc
-src
-uv.lock
 .python-version
-pyproject.toml
-AGENTS.md
 .env*
