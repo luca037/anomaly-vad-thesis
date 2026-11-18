@@ -1,0 +1,90 @@
+cable
+  bent_wire   :   97 bad / 1024 total (  9.5%)
+  cable_swap  :    9 bad / 1024 total (  0.9%)
+  combined    :   67 bad / 1024 total (  6.5%)
+  cut_inner_insulation:    2 bad / 1024 total (  0.2%)
+  cut_outer_insulation:    0 bad / 1024 total (  0.0%)
+  missing_cable:   46 bad / 1024 total (  4.5%)
+  missing_wire:   51 bad / 1024 total (  5.0%)
+  poke_insulation:   77 bad / 1024 total (  7.5%)
+  object total:  349 bad / 8192 total (  4.3%)
+
+screw
+  manipulated_front:   70 bad / 1024 total (  6.8%)
+  scratch_head:   11 bad / 1024 total (  1.1%)
+  scratch_neck:    1 bad / 1024 total (  0.1%)
+  thread_side :   48 bad / 1024 total (  4.7%)
+  thread_top  :   33 bad / 1024 total (  3.2%)
+  object total:  163 bad / 5120 total (  3.2%)
+
+transistor
+  bent_lead   :    4 bad / 1024 total (  0.4%)
+  cut_lead    :   92 bad / 1024 total (  9.0%)
+  damaged_case:    0 bad / 1024 total (  0.0%)
+  misplaced   :   23 bad / 1024 total (  2.2%)
+  object total:  119 bad / 4096 total (  2.9%)
+
+leather
+  color       :    0 bad / 1024 total (  0.0%)
+  cut         :    0 bad / 1024 total (  0.0%)
+  fold        :    0 bad / 1024 total (  0.0%)
+  glue        :    0 bad / 1024 total (  0.0%)
+  poke        :    0 bad / 1024 total (  0.0%)
+  object total:    0 bad / 5120 total (  0.0%)
+
+hazelnut
+  crack       :    0 bad / 1024 total (  0.0%)
+  cut         :    1 bad / 1024 total (  0.1%)
+  hole        :    0 bad / 1024 total (  0.0%)
+  print       :   22 bad / 1024 total (  2.1%)
+  object total:   23 bad / 4096 total (  0.6%)
+
+pill
+  color       :    0 bad / 1024 total (  0.0%)
+  combined    :    0 bad / 1024 total (  0.0%)
+  contamination:   25 bad / 1024 total (  2.4%)
+  crack       :    8 bad / 1024 total (  0.8%)
+  faulty_imprint:   13 bad / 1024 total (  1.3%)
+  pill_type   :   44 bad / 1024 total (  4.3%)
+  scratch     :    0 bad / 1024 total (  0.0%)
+  object total:   90 bad / 7168 total (  1.3%)
+
+tile
+  crack       :    0 bad / 1024 total (  0.0%)
+  glue_strip  :    3 bad / 1024 total (  0.3%)
+  gray_stroke :    3 bad / 1024 total (  0.3%)
+  oil         :    0 bad / 1024 total (  0.0%)
+  rough       :    3 bad / 1024 total (  0.3%)
+  object total:    9 bad / 5120 total (  0.2%)
+
+carpet
+  color       :    0 bad /  256 total (  0.0%)
+  cut         :    1 bad /  256 total (  0.4%)
+  hole        :    0 bad /  256 total (  0.0%)
+  thread      :    2 bad /  256 total (  0.8%)
+  object total:    3 bad / 1024 total (  0.3%)
+
+capsule
+  crack       :    2 bad /  256 total (  0.8%)
+  faulty_imprint:    0 bad /  256 total (  0.0%)
+  poke        :    0 bad /  256 total (  0.0%)
+  scratch     :    0 bad /  256 total (  0.0%)
+  squeeze     :    0 bad /  256 total (  0.0%)
+  object total:    2 bad / 1280 total (  0.2%)
+
+wood
+  color       :    1 bad /  256 total (  0.4%)
+  combined    :    0 bad /  256 total (  0.0%)
+  hole        :    0 bad /  256 total (  0.0%)
+  liquid      :    0 bad /  256 total (  0.0%)
+  scratch     :    0 bad /  256 total (  0.0%)
+  object total:    1 bad / 1280 total (  0.1%)
+
+metal_nut
+  bent        :    0 bad /  256 total (  0.0%)
+  color       :    0 bad /  256 total (  0.0%)
+  flip        :    0 bad /  256 total (  0.0%)
+  scratch     :    0 bad /  256 total (  0.0%)
+  object total:    0 bad / 1024 total (  0.0%)
+
+grand total: 759 bad / 43520 total (1.7%)

@@ -1,0 +1,25 @@
+[Training categories]
+# cable
+  val loss: 4.2971  Accuracy: 0.1522 (14/92)
+# screw
+  val loss: 2.3328  Accuracy: 0.2437 (29/119)
+# transistor
+  val loss: 1.7846  Accuracy: 0.4000 (16/40)
+# leather
+  val loss: 3.8266  Accuracy: 0.2935 (27/92)
+# hazelnut
+  val loss: 1.4024  Accuracy: 0.6429 (45/70)
+# pill
+  val loss: 5.7766  Accuracy: 0.2270 (32/141)
+# tile
+  val loss: 1.2163  Accuracy: 0.6786 (57/84)
+
+[Leave one out]
+# wood
+  val loss: 2.9388  Accuracy: 0.4500 (27/60)
+# carpet
+  val loss: 2.1309  Accuracy: 0.4167 (30/72)
+# capsule
+  val loss: 4.7648  Accuracy: 0.2385 (26/109)
+# metal nut
+  val loss: 2.6918  Accuracy: 0.4839 (45/93)

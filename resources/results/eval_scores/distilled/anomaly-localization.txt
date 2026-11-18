@@ -1,0 +1,45 @@
+[Training categories]
+# CABLE
+    [pixel-avg] AUROC=0.995 AP=0.869 F1=0.813 PRO=0.972
+    [image-level] AUROC=0.999 AP=0.999 F1=0.989
+	
+# SCREW
+    [pixel-avg] AUROC=0.964 AP=0.359 F1=0.384 PRO=0.886
+    [image-level] AUROC=0.912 AP=0.970 F1=0.907
+	
+# TRANSISTOR 
+	[pixel-avg] AUROC=0.993 AP=0.885 F1=0.826 PRO=0.969
+    [image-level] AUROC=1.000 AP=0.999 F1=0.97
+
+# LEATHER
+	[pixel-avg] AUROC=0.998 AP=0.748 F1=0.705 PRO=0.982
+    [image-level] AUROC=1.000 AP=1.000 F1=0.995
+
+# HAZELNUT
+	[pixel-avg] AUROC=0.998 AP=0.957 F1=0.899 PRO=0.968
+    [image-level] AUROC=1.000 AP=1.000 F1=0.993
+	
+# PILL
+	[pixel-avg] AUROC=0.994 AP=0.750 F1=0.709 PRO=0.969
+    [image-level] AUROC=0.987 AP=0.998 F1=0.975
+
+[Leave one out]
+# TILE
+	[pixel-avg] AUROC=0.993 AP=0.918 F1=0.870 PRO=0.925
+    [image-level] AUROC=1.000 AP=1.000 F1=0.98
+
+# CAPSULE
+    [pixel-avg] AUROC=0.923 AP=0.137 F1=0.211 PRO=0.720
+    [image-level] AUROC=0.684 AP=0.919 F1=0.905
+	
+# WOOD
+    [pixel-avg] AUROC=0.989 AP=0.878 F1=0.797 PRO=0.959
+    [image-level] AUROC=0.992 AP=0.997 F1=0.976
+	
+# CARPET
+    [pixel-avg] AUROC=0.994 AP=0.845 F1=0.775 PRO=0.956
+    [image-level] AUROC=0.988 AP=0.996 F1=0.965
+
+# METAL NUT
+    [pixel-avg] AUROC=0.997 AP=0.925 F1=0.864 PRO=0.970
+    [image-level] AUROC=1.000 AP=1.000 F1=0.995

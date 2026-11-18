@@ -1,0 +1,81 @@
+{
+  "os": "Linux-6.5.0-26-generic-x86_64-with-glibc2.35",
+  "python": "CPython 3.10.12",
+  "startedAt": "2026-07-20T19:14:41.768549Z",
+  "args": [
+    "--pretrained_model_name_or_path=timbrooks/instruct-pix2pix",
+    "--train_data_dir=/home/luca_piai/big_disk/datasets/train_set/",
+    "--original_image_column=original_image",
+    "--edited_image_column=edited_image",
+    "--edit_prompt_column=edit_prompt",
+    "--output_dir=/home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/",
+    "--resolution=512",
+    "--train_batch_size=8",
+    "--random_flip",
+    "--gradient_accumulation_steps=2",
+    "--learning_rate=5e-5",
+    "--lr_warmup_steps=500",
+    "--max_train_steps=12000",
+    "--checkpointing_steps=1000",
+    "--dataloader_num_workers=8",
+    "--mixed_precision=bf16",
+    "--allow_tf32",
+    "--val_image_url=/home/luca_piai/big_disk/datasets/my_dataset/hazelnut_good_000.png",
+    "--validation_prompt=add a crack",
+    "--validation_epochs=5",
+    "--num_validation_images=4",
+    "--report_to=wandb",
+    "--seed=42",
+    "--torch_compile",
+    "--use_ema"
+  ],
+  "program": "/home/luca_piai/my_project/defects/finetune_instruct_pix2pix.py",
+  "codePath": "finetune_instruct_pix2pix.py",
+  "codePathLocal": "finetune_instruct_pix2pix.py",
+  "git": {
+    "remote": "https://github.com/luca037/anomaly-instruct-pix2pix.git",
+    "commit": "8dcfba30c5544e33659168a083a95281a76c01f6"
+  },
+  "email": "lucapiai98@proton.me",
+  "root": "/home/luca_piai/my_project/defects",
+  "host": "acquario3",
+  "executable": "/home/luca_piai/my_project/.venv/bin/python3",
+  "cpu_count": 64,
+  "cpu_count_logical": 128,
+  "gpu": "NVIDIA RTX A6000",
+  "gpu_count": 3,
+  "disk": {
+    "/": {
+      "total": "982820896768",
+      "used": "889423147008"
+    }
+  },
+  "memory": {
+    "total": "540611432448"
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA RTX A6000",
+      "memoryTotal": "51527024640",
+      "cudaCores": 10752,
+      "architecture": "Ampere",
+      "uuid": "GPU-8d08743b-a730-6035-e5ed-9d2a4bb7d987"
+    },
+    {
+      "name": "NVIDIA RTX A6000",
+      "memoryTotal": "51527024640",
+      "cudaCores": 10752,
+      "architecture": "Ampere",
+      "uuid": "GPU-a1c88671-c53c-a240-0fe5-5e9bd6b67d6e"
+    },
+    {
+      "name": "NVIDIA RTX A6000",
+      "memoryTotal": "51527024640",
+      "cudaCores": 10752,
+      "architecture": "Ampere",
+      "uuid": "GPU-f80f1c32-b9ea-b671-ee24-8ed809aed7d1"
+    }
+  ],
+  "cudaVersion": "13.0",
+  "writerId": "ztul18acpfplmfnb0iz0ifhscos0b7w4"
+}

@@ -1,0 +1,397 @@
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0] ***** Running training *****
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0]   Num examples = 3500
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0]   Num Epochs = 55
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0]   Instantaneous batch size per device = 8
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0]   Total train batch size (w. parallel, distributed & accumulation) = 16
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0]   Gradient Accumulation steps = 2
+07/20/2026 21:14:42 - INFO - __main__ - [RANK 0]   Total optimization steps = 12000
+Steps:   0%|                                                                                                                       | 0/12000 [00:00<?, ?it/s]/home/luca_piai/my_project/.venv/lib/python3.10/site-packages/diffusers/configuration_utils.py:173: FutureWarning: Accessing config attribute `num_train_timesteps` directly via 'DDPMScheduler' object attribute is deprecated. Please access 'num_train_timesteps' over 'DDPMScheduler's config object instead, e.g. 'scheduler.config.num_train_timesteps'.
+  deprecate("direct config name access", "1.0.0", deprecation_message, standard_warn=False)
+/home/luca_piai/my_project/.venv/lib/python3.10/site-packages/torch/_dynamo/variables/functions.py:2459: UserWarning: Dynamo detected a call to a `functools.lru_cache`-wrapped function at 'upsampling.py:156'. Dynamo ignores the cache wrapper and directly traces the wrapped function. Silent incorrectness is only a *potential* risk, not something we have observed. Enable TORCH_LOGS=+dynamo for a DEBUG stack trace.
+
+This call originates from:
+  File "/home/luca_piai/my_project/.venv/lib/python3.10/site-packages/diffusers/models/upsampling.py", line 156, in forward
+    if dtype == torch.bfloat16 and is_torch_version("<", "2.1"):
+
+  torch._dynamo.utils.warn_once(msg)
+/home/luca_piai/my_project/.venv/lib/python3.10/site-packages/torch/_dynamo/variables/functions.py:2459: UserWarning: Dynamo detected a call to a `functools.lru_cache`-wrapped function at 'upsampling.py:180'. Dynamo ignores the cache wrapper and directly traces the wrapped function. Silent incorrectness is only a *potential* risk, not something we have observed. Enable TORCH_LOGS=+dynamo for a DEBUG stack trace.
+
+This call originates from:
+  File "/home/luca_piai/my_project/.venv/lib/python3.10/site-packages/diffusers/models/upsampling.py", line 180, in forward
+    if dtype == torch.bfloat16 and is_torch_version("<", "2.1"):
+
+  torch._dynamo.utils.warn_once(msg)
+Steps:   0%|                                                                                             | 0/12000 [00:09<?, ?it/s, lr=5e-5, step_loss=0.207]/home/luca_piai/my_project/.venv/lib/python3.10/site-packages/diffusers/configuration_utils.py:173: FutureWarning: Accessing config attribute `num_train_timesteps` directly via 'DDPMScheduler' object attribute is deprecated. Please access 'num_train_timesteps' over 'DDPMScheduler's config object instead, e.g. 'scheduler.config.num_train_timesteps'.
+  deprecate("direct config name access", "1.0.0", deprecation_message, standard_warn=False)
+Steps:   2%|█▍                                                                              | 219/12000 [06:07<13:55:13,  4.25s/it, lr=5e-5, step_loss=0.126]07/20/2026 21:20:50 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/20/2026 21:20:53 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/20/2026 21:20:53 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/20/2026 21:20:53 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 4088.38it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 14.71it/s]
+Steps:   8%|██████▋                                                                         | 1000/12000 [27:28<4:51:25,  1.59s/it, lr=5e-5, step_loss=0.235]07/20/2026 21:42:10 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/unet/diffusion_pytorch_model.safetensors
+07/20/2026 21:45:22 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/optimizer.bin
+07/20/2026 21:45:22 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/scheduler.bin
+07/20/2026 21:45:22 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/sampler.bin
+07/20/2026 21:45:22 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000/random_states_0.pkl
+07/20/2026 21:45:22 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-1000
+Steps:  11%|████████▊                                                                       | 1314/12000 [39:02<4:33:54,  1.54s/it, lr=5e-5, step_loss=0.101]07/20/2026 21:53:44 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/20/2026 21:53:48 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/20/2026 21:53:48 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/20/2026 21:53:48 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3840.85it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 14.95it/s]
+Steps:  17%|█████████████▏                                                                 | 2000/12000 [57:49<4:25:00,  1.59s/it, lr=5e-5, step_loss=0.0595]07/20/2026 22:12:32 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/unet/diffusion_pytorch_model.safetensors
+07/20/2026 22:15:47 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/optimizer.bin
+07/20/2026 22:15:47 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/scheduler.bin
+07/20/2026 22:15:47 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/sampler.bin
+07/20/2026 22:15:47 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000/random_states_0.pkl
+07/20/2026 22:15:47 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-2000
+Steps:  20%|███████████████▋                                                              | 2409/12000 [1:11:59<4:08:22,  1.55s/it, lr=5e-5, step_loss=0.113]07/20/2026 22:26:42 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/20/2026 22:26:46 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/20/2026 22:26:46 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/20/2026 22:26:46 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3487.08it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 14.01it/s]
+Steps:  25%|███████████████████▎                                                         | 3000/12000 [1:28:16<3:58:26,  1.59s/it, lr=5e-5, step_loss=0.0945]07/20/2026 22:42:58 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/unet/diffusion_pytorch_model.safetensors
+07/20/2026 22:47:24 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/optimizer.bin
+07/20/2026 22:47:24 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/scheduler.bin
+07/20/2026 22:47:24 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/sampler.bin
+07/20/2026 22:47:24 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000/random_states_0.pkl
+07/20/2026 22:47:24 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-3000
+Steps:  29%|██████████████████████▍                                                      | 3504/12000 [1:46:09<3:39:18,  1.55s/it, lr=5e-5, step_loss=0.0392]07/20/2026 23:00:52 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/20/2026 23:00:55 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/20/2026 23:00:55 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/20/2026 23:00:55 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3843.83it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.                              | 3/6 [00:00<00:00,  6.64it/s]
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00,  9.23it/s]
+Steps:  33%|██████████████████████████                                                    | 4000/12000 [1:59:56<3:32:33,  1.59s/it, lr=5e-5, step_loss=0.103]07/20/2026 23:14:39 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/unet/diffusion_pytorch_model.safetensors
+07/20/2026 23:18:13 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/optimizer.bin
+07/20/2026 23:18:13 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/scheduler.bin
+07/20/2026 23:18:13 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/sampler.bin
+07/20/2026 23:18:13 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000/random_states_0.pkl
+07/20/2026 23:18:13 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-4000
+Steps:  38%|█████████████████████████████▌                                               | 4599/12000 [2:19:29<3:14:04,  1.57s/it, lr=5e-5, step_loss=0.0538]07/20/2026 23:34:12 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/20/2026 23:34:16 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/20/2026 23:34:16 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/20/2026 23:34:16 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3204.08it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 15.18it/s]
+Steps:  42%|████████████████████████████████▌                                             | 5000/12000 [2:30:43<3:06:05,  1.60s/it, lr=5e-5, step_loss=0.029]07/20/2026 23:45:26 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/unet/diffusion_pytorch_model.safetensors
+07/20/2026 23:48:58 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/optimizer.bin
+07/20/2026 23:48:58 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/scheduler.bin
+07/20/2026 23:48:58 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/sampler.bin
+07/20/2026 23:48:58 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000/random_states_0.pkl
+07/20/2026 23:48:58 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-5000
+Steps:  47%|█████████████████████████████████████                                         | 5694/12000 [2:52:47<2:45:20,  1.57s/it, lr=5e-5, step_loss=0.123]07/21/2026 00:07:30 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/21/2026 00:07:33 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 00:07:33 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 00:07:33 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3848.54it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 14.63it/s]
+Steps:  50%|███████████████████████████████████████                                       | 6000/12000 [3:01:29<2:39:15,  1.59s/it, lr=5e-5, step_loss=0.187]07/21/2026 00:16:11 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 00:19:43 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/optimizer.bin
+07/21/2026 00:19:43 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/scheduler.bin
+07/21/2026 00:19:43 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/sampler.bin
+07/21/2026 00:19:43 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000/random_states_0.pkl
+07/21/2026 00:19:43 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-6000
+Steps:  57%|███████████████████████████████████████████▌                                 | 6789/12000 [3:26:05<2:17:03,  1.58s/it, lr=5e-5, step_loss=0.0677]07/21/2026 00:40:48 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/21/2026 00:40:51 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 00:40:51 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 00:40:51 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3835.54it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 14.35it/s]
+Steps:  58%|████████████████████████████████████████████▉                                | 7000/12000 [3:32:14<2:13:14,  1.60s/it, lr=5e-5, step_loss=0.0669]07/21/2026 00:46:57 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 00:50:58 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/optimizer.bin
+07/21/2026 00:50:58 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/scheduler.bin
+07/21/2026 00:50:58 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/sampler.bin
+07/21/2026 00:50:58 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000/random_states_0.pkl
+07/21/2026 00:50:58 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-7000
+Steps:  66%|███████████████████████████████████████████████████▏                          | 7884/12000 [3:59:51<1:49:32,  1.60s/it, lr=5e-5, step_loss=0.102]07/21/2026 01:14:34 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/21/2026 01:14:37 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 01:14:37 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 01:14:37 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3940.54it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 15.13it/s]
+Steps:  67%|████████████████████████████████████████████████████                          | 8000/12000 [4:03:28<1:46:34,  1.60s/it, lr=5e-5, step_loss=0.156]07/21/2026 01:18:11 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 01:21:07 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/optimizer.bin
+07/21/2026 01:21:07 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/scheduler.bin
+07/21/2026 01:21:07 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/sampler.bin
+07/21/2026 01:21:07 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000/random_states_0.pkl
+07/21/2026 01:21:07 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-8000
+Steps:  75%|██████████████████████████████████████████████████████████▎                   | 8979/12000 [4:32:32<1:19:49,  1.59s/it, lr=5e-5, step_loss=0.168]07/21/2026 01:47:15 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/21/2026 01:47:18 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 01:47:18 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 01:47:18 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 2592.66it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00,  7.47it/s]
+Steps:  75%|██████████████████████████████████████████████████████████▌                   | 9000/12000 [4:33:38<1:19:39,  1.59s/it, lr=5e-5, step_loss=0.117]07/21/2026 01:48:21 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 01:51:06 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/optimizer.bin
+07/21/2026 01:51:06 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/scheduler.bin
+07/21/2026 01:51:06 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/sampler.bin
+07/21/2026 01:51:06 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000/random_states_0.pkl
+07/21/2026 01:51:06 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-9000
+Steps:  83%|█████████████████████████████████████████████████████████████████             | 10000/12000 [5:03:05<53:10,  1.60s/it, lr=5e-5, step_loss=0.0594]07/21/2026 02:17:48 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 02:20:39 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/optimizer.bin
+07/21/2026 02:20:39 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/scheduler.bin
+07/21/2026 02:20:39 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/sampler.bin
+07/21/2026 02:20:39 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000/random_states_0.pkl
+07/21/2026 02:20:39 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-10000
+Steps:  84%|████████████████████████████████████████████████████████████████▋            | 10074/12000 [5:07:55<51:12,  1.60s/it, lr=5e-5, step_loss=0.00547]07/21/2026 02:22:38 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/21/2026 02:22:40 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 02:22:40 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 02:22:40 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 3480.37it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 14.35it/s]
+Steps:  92%|███████████████████████████████████████████████████████████████████████▌      | 11000/12000 [5:33:12<26:35,  1.60s/it, lr=5e-5, step_loss=0.0462]07/21/2026 02:47:54 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 02:50:43 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/optimizer.bin
+07/21/2026 02:50:43 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/scheduler.bin
+07/21/2026 02:50:43 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/sampler.bin
+07/21/2026 02:50:43 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000/random_states_0.pkl
+07/21/2026 02:50:43 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-11000
+Steps:  93%|████████████████████████████████████████████████████████████████████████▌     | 11169/12000 [5:40:32<21:37,  1.56s/it, lr=5e-5, step_loss=0.0503]07/21/2026 02:55:14 - INFO - __main__ - [RANK 0] Running validation...
+ Generating 4 images with prompt: add a crack.
+07/21/2026 02:55:18 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 02:55:18 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 02:55:18 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/6 [00:00<?, ?it/s]
+Instantiating AutoencoderKL model under default dtype torch.bfloat16.
+{'mid_block_add_attention', 'force_upcast', 'use_post_quant_conv', 'latents_mean', 'latents_std', 'use_quant_conv', 'scaling_factor', 'shift_factor'} was not found in config. Values will be initialized to default values.
+All model checkpoint weights were used when initializing AutoencoderKL.
+
+All the weights of AutoencoderKL were initialized from the model checkpoint at /mnt/disk1/luca_piai/.cache/hub/models--timbrooks--instruct-pix2pix/snapshots/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/vae.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use AutoencoderKL for predictions without further training.
+Loaded vae as AutoencoderKL from `vae` subfolder of timbrooks/instruct-pix2pix.
+                                                                                                                                                             Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 196/196 [00:00<00:00, 4266.60it/s]
+Loaded text_encoder as CLIPTextModel from `text_encoder` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/196 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:00<00:00, 16.40it/s]
+Steps: 100%|███████████████████████████████████████████████████████████████████████████████| 12000/12000 [6:03:14<00:00,  1.60s/it, lr=5e-5, step_loss=0.168]07/21/2026 03:17:57 - INFO - accelerate.accelerator - [RANK 0] Saving current state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000
+{'attention_type', 'projection_class_embeddings_input_dim', 'mid_block_only_cross_attention', 'encoder_hid_dim', 'reverse_transformer_layers_per_block', 'transformer_layers_per_block', 'cross_attention_norm', 'time_embedding_type', 'class_embeddings_concat', 'encoder_hid_dim_type', 'time_embedding_dim', 'addition_time_embed_dim', 'timestep_post_act', 'dropout', 'addition_embed_type', 'conv_out_kernel', 'num_attention_heads', 'time_cond_proj_dim', 'time_embedding_act_fn', 'resnet_skip_time_act', 'conv_in_kernel', 'addition_embed_type_num_heads', 'resnet_out_scale_factor'} was not found in config. Values will be initialized to default values.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/unet_ema/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/unet_ema/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/unet/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/unet/diffusion_pytorch_model.safetensors
+07/21/2026 03:20:45 - INFO - accelerate.checkpointing - [RANK 0] Optimizer state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/optimizer.bin
+07/21/2026 03:20:45 - INFO - accelerate.checkpointing - [RANK 0] Scheduler state saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/scheduler.bin
+07/21/2026 03:20:45 - INFO - accelerate.checkpointing - [RANK 0] Sampler state for dataloader 0 saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/sampler.bin
+07/21/2026 03:20:45 - INFO - accelerate.checkpointing - [RANK 0] Random states saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000/random_states_0.pkl
+07/21/2026 03:20:45 - INFO - __main__ - [RANK 0] Saved state to /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/checkpoint-12000
+Steps: 100%|██████████████████████████████████████████████████████████████████████████████| 12000/12000 [6:06:02<00:00,  1.60s/it, lr=5e-5, step_loss=0.0742]07/21/2026 03:20:45 - INFO - httpx - HTTP Request: GET https://huggingface.co/api/models/timbrooks/instruct-pix2pix "HTTP/1.1 200 OK"
+07/21/2026 03:20:46 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/timbrooks/instruct-pix2pix/resolve/main/model_index.json "HTTP/1.1 307 Temporary Redirect"
+07/21/2026 03:20:46 - INFO - httpx - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/timbrooks/instruct-pix2pix/31519b5cb02a7fd89b906d88731cd4d6a7bbf88d/model_index.json "HTTP/1.1 200 OK"
+{'image_encoder'} was not found in config. Values will be initialized to default values.
+                                                                                                                                                             {'rescale_betas_zero_snr', 'timestep_spacing'} was not found in config. Values will be initialized to default values.
+Loaded scheduler as EulerAncestralDiscreteScheduler from `scheduler` subfolder of timbrooks/instruct-pix2pix.                          | 0/7 [00:00<?, ?it/s]
+Loaded tokenizer as CLIPTokenizer from `tokenizer` subfolder of timbrooks/instruct-pix2pix.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 396/396 [00:00<00:00, 5817.71it/s]
+Loaded safety_checker as StableDiffusionSafetyChecker from `safety_checker` subfolder of timbrooks/instruct-pix2pix.
+Loading weights:   0%|                                                                                                               | 0/396 [00:00<?, ?it/s]Loaded feature_extractor as CLIPImageProcessor from `feature_extractor` subfolder of timbrooks/instruct-pix2pix.
+Loading pipeline components...: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 7/7 [00:00<00:00, 27.87it/s]
+Expected types for unet: (<class 'diffusers.models.unets.unet_2d_condition.UNet2DConditionModel'>,), got <class 'torch._dynamo.eval_frame.OptimizedModule'>.
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/vae/config.json
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/vae/diffusion_pytorch_model.safetensors
+Writing model shards: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████| 1/1 [00:02<00:00,  2.82s/it]
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/unet/config.json████████████████| 1/1 [00:02<00:00,  2.82s/it]
+Model weights saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/unet/diffusion_pytorch_model.safetensors
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/scheduler/scheduler_config.json
+Writing model shards: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████| 1/1 [00:13<00:00, 13.85s/it]
+Configuration saved in /home/luca_piai/big_disk/mirage-anomaly-model-fine_tune_pix2pix_mvtec_7/model_index.json████████████████| 1/1 [00:13<00:00, 13.85s/it]

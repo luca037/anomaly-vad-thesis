@@ -1,0 +1,36 @@
+[Training categories]
+# cable
+    [pixel-avg] AUROC=0.844 AP=0.332 F1=0.383 PRO=0.584
+    [image-level] AUROC=0.761 AP=0.852 F1=0.779
+# screw
+    [pixel-avg] AUROC=0.734 AP=0.037 F1=0.075 PRO=0.795
+    [image-level] AUROC=0.085 AP=0.553 F1=0.853
+# transistor
+    [pixel-avg] AUROC=0.853 AP=0.358 F1=0.427 PRO=0.630
+    [image-level] AUROC=0.845 AP=0.841 F1=0.759
+# leather
+    [pixel-avg] AUROC=0.850 AP=0.516 F1=0.548 PRO=0.865
+    [image-level] AUROC=0.787 AP=0.933 F1=0.865
+# hazelnut
+    [pixel-avg] AUROC=0.779 AP=0.807 F1=0.753 PRO=0.911
+    [image-level] AUROC=0.909 AP=0.959 F1=0.887
+# pill
+    [pixel-avg] AUROC=0.853 AP=0.394 F1=0.446 PRO=0.864
+    [image-level] AUROC=0.789 AP=0.955 F1=0.916
+# tile
+    [pixel-avg] AUROC=0.875 AP=0.860 F1=0.804 PRO=0.881
+    [image-level] AUROC=0.999 AP=1.000 F1=0.988
+
+[Leave one out]
+# carpet
+    [pixel-avg] AUROC=0.780 AP=0.780 F1=0.726 PRO=0.874
+    [image-level] AUROC=0.861 AP=0.987 F1=0.937
+# capsule
+    [pixel-avg] AUROC=0.889 AP=0.117 F1=0.178 PRO=0.619
+    [image-level] AUROC=0.464 AP=0.833 F1=0.905
+# wood
+    [pixel-avg] AUROC=0.775 AP=0.436 F1=0.438 PRO=0.609
+    [image-level] AUROC=0.891 AP=0.998 F1=0.983
+# metal_nut
+    [pixel-avg] AUROC=0.743 AP=0.634 F1=0.626 PRO=0.799
+    [image-level] AUROC=0.762 AP=0.942 F1=0.903

@@ -1,0 +1,14 @@
+[Training categories]
+cable: 130.24
+screw: 8.81
+transistor: 94.31
+leather: 275.79
+hazelnut: 58.98
+pill: 127.46
+tile: 154.42
+
+[Leave one out]
+wood: 170.49
+carpet: 138.45
+capsule: 75.74
+metal_nut: 341.01

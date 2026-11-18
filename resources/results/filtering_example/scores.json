@@ -1,0 +1,74 @@
+{
+  "model": "ViT-bigG-14",
+  "pretrained": "laion2b_s39b_b160k",
+  "device": "cpu",
+  "seed": 12345,
+  "source_script": "https://github.com/luca037/anomaly-instruct-pix2pix/blob/main/eval/clip_filter.py",
+  "preprocessing": "Compose(\n    RandomResizedCrop(size=(224, 224), scale=(0.9, 1.0), ratio=(0.75, 1.3333), interpolation=bicubic, antialias=True)\n    MaybeConvertMode()\n    MaybeToTensor()\n    Normalize(mean=(0.48145466, 0.4578275, 0.40821073), std=(0.26862954, 0.26130258, 0.27577711))\n)",
+  "preprocessing_note": "Remote training transform, with seed reset immediately before this pair; not a replay of the remote dataset RNG state.",
+  "versions": {
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "open-clip-torch": "3.3.0"
+  },
+  "image_order": [
+    "generated.png",
+    "input.png"
+  ],
+  "prompt_order": [
+    "This is a damaged pill image with an embedded contaminant.",
+    "This is an intact pill image without any damage."
+  ],
+  "sha256": {
+    "generated.png": "0daaa122c9d95ac0ee84875ae9281d04c9904f84f3f75f171051ed16e34ac64d",
+    "input.png": "833ca365734eabce3a709c8225cf4c95d586025c5f43fcaad7280f7324ef3f8a",
+    "prompt.txt": "d54b2b5b8c16ff3e65052d1e184db548dce829679ec462214575d34308371ee7"
+  },
+  "cosine_similarity": [
+    [
+      0.414765328168869,
+      0.41496026515960693
+    ],
+    [
+      0.42480549216270447,
+      0.40108680725097656
+    ]
+  ],
+  "logit_scale": 100.00000762939453,
+  "logits": [
+    [
+      41.47653579711914,
+      41.496028900146484
+    ],
+    [
+      42.480552673339844,
+      40.10868453979492
+    ]
+  ],
+  "p_img": [
+    [
+      0.2681523859500885,
+      0.800167977809906
+    ],
+    [
+      0.7318476438522339,
+      0.19983205199241638
+    ]
+  ],
+  "p_txt": [
+    [
+      0.4951268434524536,
+      0.5048730969429016
+    ],
+    [
+      0.9146567583084106,
+      0.08534319698810577
+    ]
+  ],
+  "conditions": [
+    true,
+    true,
+    true
+  ],
+  "rejected": true
+}
