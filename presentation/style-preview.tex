@@ -1,0 +1,53 @@
+%!TEX TS-program = lualatex
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{style-theme}
+\hypersetup{pdftitle={Anomalous Image Generation: Libron style trial}}
+\begin{document}
+
+\begin{frame}[plain]
+\begin{canvas}
+  \node[anchor=west,inner sep=0pt] at (0.82,7.75)
+    {\includegraphics[width=3.5cm]{unipd_logo}};
+  \draw[Accent,line width=1.5pt,line cap=round] (0.84,6.40)--(1.48,6.40);
+  \node[anchor=north west,align=left,inner sep=0pt,
+    font=\TitleFont\fontsize{26}{31}\selectfont] at (0.82,5.96)
+    {Anomalous Image\\Generation};
+  \node[anchor=north west,align=left,inner sep=0pt,text=Muted,
+    font=\fontsize{11}{16}\selectfont] at (0.86,3.38)
+    {Frontier Model Distillation and Alignment\\Through Reinforcement Learning};
+  \node[anchor=west,inner sep=0pt,font=\fontsize{13}{16}\selectfont\bfseries]
+    at (0.86,1.91) {Luca Piai};
+  \node[anchor=west,inner sep=0pt,text=Muted,font=\fontsize{9.5}{13}\selectfont]
+    at (0.86,1.36) {Supervisor: Prof. Gian Antonio Susto};
+  \node[anchor=west,inner sep=0pt,text=Muted,font=\fontsize{8.5}{12}\selectfont]
+    at (0.86,0.87) {Master's Thesis in Computer Engineering\quad 2025/2026};
+  \pictureat{12.45}{4.45}{5.15}{hazelnut_ours}
+  \counter
+\end{canvas}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Generating synthetic defects}
+  \pictureat{2.72}{4.48}{3.65}{hazelnut_clean}
+  \pictureat{13.05}{4.48}{3.65}{hazelnut_ours}
+  \labelat{2.72}{2.12}{Clean image}
+  \labelat{13.05}{2.12}{Synthetic defect}
+  \node[model] (editor) at (8.0,4.48) {Image\\editor};
+  \draw[flow] (4.96,4.48)--(6.34,4.48);
+  \draw[flow] (9.66,4.48)--(10.81,4.48);
+  \node[text=Accent,font=\fontsize{14}{18}\selectfont] at (8.0,6.72)
+    {``Add a hole''};
+  \draw[flow] (8.0,6.28)--(8.0,5.29);
+  \draw[Rule,line cap=round] (4.20,1.08)--(11.8,1.08);
+  \node[text=Muted,font=\fontsize{10}{14}\selectfont] at (8.0,0.69)
+    {Remote API\hspace{1.5cm}or\hspace{1.5cm}Local weights};
+  \counter
+\end{canvas}
+\note{Style trial of original slide 4. Short prompt is illustrative; the source
+defect is Insect Bore Hole. Real experimental assets remain unchanged; rounded
+clipping affects only the image-frame corners. Sources and experiment provenance
+are recorded in speaker_notes.md and assets/manifest.json.}
+\end{frame}
+\end{document}
+

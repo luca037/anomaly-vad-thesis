@@ -1,0 +1,68 @@
+% Schematic industrial inspection: five healthy items and one synthetic defect.
+\definecolor{InspectionRed}{HTML}{E02525}
+\definecolor{ConveyorBlue}{HTML}{72C3E8}
+\definecolor{InspectionGold}{HTML}{FFD36D}
+\foreach \y in {5.55,2.65}{
+  \filldraw[fill=ConveyorBlue,draw=black,line width=0.75pt,rounded corners=0.14cm]
+    (1.15,\y-0.14) rectangle (14.85,\y+0.14);
+  \foreach \x in {1.45,2.0,...,14.65}{
+    \draw[black!65,line width=0.55pt] (\x,\y) circle[radius=0.065];
+  }
+}
+\foreach \x/\y/\file in {
+  2.6/6.48/transistor_clean_a,
+  6.9/6.48/transistor_clean_b,
+  2.6/3.62/transistor_clean_c,
+  6.0/3.62/transistor_clean_a,
+  12.2/3.62/transistor_clean_b}{
+  \pictureat{\x}{\y}{1.55}{\file}
+  \draw[Good,line width=1.0pt,rounded corners=0.18cm]
+    (\x-0.80,\y-0.80) rectangle (\x+0.80,\y+0.80);
+  \begin{scope}[shift={(\x+0.77,\y+0.77)}]
+    \filldraw[fill=Background,draw=Good,line width=0.8pt] (0,0) circle[radius=0.17];
+    \draw[Good,line width=1.2pt,line cap=round,line join=round]
+      (-0.09,0)--(-0.025,-0.065)--(0.10,0.08);
+  \end{scope}
+}
+\pictureat{10.7}{6.48}{1.55}{transistor_defective}
+\draw[InspectionRed,line width=1.8pt,rounded corners=0.18cm]
+  (9.90,5.68) rectangle (11.50,7.28);
+\begin{scope}[shift={(11.47,7.25)}]
+  \filldraw[fill=Background,draw=InspectionRed,line width=1.2pt] (0,0) circle[radius=0.17];
+  \draw[InspectionRed,line width=1.8pt,line cap=round] (-0.075,-0.075)--(0.075,0.075);
+  \draw[InspectionRed,line width=1.8pt,line cap=round] (-0.075,0.075)--(0.075,-0.075);
+\end{scope}
+\node[model,fill=InspectionGold,draw=black,line width=0.85pt,
+  text=black,inner sep=3pt,minimum width=2.0cm,minimum height=2.0cm,
+  font=\fontsize{10.5}{14}\selectfont]
+  at (9.2,4.02) {};
+% Magnifying glass, kept editable as part of the inspection diagram.
+\draw[fill=Background,draw=Ink,line width=1.2pt] (9.10,4.52) circle[radius=0.25];
+\draw[Ink,line width=2.1pt,line cap=round] (9.28,4.34)--(9.54,4.08);
+\node[align=center,text=black,font=\fontsize{10.5}{14}\selectfont]
+  at (9.2,3.64) {Inspection\\model};
+% Six outward inspection links: one for each product, never for the heatmap.
+\tikzset{inspection link/.style={-{Stealth[length=2.2mm,width=1.5mm]},
+  draw=blue!75!cyan,line width=1.0pt,line cap=round}}
+\draw[inspection link] (8.45,5.02)
+  .. controls (7.4,5.32) and (4.2,4.98) .. (2.6,5.69);
+\draw[inspection link] (9.0,5.02)
+  .. controls (8.5,5.32) and (7.8,5.10) .. (6.9,5.69);
+\draw[inspection link] (9.75,5.02)
+  .. controls (10.0,5.24) and (10.7,5.10) .. (10.7,5.69);
+\draw[inspection link] (8.2,3.82)
+  .. controls (7.6,5.30) and (3.8,4.95) .. (2.6,4.46);
+\draw[inspection link] (8.2,3.50)--(6.84,3.50);
+\draw[inspection link] (10.2,3.55)--(11.36,3.55);
+% Real pairwise image difference, not a detector's prediction.
+\pictureat{13.5}{6.48}{1.55}{transistor_difference}
+\draw[-{Stealth[length=2.4mm,width=1.7mm]},InspectionRed,line width=1.0pt]
+  (11.57,6.48)--(12.65,6.48);
+\node[text=Ink,font=\fontsize{10}{13}\selectfont]
+  at (13.5,7.50) {Heatmap};
+\node[text=Ink,font=\TitleFont\fontsize{13}{17}\selectfont]
+  at (8.0,1.84) {The goal of VAD};
+\node[text=Ink,align=center,font=\fontsize{11}{15}\selectfont] at (8.0,1.03)
+  {Train an inspection model to identify defective products\\
+   and locate defective regions within each image.};
+

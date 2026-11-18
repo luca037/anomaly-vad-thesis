@@ -1,0 +1,26 @@
+% Source photos illustrate the learned defect, not image-reference conditioning.
+\definecolor{TransferBlue}{HTML}{168AC4}
+\foreach \x/\caption in {4.60/Defect source,8.90/Generated result,13.20/Heatmap}{
+  \node[font=\fontsize{11.5}{15}\selectfont] at (\x,7.20) {\caption};
+}
+\foreach \y/\source/\target/\map/\sourcecat/\targetcat in {
+  6.20/hazelnut_teacher/general_target_leather/general_leather_difference/Hazelnut/Leather,
+  4.65/general_source_tile/general_target_wood/general_wood_difference/Tile/Wood,
+  3.10/general_source_cable/general_target_capsule_melted/general_capsule_difference/Cable/Capsule,
+  1.55/general_source_hazelnut/general_target_transistor/general_transistor_difference/Hazelnut/Transistor}{
+  \pictureat{4.60}{\y}{1.40}{\source}
+  \pictureat{8.90}{\y}{1.40}{\target}
+  \pictureat{13.20}{\y}{1.40}{\map}
+  \draw[-{Stealth[length=2.8mm,width=1.8mm]},draw=TransferBlue,line width=1.2pt]
+    (5.65,\y)--(7.85,\y);
+  \draw[-{Stealth[length=2.8mm,width=1.8mm]},draw=TransferBlue,line width=1.2pt]
+    (9.95,\y)--(12.15,\y);
+}
+\node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,6.20) {Insect hole};
+\node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,4.65) {Deep scratches};
+\node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,3.10) {Melting};
+\node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont] at (0.90,1.55)
+  {Surface\\abrasions};
+\draw[Rule,line width=0.8pt] (0.90,3.875)--(14.20,3.875);
+\node[font=\fontsize{8.5}{11}\selectfont] at (8.00,0.30)
+  {Heatmaps show changes from the clean target image.};

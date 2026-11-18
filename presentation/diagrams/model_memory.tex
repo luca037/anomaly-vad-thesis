@@ -1,0 +1,20 @@
+\definecolor{LargeModel}{HTML}{FFB33F}
+\definecolor{CompactModel}{HTML}{00A878}
+\node[anchor=west,text=Ink,font=\fontsize{11}{14}\selectfont]
+  at (0.90,7.07) {Estimated model weights in 16-bit precision (GB)};
+\foreach \v in {0,30,60,90,120}{
+  \pgfmathsetmacro{\yy}{3.00+\v/120*3.50}
+  \draw[Rule] (1.10,\yy)--(14.80,\yy);
+  \node[anchor=east,text=Ink,font=\fontsize{8}{10}\selectfont]
+    at (0.98,\yy) {\v};
+}
+\input{diagrams/model_memory_bars}
+\node[text=CompactModel,font=\fontsize{12}{15}\selectfont\bfseries]
+  at (14.05,5.03) {Our choice};
+\draw[-{Stealth[length=3mm,width=2mm]},draw=CompactModel,line width=1.6pt]
+  (14.05,4.66)--(14.05,3.64);
+\node[text=Ink,align=center,font=\fontsize{11}{15}\selectfont] at (8.00,1.15)
+  {Open weights do not guarantee a small memory footprint.\\
+   Stable Diffusion 1.5 provides a compact backbone for our editor.};
+\node[text=Ink,align=center,font=\fontsize{8.5}{11}\selectfont] at (8.00,0.35)
+  {Weights only. Running the model requires additional memory.};

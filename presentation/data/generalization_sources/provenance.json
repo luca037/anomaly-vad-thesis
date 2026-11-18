@@ -1,0 +1,30 @@
+[
+  {
+    "file": "transistor_general_0008.png",
+    "source_url": "https://huggingface.co/datasets/visualanom/mirage_mvtec_visa/resolve/main/mvtec/transistor/images/general_0008.png",
+    "downloaded": "2026-11-18",
+    "sha256": "6ba8fef18d17750e694a400ecbe0bde6ef7ebad515c9d5811befc4a39630fa62",
+    "tracking_row": {
+      "object": "transistor",
+      "defect": "general",
+      "defect_synonym": "Exploded Package: The center of the transistor face features a distinct crater or hole with ragged edges where the internal pressure from a catastrophic failure caused the plastic to burst.",
+      "img_path": "transistor/test/general/general_0008.png",
+      "base_img_path": "transistor/train/good/013.png",
+      "full_prompt": "This is an intact transistor image. Please generate a damaged transistor image based on this image. The description of the damaged transistor is as follows: Exploded Package: The center of the transistor face features a distinct crater or hole with ragged edges where the internal pressure from a catastrophic failure caused the plastic to burst."
+    }
+  },
+  {
+    "file": "tile_general_0002.png",
+    "source_url": "https://huggingface.co/datasets/visualanom/mirage_mvtec_visa/resolve/main/mvtec/tile/images/general_0002.png",
+    "downloaded": "2026-11-18",
+    "sha256": "1c2b0384539c6669543f5695d4d4ea8a332c932aa6763839251558032e15301d",
+    "tracking_row": {
+      "object": "tile",
+      "defect": "general",
+      "defect_synonym": "Deep Scratches: Sharp, linear white grooves cut across the polished grain, disrupting the grey and black speckles where the surface finish has been gouged by a hard object.",
+      "img_path": "tile/test/general/general_0002.png",
+      "base_img_path": "tile/train/good/005.png",
+      "full_prompt": "This is an intact tile image. Please generate a damaged tile image based on this image. The description of the damaged tile is as follows: Deep Scratches: Sharp, linear white grooves cut across the polished grain, disrupting the grey and black speckles where the surface finish has been gouged by a hard object."
+    }
+  }
+]

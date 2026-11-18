@@ -1,0 +1,327 @@
+%!TEX TS-program = lualatex
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{theme}
+
+\begin{document}
+
+% 1: 20 seconds. Image-free cover; the university logo is retained.
+\begin{frame}[plain]
+\begin{canvas}
+  \node[inner sep=0pt] at (8.0,7.75)
+    {\includegraphics[width=3.5cm]{unipd_logo}};
+  \draw[UniRed,line width=1.4pt,line cap=round] (5.50,6.75)--(10.50,6.75);
+  \node[anchor=north,align=center,inner sep=0pt,
+    font=\TitleFont\fontsize{26}{31}\selectfont] at (8.0,6.10)
+    {Anomalous Image\\Generation};
+  \node[anchor=north,align=center,inner sep=0pt,text=Muted,
+    font=\fontsize{11}{16}\selectfont] at (8.0,3.50)
+    {Frontier Model Distillation and Alignment\\Through Reinforcement Learning};
+  \node[inner sep=0pt,font=\fontsize{13}{16}\selectfont\bfseries]
+    at (8.0,1.97) {Luca Piai};
+  \node[inner sep=0pt,text=Muted,font=\fontsize{9.5}{13}\selectfont]
+    at (8.0,1.39) {Supervisor: Prof. Gian Antonio Susto};
+  \node[inner sep=0pt,text=Muted,font=\fontsize{8.5}{12}\selectfont]
+    at (8.0,0.89) {Master's Thesis in Computer Engineering\quad 2025/2026};
+  \counter
+\end{canvas}
+\note{20 seconds. Introduce synthetic industrial defect generation. The cover is
+deliberately image-free apart from the university logo. Sources: thesis Chapters
+4 and 5. The first defect example appears on the following slide.}
+\end{frame}
+
+% 2: 55 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Visual anomaly detection}
+  \input{diagrams/inspection}
+  \counter
+\end{canvas}
+\note{55 seconds. Two schematic conveyor belts carry six transistor examples,
+five healthy and one with synthetic package damage. Borders/checks/cross illustrate
+desired inspection decisions, not measured predictions. Three clean photographs
+are reused for five healthy items. The difference heatmap compares the damaged
+image with its matching clean source; it is not a detector output or ground-truth
+mask. Background reference:
+Lin et al., Information Fusion 121 (2025), 103139, refs.bib: lin2025survey.}
+\end{frame}
+
+% 3: 45 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{The challenge: scarce defect images}
+  \input{diagrams/scarcity}
+  \counter
+\end{canvas}
+\note{45 seconds. Connect the preceding goal of training the inspection model to
+the challenge of scarce defective training examples. This chart is schematic:
+it has no numerical counts and does not represent MVTec's train/test frequency.
+Normal images are easier to collect; rare defects vary and need annotation.
+Source: Lin et al., 2025; MIRAGE introduction, arXiv:2603.13507.}
+\end{frame}
+
+% 4: 60 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Generating synthetic defects}
+  \input{diagrams/editing}
+  \counter
+\end{canvas}
+\note{60 seconds. Introduce generative models as a way to obtain extra training
+examples. Left: clean transistor and illustrative thermal-damage instruction,
+image editor, then a recorded generated defect. Right: the schematic scarcity
+chart augmented with an amber synthetic portion. Equal bar heights illustrate
+filling a data gap, not measured counts or a required optimal class balance.
+The photo stack is illustrative; the generated transistor is not a real defect.
+Modern image/video models can produce highly realistic content, but appearance
+does not guarantee the intended industrial defect or useful training supervision.
+This thesis uses image editing, not video generation. References: MIRAGE;
+Brooks et al., CVPR 2023; Google's Veo overview, checked 16 November 2026:
+https://deepmind.google/models/veo/. The short on-slide instruction illustrates
+Thermal Damage Burn Mark rather than quoting the exact generation prompt.}
+\end{frame}
+
+% 5: 35 seconds. Model access; hardware requirements are a separate future slide.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Which model can we use?}
+  \input{diagrams/model_access}
+  \counter
+\end{canvas}
+\note{35 seconds. Many leading image editors are proprietary, but open-weight
+alternatives exist. These are selected examples, not an exhaustive or ranked
+table. GPT Image, Gemini, MAI Image and Grok Imagine are family labels; FLUX
+variants and Qwen-Image-Edit-2511 are specified to distinguish their weight access.
+Open weights allow local adaptation subject to the licence and practical training
+constraints. The statement concerns independent fine-tuning of downloaded weights;
+it does not rule out provider-hosted customization services. Company labels follow
+Arena; xAI's mark identifies the provider listed there as SpaceXAI.
+Sources, checked 16 November 2026:
+https://arena.ai/leaderboard/image/image-edit/single-image;
+https://huggingface.co/black-forest-labs/FLUX.2-klein-4B;
+https://huggingface.co/Qwen/Qwen-Image-Edit-2511.
+Arena measures general editing preferences, not industrial anomaly quality.
+Brand-mark provenance: assets/brands/README.md and assets/manifest.json.}
+\end{frame}
+
+% 6: 35 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Open weights, but demanding hardware}
+  \input{diagrams/model_memory}
+  \counter
+\end{canvas}
+\note{35 seconds. Eight models are compared using estimated weight memory at uniform 16-bit precision,
+not measured peak inference VRAM or minimum hardware requirements. All generation
+components are counted once: encoders, denoising network and VAE. No CPU offloading
+or quantization is applied to this theoretical weight footprint. Runtime buffers
+and activations require additional memory. FLUX.2 dev is the largest selected
+pipeline; Stable Diffusion 1.5 is the smallest. SD 1.5 is the text-to-image backbone
+of the Instruct-Pix2Pix editor used in this thesis, not an instruction editor by
+itself. Other bars describe editing-capable pipelines. Parameter suffixes such as
+9B exclude auxiliary encoders, so they do not determine the full pipeline ranking.
+Do not compare these bars as measured memory with the separate allocation chart.
+Sources: pinned Hugging Face metadata, component assumptions, revisions and file
+selection in data/model_memory/README.md and estimates.json. Some gated-checkpoint
+storage encodings are inferred; all values are rounded estimates.
+Nano Banana is excluded because the public Google model card does not disclose
+its parameter count or weight footprint. No numerical teacher-size claim is made.}
+\end{frame}
+
+% 7: 75 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Distillation into a local model}
+  \input{diagrams/distillation}
+  \counter
+\end{canvas}
+\note{75 seconds. Conceptual diagram of learning from saved teacher-generated
+examples, not the literal diffusion training computation graph. The same clean
+images and prompts feed the teacher and student branches. Nano Banana generated
+MIRAGE in advance; it is not queried during each student update. The Google mark
+identifies the teacher provider. Four real matched examples are shown in a fixed
+2x2 order: transistor/thermal damage, pill/fractured surface, screw/peeling plating,
+hazelnut/insect bore hole. Backing cards repeat the same photograph to illustrate
+stacks, not additional distinct samples. Teacher targets are saved MIRAGE images;
+student outputs are illustrative generations from the thesis comparison data.
+The learning block is not a direct pixel loss between these generated images:
+actual fine-tuning predicts noise on noised MIRAGE target latents, conditioned on
+the clean source and instruction. The green feedback arrow indicates updates to
+the student only. No teacher gradients or weight transfer. We adapt pretrained
+Instruct-Pix2Pix; SD 1.5 is its backbone. Source: Chapter 4, distillation loss;
+Hu et al., MIRAGE, arXiv:2603.13507. Exact asset paths/hashes: assets/manifest.json.
+The former phone-memory comparison has been removed from this slide.}
+\end{frame}
+
+% 8: 65 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Defects learned from examples}
+  \node[font=\fontsize{12}{15}\selectfont] at (2.35,7.03) {Input};
+  \node[align=center,font=\fontsize{11}{14}\selectfont] at (6.10,7.03)
+    {Our starting point\\{\fontsize{9.5}{12}\selectfont (before training)}};
+  \node[align=center,font=\fontsize{11}{14}\selectfont] at (9.85,7.03)
+    {Our model\\{\fontsize{9.5}{12}\selectfont (after training)}};
+  \node[align=center,font=\fontsize{11}{14}\selectfont] at (13.60,7.03)
+    {MIRAGE\\{\fontsize{9.5}{12}\selectfont
+      (teacher \raisebox{-0.04cm}{\includegraphics[height=0.25cm]{brands/google-color.pdf}})}};
+  \foreach \x/\f in {2.35/distill_pill_clean,6.1/compare_pill_vanilla,9.85/distill_pill_ours,13.6/distill_pill_teacher}{
+    \pictureat{\x}{5.10}{2.65}{\f}
+  }
+  \foreach \x/\f in {2.35/distill_screw_clean,6.1/compare_screw_vanilla,9.85/distill_screw_ours,13.6/distill_screw_teacher}{
+    \pictureat{\x}{2.10}{2.65}{\f}
+  }
+  \definecolor{ComparisonTeacher}{HTML}{FFD36D}
+  \definecolor{ComparisonStartingPoint}{HTML}{E02525}
+  \foreach \x/\shade in {6.10/ComparisonStartingPoint,9.85/green!65!black,13.60/ComparisonTeacher}{
+    \draw[draw=\shade,line width=1.5pt,rounded corners=0.20cm]
+      (\x-1.38,3.72) rectangle (\x+1.38,6.48);
+    \draw[draw=\shade,line width=1.5pt,rounded corners=0.20cm]
+      (\x-1.38,0.72) rectangle (\x+1.38,3.48);
+  }
+  \counter
+\end{canvas}
+\note{65 seconds. Qualitative examples: pill/Fractured Surface and
+screw/Peeling Plating, matching the preceding distillation examples. Each row compares outputs for the corresponding input and
+defect request; MIRAGE supplies a teacher reference, identified by the Google mark.
+The starting point is pretrained vanilla Instruct-Pix2Pix, before thesis-specific
+fine-tuning, not an untrained network. After training means after distillation,
+not the separate preference-alignment stage. Describe the visible changes.
+These selected examples illustrate improved task adaptation, not equal performance
+to Gemini on all tasks. Source: thesis Figure 5.1 data in
+resources/results/distillation; exact source paths in assets/manifest.json.}
+\end{frame}
+
+% 9: 45 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Learning from human preferences}
+  \input{diagrams/preference}
+  \counter
+\end{canvas}
+\note{45 seconds. Explain preferences through the pill's red-dot pattern. This
+is a real preference-training quadruple: crack/000 from dpo_train_images/metadata.jsonl.
+Both candidates came from the distilled student, the same model subsequently
+aligned. Preferred retains the original pattern; rejected loses most red dots.
+Stacked copies illustrate a dataset, not additional distinct recorded pairs.
+The model-to-set arrow denotes candidate generation followed by human labeling.
+The candidates also differ in defect appearance; this pair is illustrative, not
+a controlled isolation of pattern retention. Human labels express the desired
+preservation behavior, not a universal judgment of all defect properties.
+The original prompt is <style1>add a crack to the pill; the slide shortens it.
+DPO learns from saved preferred/rejected pairs. The diagram groups preference
+selection and offline training conceptually; no human is choosing during each
+parameter update and no interactive online reinforcement loop is implied.
+The exact diffusion noise loss and frozen reference are intentionally omitted
+from this high-level slide. Next slide shows separate evaluation results.
+Sources: thesis Sections 4.2.c and 4.4; Wallace et al., Diffusion-DPO;
+exact images and metadata path in assets/manifest.json and speaker_notes.md.}
+\end{frame}
+
+% 10: 45 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Preserving the object's details}
+  \input{diagrams/preservation_results}
+  \counter
+\end{canvas}
+\note{45 seconds. Three selected matched evaluation examples per model:
+hole/003, contamination/001 and faulty_imprint/000. Each before/after pair has
+the same defect request and source-image index, not necessarily the same random
+noise seed. Left shows one retained-pattern example and two failures; all three
+selected right examples retain it. These selected thumbnails are not a frequency
+estimate: the percentages summarize 200 evaluated outputs per model, five seen
+and three unseen alignment defect types. The rates measure red-dot preservation,
+not general defect correctness. They do not describe only the thumbnails shown.
+The hole and contamination concepts were included in alignment; faulty imprint
+was not. These are evaluation outputs, distinct from the preceding training pair.
+Sources: thesis Section 5.4 and Table 5.6; exact paths in assets/manifest.json.}
+\end{frame}
+
+% 11: 80 seconds.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Generalizing to new combinations}
+  \input{diagrams/generalization}
+  \counter
+\end{canvas}
+\note{80 seconds. Four illustrative defect transfers, ordered with the clearer
+examples first: hazelnut Insect Bore Hole to leather_0; tile Deep Scratches to
+wood_0; cable Melted Insulation to capsule_cable/capsule_2 (the third generated
+sample); hazelnut Surface Abrasions to transistor_0. Top two illustrate useful
+transfer; lower two illustrate problematic transfer. This grouping is a qualitative
+reading of selected images, not a quantitative ranking. The former exploded
+transistor/capsule example is no longer shown. The melted capsule inherits
+unnatural cable-like material/structure. Discuss the appearance without claiming
+that every transferred defect is physically valid. Source photos illustrate the
+learned concept, not image-reference conditioning. Actual target inputs were clean
+images plus text instructions, omitted on slide. Heatmaps compare each clean
+target with its generated output, not with the source defect photo; mean RGB
+absolute difference, per-map max normalization, jet colors. The talk does not
+separate evaluation settings; notes retain that leather/transistor are seen
+categories, while wood/capsule were held out. Sources: thesis Sections 5.2.c and
+5.5.a; assets/manifest.json; data/generalization_sources/provenance.json.}
+\end{frame}
+
+% 12: 30 seconds. Text-only closing summary.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Limitations and future work}
+  \definecolor{ClosingRed}{HTML}{D82828}
+  \definecolor{ClosingGreen}{HTML}{008F64}
+  \node[anchor=west,text=ClosingRed,font=\TitleFont\fontsize{15}{19}\selectfont\bfseries]
+    at (1.00,6.85) {Limitations};
+  \node[anchor=west,text=ClosingGreen,font=\TitleFont\fontsize{15}{19}\selectfont\bfseries]
+    at (8.80,6.85) {Future work};
+  \draw[Rule,line width=0.8pt] (8.00,0.55)--(8.00,7.10);
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (1.25,5.90) {Transfer of unwanted\\material and structure};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (9.05,5.90) {Broader object\\and defect coverage};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (1.25,4.70) {MVTec--MIRAGE\\defect mismatch};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (9.05,4.70) {Better alignment of training\\and evaluation defects};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (1.25,3.50) {OpenCLIP errors and\\noisy Otsu masks};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (9.05,3.50) {Stronger filtering\\and mask extraction};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (1.25,2.30) {Limited DPO scope\\and prompt sensitivity};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (9.05,2.30) {Automated preference curation\\and broader alignment};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (1.25,1.10) {Compact SD 1.5 backbone};
+  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
+    at (9.05,1.10) {Evaluate transformer backbones\\with LoRA};
+  \foreach \y/\leftoffset in {5.90/0.25,4.70/0.25,3.50/0.25,2.30/0.25,1.10/0}{
+    \fill[Ink] (1.00,\y+\leftoffset) circle (0.045cm);
+    \fill[Ink] (8.80,\y+0.25) circle (0.045cm);
+  }
+  \counter
+\end{canvas}
+\note{30 seconds. Mention the five discussion themes without explaining every
+technical term: source-object material/structure transfer; MVTec/MIRAGE mismatch;
+OpenCLIP filtering and Otsu mask errors; pill-only, manually curated DPO and prompt
+sensitivity; the compact SD 1.5 backbone. Future directions correspond to broader
+data, better training/evaluation matching, stronger filtering/masks, automated
+preference curation and wider alignment, and evaluating transformer backbones
+with LoRA. These are potential directions, not implemented or validated results.
+The thesis does not attribute failures to the U-Net architecture alone. LoRA
+reduces trainable adaptation parameters, not the base model's weight footprint.
+Source: all five subsections of thesis Section 5.5. Close verbally with the compact
+local generator and preference-based behavior improvement; then switch to the thanks slide.
+The bottom centred sentence and previous closing images remain removed.}
+\end{frame}
+
+% 13: 5 seconds. Minimal final thanks slide.
+\begin{frame}[plain]
+\begin{canvas}
+  \node[align=center,font=\TitleFont\fontsize{26}{32}\selectfont]
+    at (8.00,4.50) {Thank you for your attention};
+  \draw[UniRed,line width=1.4pt,line cap=round] (5.50,3.55)--(10.50,3.55);
+  \counter
+\end{canvas}
+\note{5 seconds. Thank the audience and leave this slide visible.}
+\end{frame}
+
+\end{document}

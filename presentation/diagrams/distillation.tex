@@ -1,0 +1,66 @@
+% Conceptual data distillation: saved teacher examples supervise the student.
+\definecolor{DistillBlue}{HTML}{168AC4}
+\definecolor{DistillGreen}{HTML}{00A878}
+\definecolor{DistillYellow}{HTML}{FFD36D}
+\definecolor{DistillOrange}{HTML}{FFAB58}
+\begin{scope}[shift={(1.45,1.10)},scale=0.84,transform shape]
+\tikzset{distillflow/.style={-{Stealth[length=2.6mm,width=1.8mm]},
+  draw=DistillBlue,line width=1.2pt,line cap=round,rounded corners=0.12cm}}
+% Repeated backing cards illustrate a dataset; front images are real examples.
+\newcommand{\distillstack}[3]{%
+  \foreach \dx/\dy in {0.14/0.12,0.07/0.06,0/0}{%
+    \pictureat{#1+\dx}{#2+\dy}{1.04}{#3}
+    \draw[Background,line width=0.7pt,rounded corners=0.12cm]
+      (#1+\dx-0.52,#2+\dy-0.52) rectangle (#1+\dx+0.52,#2+\dy+0.52);
+  }
+}
+% Same category order in all three groups: transistor, pill, screw, hazelnut.
+\distillstack{1.55}{5.35}{transistor_clean_a}
+\distillstack{2.80}{5.35}{distill_pill_clean}
+\distillstack{1.55}{4.10}{distill_screw_clean}
+\distillstack{2.80}{4.10}{hazelnut_clean}
+\node[font=\fontsize{11}{14}\selectfont] at (2.25,6.35) {Normal input images};
+\node[font=\fontsize{16}{19}\selectfont\bfseries] at (2.25,3.34) {+};
+\node[model,fill=DistillOrange,draw=black,minimum width=2.50cm,
+  minimum height=0.62cm,font=\fontsize{11}{14}\selectfont]
+  at (2.25,2.75) {Prompts};
+% Shared clean inputs and instructions condition both branches.
+\draw[distillflow] (3.55,4.20)--(4.12,4.20);
+\draw[distillflow] (4.12,4.20)--(4.12,5.95)--(4.60,5.95);
+\draw[distillflow] (4.12,4.20)--(4.12,2.95)--(4.60,2.95);
+% Teacher branch is dataset creation, performed before student fine-tuning.
+\node[model,fill=DistillYellow,draw=black,minimum width=2.60cm,
+  minimum height=1.30cm] at (6.00,5.95) {};
+\node[inner sep=0pt] at (6.00,6.27)
+  {\includegraphics[width=0.37cm]{brands/google-color.pdf}};
+\node[font=\fontsize{11.5}{15}\selectfont] at (6.00,5.74) {Nano Banana};
+\node[font=\fontsize{10}{13}\selectfont,text=Ink] at (6.00,7.05) {Teacher};
+\draw[distillflow] (7.40,5.95)--(8.48,5.95);
+\distillstack{9.20}{6.55}{distill_transistor_teacher}
+\distillstack{10.45}{6.55}{distill_pill_teacher}
+\distillstack{9.20}{5.30}{distill_screw_teacher}
+\distillstack{10.45}{5.30}{hazelnut_teacher}
+\node[font=\fontsize{11}{14}\selectfont] at (9.89,7.46) {MIRAGE dataset};
+% Student outputs illustrate the learned behavior, not tensors in the real loss.
+\node[model,fill=DistillGreen!60,draw=black,minimum width=2.60cm,
+  minimum height=1.30cm,font=\fontsize{12}{15}\selectfont]
+  at (6.00,2.95) {Our model\\{\fontsize{9}{12}\selectfont Instruct-Pix2Pix}};
+\draw[distillflow] (7.40,2.95)--(8.48,2.95);
+\distillstack{9.20}{3.55}{transistor_defective}
+\distillstack{10.45}{3.55}{distill_pill_ours}
+\distillstack{9.20}{2.30}{distill_screw_ours}
+\distillstack{10.45}{2.30}{hazelnut_ours}
+\node[font=\fontsize{11}{14}\selectfont] at (9.89,1.45) {Our model's outputs};
+% Learning block avoids suggesting direct final-image pixel matching.
+\node[model,fill=DistillBlue!45,draw=black,minimum width=2.75cm,
+  minimum height=1.30cm,font=\fontsize{11}{14}\selectfont]
+  at (13.60,4.50) {Learn from\\teacher examples};
+\draw[distillflow] (11.18,5.95)--(13.60,5.95)--(13.60,5.25);
+\draw[distillflow] (11.18,2.95)--(13.60,2.95)--(13.60,3.75);
+\draw[distillflow,draw=DistillGreen]
+  (14.65,3.75)--(14.65,0.95)--(6.00,0.95)--(6.00,2.20);
+\node[fill=Background,inner sep=0.09cm,text=Ink,
+  font=\fontsize{10}{13}\selectfont] at (9.65,0.95) {Update our model};
+\end{scope}
+\node[align=center,font=\fontsize{11}{15}\selectfont,text=Ink] at (8.00,0.95)
+  {Teacher examples are generated in advance\\and saved in the MIRAGE dataset.};

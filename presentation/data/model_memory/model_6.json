@@ -1,0 +1,93 @@
+{
+  "id": "ByteDance-Seed/BAGEL-7B-MoT",
+  "sha": "5019f57d168e5816e8f3f701b17cc816bb7cf24b",
+  "safetensors": {
+    "parameters": {
+      "F32": 83819683,
+      "BF16": 14607260128
+    },
+    "total": 14691079811
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes",
+      "blobId": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+      "size": 1519
+    },
+    {
+      "rfilename": "README.md",
+      "blobId": "5d577d2d9c1c84590fa3e2a89a95249cfea2965a",
+      "size": 6785
+    },
+    {
+      "rfilename": "ae.safetensors",
+      "blobId": "71f11a92800c4a93cead7cebc556531926ecfc33",
+      "size": 335304388,
+      "lfs": {
+        "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+        "size": 335304388,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "config.json",
+      "blobId": "23e9bd94158f7020d8dd76d208adad6fed2ffb7a",
+      "size": 1443
+    },
+    {
+      "rfilename": "ema.safetensors",
+      "blobId": "cf1dc7c087da80b0b07369454c441941d888a7c9",
+      "size": 29214685336,
+      "lfs": {
+        "sha256": "0b41c43835fd737b8c948e604870da522c091dcf151f3e8d55f84781765ee1a3",
+        "size": 29214685336,
+        "pointerSize": 136
+      }
+    },
+    {
+      "rfilename": "generation_config.json",
+      "blobId": "0eb3c536657dcd12626e09eca4b6198c0cbcde1e",
+      "size": 243
+    },
+    {
+      "rfilename": "llm_config.json",
+      "blobId": "0178295f88afc3c7f279ed284f961f8c1be00654",
+      "size": 663
+    },
+    {
+      "rfilename": "merges.txt",
+      "blobId": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+      "size": 1671839
+    },
+    {
+      "rfilename": "model.safetensors.index.json",
+      "blobId": "23df64b05e1012aa079febda6d765f306da99a35",
+      "size": 123109
+    },
+    {
+      "rfilename": "preprocessor_config.json",
+      "blobId": "cd7a6bc6d72506768d1f92b1e9aff0187bddec01",
+      "size": 392
+    },
+    {
+      "rfilename": "tokenizer.json",
+      "blobId": "443909a61d429dff23010e5bddd28ff530edda00",
+      "size": 7031645
+    },
+    {
+      "rfilename": "tokenizer_config.json",
+      "blobId": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+      "size": 7305
+    },
+    {
+      "rfilename": "vit_config.json",
+      "blobId": "25a3362fcc5174d1c6938b0a6fd038d0ed701f78",
+      "size": 205
+    },
+    {
+      "rfilename": "vocab.json",
+      "blobId": "4783fe10ac3adce15ac8f358ef5462739852c569",
+      "size": 2776833
+    }
+  ]
+}

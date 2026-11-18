@@ -1,0 +1,33 @@
+{
+  "qwen_vae": {
+    "header_bytes": 21896,
+    "elements_by_dtype": {
+      "BF16": 126892531
+    }
+  },
+  "klein_vae": {
+    "header_bytes": 28120,
+    "elements_by_dtype": {
+      "I64": 1,
+      "BF16": 84046371
+    }
+  },
+  "sd_unet": {
+    "header_bytes": 83676,
+    "elements_by_dtype": {
+      "F32": 859520964
+    }
+  },
+  "omnigen_mllm": {
+    "header_bytes": 47096,
+    "elements_by_dtype": {
+      "F32": 1243064320
+    }
+  },
+  "omnigen_vae": {
+    "header_bytes": 27472,
+    "elements_by_dtype": {
+      "F32": 83819683
+    }
+  }
+}

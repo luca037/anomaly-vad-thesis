@@ -1,0 +1,321 @@
+{
+  "retrieved": "2026-11-16 (original six); 2026-11-17 (BAGEL/OmniGen2)",
+  "unit": "GB = 1,000,000,000 bytes",
+  "method": "Sum one standard Safetensors checkpoint per generation component; normalize FP32 storage to 16-bit. Includes file headers, negligible at displayed precision. Excludes safety checker, optimizer, duplicate formats, runtime buffers and activations. All components notionally resident.",
+  "models": [
+    {
+      "label": "FLUX.2 [dev]",
+      "repo": "black-forest-labs/FLUX.2-dev",
+      "revision": "26afe3a78bb242c0a8bb181dcc8937bb16e5c66c",
+      "components": [
+        {
+          "component": "transformer",
+          "source_bytes_per_element": 2,
+          "source_bytes": 64446603128,
+          "estimated_16bit_bytes": 64446603128.0,
+          "files": [
+            "transformer/diffusion_pytorch_model-00001-of-00007.safetensors",
+            "transformer/diffusion_pytorch_model-00002-of-00007.safetensors",
+            "transformer/diffusion_pytorch_model-00003-of-00007.safetensors",
+            "transformer/diffusion_pytorch_model-00004-of-00007.safetensors",
+            "transformer/diffusion_pytorch_model-00005-of-00007.safetensors",
+            "transformer/diffusion_pytorch_model-00006-of-00007.safetensors",
+            "transformer/diffusion_pytorch_model-00007-of-00007.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder",
+          "source_bytes_per_element": 2,
+          "source_bytes": 48022800560,
+          "estimated_16bit_bytes": 48022800560.0,
+          "files": [
+            "text_encoder/model-00001-of-00010.safetensors",
+            "text_encoder/model-00002-of-00010.safetensors",
+            "text_encoder/model-00003-of-00010.safetensors",
+            "text_encoder/model-00004-of-00010.safetensors",
+            "text_encoder/model-00005-of-00010.safetensors",
+            "text_encoder/model-00006-of-00010.safetensors",
+            "text_encoder/model-00007-of-00010.safetensors",
+            "text_encoder/model-00008-of-00010.safetensors",
+            "text_encoder/model-00009-of-00010.safetensors",
+            "text_encoder/model-00010-of-00010.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 4,
+          "source_bytes": 336213556,
+          "estimated_16bit_bytes": 168106778.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 112.637510466
+    },
+    {
+      "label": "Qwen Image Edit 2511",
+      "repo": "Qwen/Qwen-Image-Edit-2511",
+      "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+      "components": [
+        {
+          "component": "transformer",
+          "source_bytes_per_element": 2,
+          "source_bytes": 40861028288,
+          "estimated_16bit_bytes": 40861028288.0,
+          "files": [
+            "transformer/diffusion_pytorch_model-00001-of-00005.safetensors",
+            "transformer/diffusion_pytorch_model-00002-of-00005.safetensors",
+            "transformer/diffusion_pytorch_model-00003-of-00005.safetensors",
+            "transformer/diffusion_pytorch_model-00004-of-00005.safetensors",
+            "transformer/diffusion_pytorch_model-00005-of-00005.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder",
+          "source_bytes_per_element": 2,
+          "source_bytes": 16584414544,
+          "estimated_16bit_bytes": 16584414544.0,
+          "files": [
+            "text_encoder/model-00001-of-00004.safetensors",
+            "text_encoder/model-00002-of-00004.safetensors",
+            "text_encoder/model-00003-of-00004.safetensors",
+            "text_encoder/model-00004-of-00004.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 2,
+          "source_bytes": 253806966,
+          "estimated_16bit_bytes": 253806966.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 57.699249798
+    },
+    {
+      "label": "FLUX.2 Klein 9B",
+      "repo": "black-forest-labs/FLUX.2-klein-9B",
+      "revision": "92196c8e11f7b6cf2b7493e037d8c5345c559216",
+      "components": [
+        {
+          "component": "transformer",
+          "source_bytes_per_element": 2,
+          "source_bytes": 18157190880,
+          "estimated_16bit_bytes": 18157190880.0,
+          "files": [
+            "transformer/diffusion_pytorch_model-00001-of-00002.safetensors",
+            "transformer/diffusion_pytorch_model-00002-of-00002.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder",
+          "source_bytes_per_element": 2,
+          "source_bytes": 16381516824,
+          "estimated_16bit_bytes": 16381516824.0,
+          "files": [
+            "text_encoder/model-00001-of-00004.safetensors",
+            "text_encoder/model-00002-of-00004.safetensors",
+            "text_encoder/model-00003-of-00004.safetensors",
+            "text_encoder/model-00004-of-00004.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 2,
+          "source_bytes": 168120878,
+          "estimated_16bit_bytes": 168120878.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 34.706828582
+    },
+    {
+      "label": "FLUX.1 Kontext [dev]",
+      "repo": "black-forest-labs/FLUX.1-Kontext-dev",
+      "revision": "24e9dedc4ef646698dc8eb4e18ae2cec3c9fea0d",
+      "components": [
+        {
+          "component": "transformer",
+          "source_bytes_per_element": 2,
+          "source_bytes": 23802954040,
+          "estimated_16bit_bytes": 23802954040.0,
+          "files": [
+            "transformer/diffusion_pytorch_model-00001-of-00003.safetensors",
+            "transformer/diffusion_pytorch_model-00002-of-00003.safetensors",
+            "transformer/diffusion_pytorch_model-00003-of-00003.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder",
+          "source_bytes_per_element": 2,
+          "source_bytes": 246144352,
+          "estimated_16bit_bytes": 246144352.0,
+          "files": [
+            "text_encoder/model.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder_2",
+          "source_bytes_per_element": 2,
+          "source_bytes": 9524648584,
+          "estimated_16bit_bytes": 9524648584.0,
+          "files": [
+            "text_encoder_2/model-00001-of-00002.safetensors",
+            "text_encoder_2/model-00002-of-00002.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 2,
+          "source_bytes": 167666902,
+          "estimated_16bit_bytes": 167666902.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 33.741413878
+    },
+    {
+      "label": "BAGEL",
+      "repo": "ByteDance-Seed/BAGEL-7B-MoT",
+      "revision": "5019f57d168e5816e8f3f701b17cc816bb7cf24b",
+      "components": [
+        {
+          "component": "ema.safetensors",
+          "source_bytes_per_element": 2,
+          "source_bytes": 29214685336,
+          "estimated_16bit_bytes": 29214685336.0,
+          "files": [
+            "ema.safetensors"
+          ]
+        },
+        {
+          "component": "ae.safetensors",
+          "source_bytes_per_element": 4,
+          "source_bytes": 335304388,
+          "estimated_16bit_bytes": 167652194.0,
+          "files": [
+            "ae.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 29.38233753
+    },
+    {
+      "label": "FLUX.2 Klein 4B",
+      "repo": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "components": [
+        {
+          "component": "transformer",
+          "source_bytes_per_element": 2,
+          "source_bytes": 7751109744,
+          "estimated_16bit_bytes": 7751109744.0,
+          "files": [
+            "transformer/diffusion_pytorch_model.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder",
+          "source_bytes_per_element": 2,
+          "source_bytes": 8044981992,
+          "estimated_16bit_bytes": 8044981992.0,
+          "files": [
+            "text_encoder/model-00001-of-00002.safetensors",
+            "text_encoder/model-00002-of-00002.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 2,
+          "source_bytes": 168120878,
+          "estimated_16bit_bytes": 168120878.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 15.964212614
+    },
+    {
+      "label": "OmniGen2",
+      "repo": "OmniGen2/OmniGen2",
+      "revision": "df5dca8a981d74e6c3af214c145f5c735fe72367",
+      "components": [
+        {
+          "component": "transformer",
+          "source_bytes_per_element": 4,
+          "source_bytes": 15868707032,
+          "estimated_16bit_bytes": 7934353516.0,
+          "files": [
+            "transformer/diffusion_pytorch_model-00001-of-00002.safetensors",
+            "transformer/diffusion_pytorch_model-00002-of-00002.safetensors"
+          ]
+        },
+        {
+          "component": "mllm",
+          "source_bytes_per_element": 4,
+          "source_bytes": 15018583176,
+          "estimated_16bit_bytes": 7509291588.0,
+          "files": [
+            "mllm/model-00001-of-00004.safetensors",
+            "mllm/model-00002-of-00004.safetensors",
+            "mllm/model-00003-of-00004.safetensors",
+            "mllm/model-00004-of-00004.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 4,
+          "source_bytes": 335306212,
+          "estimated_16bit_bytes": 167653106.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 15.61129821
+    },
+    {
+      "label": "Stable Diffusion 1.5",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "components": [
+        {
+          "component": "unet",
+          "source_bytes_per_element": 4,
+          "source_bytes": 3438167540,
+          "estimated_16bit_bytes": 1719083770.0,
+          "files": [
+            "unet/diffusion_pytorch_model.safetensors"
+          ]
+        },
+        {
+          "component": "text_encoder",
+          "source_bytes_per_element": 4,
+          "source_bytes": 492265874,
+          "estimated_16bit_bytes": 246132937.0,
+          "files": [
+            "text_encoder/model.safetensors"
+          ]
+        },
+        {
+          "component": "vae",
+          "source_bytes_per_element": 4,
+          "source_bytes": 334643276,
+          "estimated_16bit_bytes": 167321638.0,
+          "files": [
+            "vae/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "estimated_gb_16bit": 2.132538345
+    }
+  ]
+}

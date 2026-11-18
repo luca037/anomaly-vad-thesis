@@ -1,0 +1,52 @@
+% Compact visuals in the upper portion; explanation has its own space below.
+\begin{scope}[shift={(1.65,1.40)},scale=0.78,transform shape]
+% Vertical image-editing pipeline on the left.
+\begin{scope}[xshift=-0.40cm]
+\pictureat{5.45}{6.40}{1.55}{transistor_clean_a}
+\node[text=Muted,font=\fontsize{10}{13}\selectfont] at (5.45,7.42) {Clean image};
+\node[align=center,text=Accent,font=\fontsize{12}{16}\selectfont] at (2.25,6.40)
+  {``Add thermal\\damage''};
+\node[model,draw=black,line width=0.7pt,minimum width=2.2cm,
+  minimum height=0.70cm,font=\fontsize{10.5}{14}\selectfont]
+  at (3.85,4.20) {Image editor};
+\draw[flow,rounded corners=0.08cm] (2.25,5.77)--(2.25,5.40)--(3.15,5.40)--(3.15,4.64);
+\draw[flow,rounded corners=0.08cm] (5.45,5.56)--(5.45,5.40)--(4.55,5.40)--(4.55,4.64);
+\draw[flow] (3.85,3.76)--(3.85,3.18);
+\pictureat{3.85}{2.30}{1.55}{transistor_defective}
+\labelat{3.85}{1.30}{Defect image}
+% Difference map uses both the clean source and the generated image.
+\pictureat{6.20}{2.30}{1.55}{transistor_difference}
+\labelat{6.20}{1.30}{Heatmap}
+\draw[flow] (4.70,2.30)--(5.34,2.30);
+\draw[flow,rounded corners=0.10cm]
+  (6.30,6.40)--(7.65,6.40)--(7.65,2.30)--(7.07,2.30);
+\end{scope}
+
+% Same schematic chart as slide 3, with the defect gap filled by synthetic data.
+\definecolor{Synthetic}{HTML}{FFC56A}
+\begin{scope}[xshift=0.40cm,yshift=0.50cm]
+  \draw[Rule,line width=0.8pt] (8.10,2.80)--(14.70,2.80);
+  \fill[Accent,rounded corners=0.12cm] (8.60,2.80) rectangle (10.35,6.10);
+  \fill[Bad,rounded corners=0.12cm] (12.35,2.80) rectangle (14.10,3.30);
+  \fill[Synthetic,rounded corners=0.12cm] (12.35,3.30) rectangle (14.10,6.10);
+  \node[text=Ink,font=\fontsize{10}{13}\selectfont,align=center]
+    at (13.225,4.70) {Generated\\defects};
+  \node[text=white,font=\fontsize{10.5}{13}\selectfont] at (13.225,3.05) {Real};
+  \foreach \dx/\dy in {0.22/0.18,0.11/0.09,0/0}{
+    \pictureat{9.475+\dx}{1.80+\dy}{1.05}{transistor_clean_a}
+    \draw[Background,line width=0.8pt,rounded corners=0.12cm]
+      (8.95+\dx,1.275+\dy) rectangle (10.00+\dx,2.325+\dy);
+    \pictureat{13.225+\dx}{1.80+\dy}{1.05}{transistor_defective}
+    \draw[Background,line width=0.8pt,rounded corners=0.12cm]
+      (12.70+\dx,1.275+\dy) rectangle (13.75+\dx,2.325+\dy);
+  }
+  \labelat{9.475}{0.94}{Normal}
+  \labelat{13.225}{0.94}{Defective}
+\end{scope}
+\end{scope}
+\node[text=Ink,font=\TitleFont\fontsize{15}{19}\selectfont\bfseries]
+  at (8.0,1.73) {A possible solution};
+\node[align=center,text=Ink,font=\fontsize{11}{15}\selectfont] at (8.0,0.88)
+  {Modern image and video models can produce highly realistic content.\\
+   Image editing can provide additional defect examples for training.};
+

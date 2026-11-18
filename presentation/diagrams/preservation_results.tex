@@ -1,0 +1,30 @@
+% Selected matched examples above aggregate preservation rates, not sample scores.
+\definecolor{PreservationGreen}{HTML}{008F64}
+\definecolor{PreservationRed}{HTML}{D82828}
+\node[font=\fontsize{14}{18}\selectfont] at (4.15,6.95) {Before alignment};
+\node[font=\fontsize{14}{18}\selectfont] at (11.85,6.95) {After alignment};
+\foreach \x/\asset/\caption in {
+  1.95/preservation_hole_before/Hole,
+  4.15/pill_before/Contamination,
+  6.35/preservation_imprint_before/Faulty imprint,
+  9.65/preservation_hole_after/Hole,
+  11.85/pill_after/Contamination,
+  14.05/preservation_imprint_after/Faulty imprint}{
+  % Repeated backing cards suggest a larger evaluation set, not distinct samples.
+  \foreach \dx/\dy in {0.16/0.14,0.08/0.07,0/0}{
+    \pictureat{\x+\dx}{5.15+\dy}{1.95}{\asset}
+    \draw[Background,line width=0.8pt,rounded corners=0.18cm]
+      (\x+\dx-0.975,4.175+\dy) rectangle (\x+\dx+0.975,6.125+\dy);
+  }
+  \node[font=\fontsize{8.5}{11}\selectfont] at (\x,3.88) {\caption};
+}
+\node[text=PreservationRed,font=\TitleFont\fontsize{32}{38}\selectfont\bfseries]
+  at (4.15,2.80) {38.5\%};
+\node[text=PreservationGreen,font=\TitleFont\fontsize{32}{38}\selectfont\bfseries]
+  at (11.85,2.80) {96\%};
+\draw[-{Stealth[length=3mm,width=2mm]},draw=PreservationGreen,line width=1.5pt]
+  (6.40,2.80)--(9.55,2.80);
+\node[font=\fontsize{10.5}{14}\selectfont] at (8.00,3.35) {Diffusion-DPO};
+\node[font=\fontsize{13}{17}\selectfont] at (8.00,1.42) {Red-dot pattern preserved};
+\node[font=\fontsize{9.5}{13}\selectfont] at (8.00,0.67)
+  {200 generated images evaluated per model. Selected examples shown.};

@@ -1,0 +1,33 @@
+% Selected examples, not a ranked or exhaustive leaderboard.
+\definecolor{ProprietaryRow}{HTML}{FF9F94}
+\definecolor{OpenWeightsRow}{HTML}{82DCA5}
+\node[anchor=west,text=Muted,font=\fontsize{10}{13}\selectfont] at (2.05,7.12) {Company};
+\node[anchor=west,text=Muted,font=\fontsize{10}{13}\selectfont] at (6.00,7.12) {Image-editing model};
+\node[text=Muted,font=\fontsize{10}{13}\selectfont] at (13.05,7.12) {Access};
+\draw[Rule] (1.10,6.88)--(14.90,6.88);
+\foreach \y/\logo/\company/\editor/\access/\shade in {
+  6.48/openai/OpenAI/GPT Image/Proprietary/ProprietaryRow,
+  5.81/google-color/Google/Gemini (Nano Banana)/Proprietary/ProprietaryRow,
+  5.14/microsoft-color/Microsoft/MAI Image/Proprietary/ProprietaryRow,
+  4.47/xai/SpaceXAI/Grok Imagine/Proprietary/ProprietaryRow,
+  3.80/bfl/Black Forest Labs/FLUX.2 [pro]/Proprietary/ProprietaryRow,
+  3.13/bfl/Black Forest Labs/FLUX.2 [klein] 4B/Open weights/OpenWeightsRow,
+  2.46/alibaba-color/Alibaba/Qwen-Image-Edit-2511/Open weights/OpenWeightsRow}{
+  \fill[\shade,rounded corners=0.13cm]
+    (1.10,\y-0.285) rectangle (14.90,\y+0.285);
+  \node[inner sep=0pt] at (1.48,\y)
+    {\includegraphics[width=0.42cm,height=0.42cm,keepaspectratio]{brands/\logo.pdf}};
+  \node[anchor=west,inner sep=0pt,font=\fontsize{11}{14}\selectfont]
+    at (2.05,\y) {\company};
+  \node[anchor=west,inner sep=0pt,font=\fontsize{11}{14}\selectfont]
+    at (6.00,\y) {\editor};
+  \node[text=Ink,
+    minimum width=2.55cm,minimum height=0.45cm,inner sep=0pt,
+    font=\fontsize{10}{13}\selectfont\bfseries] at (13.05,\y) {\access};
+}
+\draw[Rule] (1.10,2.07)--(14.90,2.07);
+\node[align=center,font=\TitleFont\fontsize{14}{18}\selectfont\bfseries]
+  at (8.00,1.30)
+  {Without access to the weights, we cannot\\fine-tune the model ourselves.};
+\node[text=Muted,font=\fontsize{7.5}{10}\selectfont]
+  at (8.00,0.42) {Selected examples from Arena · November 2026};
