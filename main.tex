@@ -25,9 +25,13 @@
 \setcounter{tocdepth}{3}
 
 
+% frontispiece (cover page) -- must be loaded before the cover data below
+\input{docs/cover}
+
 % titles
 \title{Anomalous Image Generation: Frontier Model Distillation and Alignment Through Reinforcement Learning}
-\thesisHeader{Department of Information Engineering\\Master Thesis in Computer Engineering}
+\thesisHeader{Department of Information Engineering}
+\degreeProgramme{Master's Degree in Computer Engineering}
 \academicYear{2025/2026}
 % \graduationDate{22/07/2026} % (optional)
 
@@ -35,9 +39,11 @@
 \author{Piai Luca}
 \studentId{2157195}
 
-% supervisor(s)Zürich
+% supervisor(s)
 \advisor{Prof. Susto Gian Antonio}{University of Padova} % (mandatory)
 \coadvisor{Dr. Borsatti Francesco\\ Dr. Dalle Pezze Davide\\ Dr. Barusco Manuel}{University of Padova} % (optional, comment to remove)
+% ^ NOTE: the frontispiece in docs/cover.tex prints only the names, not the
+%   universities below them (as in the reference frontispiece they follow).
 % ^ NOTE: you can use optional arg to customize the label "Internal Supervisor"
 %   example:   \otheradvisor[The best supervisor!]{Prof. Paolino Paperino}{University of Padua}
 

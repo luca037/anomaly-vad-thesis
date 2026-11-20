@@ -51,8 +51,13 @@ chapters/
 docs/
   abstract.tex            English abstract (drafted)
   acknowledgments.tex     Unused placeholder (page excluded from build)
+  cover.tex               Frontispiece: redefines \maketitle (see §3, "Frontispiece")
   secondcover.tex         Text on the second page
   glossary.tex            Glossary definitions
+template/                 Class assets (logos, seals, language strings)
+  unipdbg_seal.pdf        Black university seal used on the new frontispiece
+  unipdbg.old.pdf         Pale watermark seal (class asset, not usable as cover logo)
+  universis.pdf           Red "Università di Padova" wordmark (old cover logo)
 img/
   chap1/ ... chap5/       Figures, **all in PDF format**
   drawings/               TikZ drawings from the template
@@ -188,6 +193,40 @@ figure-page layout is unchanged.
   or restore claims of guaranteed mask accuracy or untested causes of generalization.
 
 ### Abstract and remaining front matter
+
+#### Frontispiece (cover page), 20 November 2026
+- The author replaced the class cover (red `template/universis.pdf` wordmark, large
+  watermark, left-aligned block) with the centred frontispiece used by the thesis of
+  Capuzzo Daniele, `resources/Capuzzo_Daniele.pdf`. It is implemented in a new file,
+  `docs/cover.tex`, which redefines `\maketitle`; `unipd-thesis-modern.cls` is
+  **not** modified. `main.tex` inputs it in the preamble (before the title data) and
+  now sets the two separate strings `\thesisHeader{Department of Information
+  Engineering}` and `\degreeProgramme{Master's Degree in Computer Engineering}`.
+- Layout: black university seal 4.2 cm, `UNIVERSITY OF PADUA`, uppercase department,
+  degree programme, title, then `Supervisor:`/`Co-supervisor:` in the left column and
+  `Candidate:`/`Student ID:` in the right column, and `ACADEMIC YEAR 2025/2026` at the
+  bottom. All baselines match the reference PDF to about 0.3 pt; the page has no
+  watermark and the supervisor/co-supervisor universities are not printed.
+- The seal is `template/unipdbg_seal.pdf`: a 4.2 cm, essentially 1200 dpi PDF wrapping
+  of the seal bitmap extracted from the reference PDF (black ink cropped to its
+  bounding box). The class asset `template/unipdbg.old.pdf` is the same seal but in a
+  very pale watermark version, so it cannot be used on the cover.
+- Implementation notes: the cover geometry needs `headsep=0pt` and `footskip=0pt`
+  (`includefoot` otherwise ends the text area above the academic-year line), and
+  `\raggedbottom` plus `\parskip=0pt` inside a local `\begingroup`; without them the
+  page is vertically justified and the `\vspace` values drift. Do not move these
+  settings outside the group, because they would change pagination of the whole thesis.
+- Consequence: the old cover overflowed the academic-year line onto a second page. The
+  clean build is now **63 pages** (previously 65); front matter is cover, second
+  cover, ToC (2 pages), abstract, so printed page 1 of the Introduction is PDF page 6.
+- Table of contents: the first entry sits close to the "Contents" title because the
+  class sets the chapter afterskip to `0cm` immediately before `\tableofcontents`.
+  This was attempted on 20 November and **reverted** at the author's request: the
+  change also affected every chapter page, and the author prefers to leave the ToC
+  as it is. The line is inside a group, so it is local to the ToC; do not "restore"
+  it with a `\titlespacing` call outside that group, because that sets `0cm` for all
+  chapter openings.
+
 - Conclusions remain pending; the introduction and English abstract are drafted.
 - The acknowledgments page was removed from the build on 30 October at the author's
   request. The acknowledgments block (page break, contents entry, and command call)
@@ -247,11 +286,16 @@ Notes:
 - `latex_out/` is git-ignored.
 - If LuaLaTeX fails with `no writeable cache path`, it needs access to its font
   cache. Use the normal tool approval mechanism when sandbox restrictions cause this.
-- Latest verified build (30 October 2026, after removing acknowledgments):
+- Latest verified build (20 November 2026, after the new frontispiece):
+  exit `0`, **63 pages**, no undefined citations/references. Remaining warnings are
+  unchanged font/character ones plus `Underfull \vbox` messages that predate the
+  cover work. Page count is a dated baseline, not a fixed requirement.
+- Earlier verified build (30 October 2026, after removing acknowledgments):
   exit `0`, **65 pages**, no undefined
   citations/references and no oversized-float warnings. Other font/layout warnings
   remain; this is not a warning-free
-  build. Page count is a dated baseline, not a fixed requirement.
+  build. The two-page difference comes from the frontispiece change (§3), which no
+  longer spills the academic-year line onto a second page.
 - A vimtex-triggered concurrent build corrupted an auxiliary file during the
   acknowledgments change. After the author closed vimtex, a clean rebuild succeeded;
   the PDF ends with the bibliography and has no acknowledgments contents entry.
@@ -515,6 +559,9 @@ from the original template: `doi:10.1126/sciadv.1500838`, `parisi2002physical`,
 
 ## 9. Pending / future work
 
+- Temporary agent-switch checkpoint: `TMP_AGENT_HANDOFF.md` (18 November 2026)
+  summarizes the current presentation, workflow and evidence caveats. Current
+  sources and this file take precedence over that dated handoff.
 - Refine the first defense presentation draft in `presentation/` through image
   selection and timed rehearsals. The author approved starting the visual draft on
   15 November; it now contains thirteen slides and a 9:55 run-of-show. See §13

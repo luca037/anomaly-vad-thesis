@@ -1,0 +1,101 @@
+% ------------------------------------------------------------------
+%  Frontispiece (cover page)
+%
+%  Centred layout adapted from the MSc thesis frontispiece of
+%  Capuzzo Daniele (University of Padova, 2025/2026).
+%  The command \maketitle of the document class is redefined here,
+%  so that `unipd-thesis-modern.cls` is left untouched.
+%
+%  The seal is `template/unipdbg_seal.pdf`, a black vector-sized
+%  version of the university seal used in that frontispiece.
+%  (The class asset `template/unipdbg.old.pdf` is the pale watermark
+%  version and is not suitable here.)
+% ------------------------------------------------------------------
+
+\makeatletter
+
+% degree programme printed on the cover (set in main.tex)
+\def\@degreeProgramme{}
+\newcommand{\degreeProgramme}[1]{\gdef\@degreeProgramme{#1}}
+
+% extra labels used only on the cover
+\def\UPD@candidate{Candidate}
+\def\UPD@studentidlabel{Student ID}
+
+\renewcommand{\maketitle}{%
+    % cover geometry: centred layout, no headers and footers
+    \newgeometry{
+        top=1.25cm, bottom=1.4cm,
+        inner=2.5cm, outer=2.5cm,
+        headheight=0pt, headsep=0pt, footskip=0pt, includehead, includefoot
+    }
+    \fancyhf{}%
+    \thispagestyle{empty}%
+
+    % the following settings must not leak into the rest of the thesis
+    \begingroup
+    \raggedbottom%  no vertical justification on this page
+    \setlength{\parskip}{0pt}%
+
+    % university seal
+    \noindent{\centering
+        \includegraphics[height=4.2cm]{template/unipdbg_seal}\par}
+
+    % university and department
+    \vspace{12.36pt}
+    \noindent{\centering
+        {\fontsize{22}{26}\selectfont UNIVERSITY OF PADUA\par}}
+
+    \vspace{9.93pt}
+    \noindent{\centering
+        {\fontsize{14}{17}\selectfont\MakeUppercase{\@thesisHeader}\par}}
+
+    % degree programme
+    \vspace{64.08pt}
+    \noindent{\centering
+        {\fontsize{20}{24}\selectfont\@degreeProgramme\par}}
+
+    % thesis title
+    \vspace{74.83pt}
+    \noindent{\centering
+        {\fontsize{20}{25.9}\selectfont\@title\par}}
+
+    % supervisor(s) and candidate
+    \vspace{107.17pt}
+    \noindent
+    \begin{minipage}[t]{6.5cm}
+        \raggedright
+        {\fontsize{14}{18}\selectfont\UPD@advisor:\par}
+        \vspace{5pt}
+        {\fontsize{14}{18}\selectfont\@advisor\par}
+        \ifx\@coadvisor\empty \else
+            \vspace{46.72pt}
+            {\fontsize{14}{19}\selectfont\UPD@coadvisor:\par}
+            \vspace{4pt}
+            {\fontsize{14}{19}\selectfont\@coadvisor\par}
+        \fi
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{5.85cm}
+        \raggedright
+        {\fontsize{14}{18}\selectfont\UPD@candidate:\par}
+        \vspace{5pt}
+        {\fontsize{14}{18}\selectfont\@author\par}
+        \vspace{11pt}
+        {\fontsize{14}{18}\selectfont\UPD@studentidlabel: \@studentId\par}
+    \end{minipage}
+
+    % academic year
+    \vspace{47.6pt}
+    \noindent{\centering
+        {\fontsize{14}{17}\selectfont\MakeUppercase{\UPD@academicyear}~\@academicYear\par}
+        \ifx\@graduationDate\empty \else
+            {\fontsize{14}{17}\selectfont\MakeUppercase{\UPD@graduationDate}~\@graduationDate\par}
+        \fi}
+
+    \endgroup
+    % restore defaults
+    \restoregeometry
+}
+
+\makeatother
