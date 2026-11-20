@@ -219,13 +219,14 @@ figure-page layout is unchanged.
 - Consequence: the old cover overflowed the academic-year line onto a second page. The
   clean build is now **63 pages** (previously 65); front matter is cover, second
   cover, ToC (2 pages), abstract, so printed page 1 of the Introduction is PDF page 6.
-- Table of contents: the first entry sits close to the "Contents" title because the
-  class sets the chapter afterskip to `0cm` immediately before `\tableofcontents`.
-  This was attempted on 20 November and **reverted** at the author's request: the
-  change also affected every chapter page, and the author prefers to leave the ToC
-  as it is. The line is inside a group, so it is local to the ToC; do not "restore"
-  it with a `\titlespacing` call outside that group, because that sets `0cm` for all
-  chapter openings.
+- Table of contents: the first entry sat close to the "Contents" title because the
+  class set the chapter afterskip to `0cm` immediately before `\tableofcontents`.
+  On 20 November the author first reported the ToC gap; the value is now `0.9cm`.
+  It must be changed **inside** the `{...}` group around `\tableofcontents`, because
+  that makes it local to the ToC. Do **not** add a `\titlespacing` call outside the
+  group to "restore" it: an earlier attempt did that and set `0cm` for every chapter
+  opening, which the author rejected. Verified afterwards by pixel-comparing the
+  chapter-opening pages (9, 21, 27, 33, 45) with the previous build: identical.
 
 - Conclusions remain pending; the introduction and English abstract are drafted.
 - The acknowledgments page was removed from the build on 30 October at the author's

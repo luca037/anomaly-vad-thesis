@@ -343,7 +343,7 @@
     
     % insert table of contents
     {\hypersetup{linkcolor=black}%
-    \titlespacing*{\chapter}{0pt}{0pt}{0cm}% change contents header spacing (last value) if needed
+    \titlespacing*{\chapter}{0pt}{0pt}{0.9cm}% space below the "Contents" title (local to this group, i.e. ToC only)
     \tableofcontents}
     \cleardoublepage
     
