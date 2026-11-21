@@ -838,15 +838,28 @@ been older than the author's latest source edits, so always inspect a current bu
   image. The author subsequently requested an image-free cover for the actual deck.
   The shared approved style now lives in `theme.tex`; `style-theme.tex` is a small
   compatibility wrapper for the historical trial source.
-- **Current cover:** the main `slides.pdf` has a centered text-only title slide,
-  with a centred 5 cm university-red line between the logo and thesis title,
-  matching the thank-you underline (UniRed, 1.4 pt, rounded caps).
-  It retains the university logo, author, supervisor and academic year. Do not add
-  an experimental image to the first slide. Content is now being refined one slide
-  at a time, starting with the transistor inspection diagram below.
-  All content slides (2--12) now include an unmodified 1.60 cm university logo
-  in the bottom-left footer at x=0.50 cm, y=0.35 cm. This is provided by the
-  shared heading macro; cover and thank-you slides have no added footer logo.
+- **Current cover (21 November, official-template layout):** the author supplied
+  the university presentation template (`resources/Nuovo template presentazione
+  ENG.pptx` plus a screenshot) and asked for slide 1 to follow it. The cover is now
+  a text-only frontispiece: **red university wordmark** at the top (4.60 cm, the
+  same `unipd_logo` asset as the footer; the black seal is left as a commented
+  alternative in `slides.tex`), then `UNIVERSITY OF PADUA` (10.5 pt), department
+  (10.5 pt, 0.45 cm below) and degree programme (12 pt, 0.55 cm below), the title
+  in two lines (Libron 11 pt), then a two-column block with
+  `Supervisor:`/`Co-supervisors:` (three names, tabular-aligned) on the left and
+  `Candidate:`/`Student ID:` on the right (9.5 pt), and `ACADEMIC YEAR 2025/2026`
+  centred at the bottom (9 pt). The template's `Final Report` line was removed at
+  the author's request (21 November) to give the heading block more room, and the
+  three heading lines were spaced out (0.45/0.55 cm) because they were too close.
+  Positions were derived from the PPTX shape geometry (EMU/914400 x 1.2 = cm on the
+  16 x 9 cm canvas) and then checked against the screenshot. The 5 cm UniRed cover
+  line was removed here (it remains on the heading and thanks slides).
+  `prepare_assets.py` still copies `template/unipdbg_seal.pdf` to
+  `assets/unipd_seal.pdf` for the commented seal variant; that shared asset now
+  stores black ink plus an alpha mask (white keyed out, mid-tones boosted with a
+  gamma of 0.55) so it can sit on the warm deck background. The thesis frontispiece
+  uses the same file on white and was rebuilt unchanged (63 pages). Do not add an
+  experimental image to the first slide.
 - **Slide 2 refinement (16 November):** six transistors on two conveyor belts, three
   above and three below a central inspection model. Five healthy items have green
   borders and upper-right check marks; one synthetic damaged-package image at top

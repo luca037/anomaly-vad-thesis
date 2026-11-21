@@ -4,29 +4,64 @@
 
 \begin{document}
 
-% 1: 20 seconds. Image-free cover; the university logo is retained.
+% 1: 20 seconds. Image-free cover, laid out like the official university
+%    frontispiece (resources/Nuovo template presentazione ENG.pptx, slide 1).
+%    Order: university logo, university, department, degree programme, thesis
+%    title, then supervisor(s)/co-supervisors on the left and candidate/student
+%    ID on the right, academic year at the bottom. "Final Report" of the template
+%    is deliberately omitted to give the heading block more room.
 \begin{frame}[plain]
 \begin{canvas}
-  \node[inner sep=0pt] at (8.0,7.75)
-    {\includegraphics[width=3.5cm]{unipd_logo}};
-  \draw[UniRed,line width=1.4pt,line cap=round] (5.50,6.75)--(10.50,6.75);
-  \node[anchor=north,align=center,inner sep=0pt,
-    font=\TitleFont\fontsize{26}{31}\selectfont] at (8.0,6.10)
-    {Anomalous Image\\Generation};
-  \node[anchor=north,align=center,inner sep=0pt,text=Muted,
-    font=\fontsize{11}{16}\selectfont] at (8.0,3.50)
-    {Frontier Model Distillation and Alignment\\Through Reinforcement Learning};
-  \node[inner sep=0pt,font=\fontsize{13}{16}\selectfont\bfseries]
-    at (8.0,1.97) {Luca Piai};
-  \node[inner sep=0pt,text=Muted,font=\fontsize{9.5}{13}\selectfont]
-    at (8.0,1.39) {Supervisor: Prof. Gian Antonio Susto};
-  \node[inner sep=0pt,text=Muted,font=\fontsize{8.5}{12}\selectfont]
-    at (8.0,0.89) {Master's Thesis in Computer Engineering\quad 2025/2026};
+  % university logo (red wordmark, the one used in the deck footer)
+  % To use the black seal of the official template instead:
+  %   \includegraphics[width=1.69cm]{unipd_seal} at (8.0,8.05)
+  \node[inner sep=0pt] at (8.0,8.10)
+    {\includegraphics[width=4.60cm]{unipd_logo}};
+
+  % university, department and degree programme
+  \node[anchor=base,inner sep=0pt,font=\fontsize{10.5}{13}\selectfont]
+    at (8.0,6.50) {UNIVERSITY OF PADUA};
+  \node[anchor=base,inner sep=0pt,font=\fontsize{10.5}{13}\selectfont]
+    at (8.0,6.05) {Department of Information Engineering};
+  \node[anchor=base,inner sep=0pt,font=\fontsize{12}{15}\selectfont]
+    at (8.0,5.50) {Master's Degree in Computer Engineering};
+
+  % thesis title
+  \node[anchor=base,inner sep=0pt,
+    font=\TitleFont\fontsize{11}{15}\selectfont]
+    at (8.0,4.62) {Anomalous Image Generation: Frontier Model};
+  \node[anchor=base,inner sep=0pt,
+    font=\TitleFont\fontsize{11}{15}\selectfont]
+    at (8.0,4.09) {Distillation and Alignment Through Reinforcement Learning};
+
+  % supervisor(s) and co-supervisors, left column
+  \node[anchor=north west,inner sep=0pt,
+    font=\fontsize{9.5}{12.4}\selectfont] at (0.60,3.35)
+    {\begin{tabular}{@{}l@{\hspace{0.14cm}}l@{}}
+      \textcolor{Muted}{Supervisor:} & Prof.\ Gian Antonio Susto\\[2pt]
+      \textcolor{Muted}{Co-supervisors:} & Dr.\ Francesco Borsatti\\[2pt]
+      & Dr.\ Davide Dalle Pezze\\[2pt]
+      & Dr.\ Manuel Barusco
+    \end{tabular}};
+
+  % candidate, right column
+  \node[anchor=north west,inner sep=0pt,
+    font=\fontsize{9.5}{12.4}\selectfont] at (9.70,3.35)
+    {\begin{tabular}{@{}l@{\hspace{0.14cm}}l@{}}
+      \textcolor{Muted}{Candidate:} & Luca Piai\\[2pt]
+      \textcolor{Muted}{Student ID:} & 2157195
+    \end{tabular}};
+
+  % academic year
+  \node[anchor=base,inner sep=0pt,font=\fontsize{9}{11.5}\selectfont]
+    at (8.0,0.58) {ACADEMIC YEAR 2025/2026};
+
   \counter
 \end{canvas}
 \note{20 seconds. Introduce synthetic industrial defect generation. The cover is
-deliberately image-free apart from the university logo. Sources: thesis Chapters
-4 and 5. The first defect example appears on the following slide.}
+image-free apart from the university logo and follows the official university
+frontispiece layout (without the template's "Final Report" line). Sources: thesis Chapters 4 and 5. The first defect example
+appears on the following slide.}
 \end{frame}
 
 % 2: 55 seconds.

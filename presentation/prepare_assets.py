@@ -127,6 +127,13 @@ def main():
         "source_sha256": hashlib.sha256(logo.read_bytes()).hexdigest(),
         "processing": "Unmodified PDF copy",
     }
+    seal = ROOT / "template/unipdbg_seal.pdf"
+    shutil.copyfile(seal, ASSETS / "unipd_seal.pdf")
+    manifest["unipd_seal"] = {
+        "source": "template/unipdbg_seal.pdf",
+        "source_sha256": hashlib.sha256(seal.read_bytes()).hexdigest(),
+        "processing": "Unmodified PDF copy (black university seal, same asset as the thesis frontispiece)",
+    }
     for name in ["openai", "google-color", "microsoft-color", "xai", "bfl", "alibaba-color"]:
         source = ASSETS / "brands" / f"{name}.svg"
         with pymupdf.open(source) as image:

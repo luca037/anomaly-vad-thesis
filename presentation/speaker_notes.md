@@ -26,8 +26,12 @@ idea is to learn from examples produced by a powerful image model, so that a
 smaller model can generate defects locally. I also investigate how to improve
 its behavior using human preferences.”
 
-The cover is deliberately image-free, apart from the university logo. Introduce
-the topic briefly; the concrete defect example appears on the next slide.
+The cover is deliberately image-free, apart from the university logo, and follows
+the official university frontispiece layout: university, department, degree
+programme, title, then supervisor/co-supervisors on the left and candidate/student
+ID on the right, with the academic year at the bottom. The template's "Final
+Report" line is omitted.
+Introduce the topic briefly; the concrete defect example appears on the next slide.
 
 Source: thesis Chapters 4 and 5.
 

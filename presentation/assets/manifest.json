@@ -284,6 +284,11 @@
     "source_sha256": "6d8bb487068fbcfecd52a074ca7e33925a08cc33525aa7d270146c20c9088552",
     "processing": "Unmodified PDF copy"
   },
+  "unipd_seal": {
+    "source": "template/unipdbg_seal.pdf",
+    "source_sha256": "142a6fb810ad51dd1b65551551acc1653fa332045c80a6e440b3ea08553cb8ac",
+    "processing": "Unmodified PDF copy (black university seal, same asset as the thesis frontispiece)"
+  },
   "brand_openai": {
     "source": "presentation/assets/brands/openai.svg",
     "source_url": "https://raw.githubusercontent.com/lobehub/lobe-icons/master/packages/static-svg/icons/openai.svg",
