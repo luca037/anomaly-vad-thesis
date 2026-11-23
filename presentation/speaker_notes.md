@@ -1,23 +1,24 @@
 # Speaker notes: working rehearsal draft
 
-The timing below totals **9:55**. Use it as an initial pacing guide, then revise
+The timing below totals **9:45**. Use it as an initial pacing guide, then revise
 after speaking aloud. These are talking points, not words to put on the slides.
 
 | Slide | Time | Cumulative |
 |---|---:|---:|
 | 1. Title | 0:20 | 0:20 |
-| 2. Visual anomaly detection | 0:55 | 1:15 |
-| 3. The challenge: scarce defect images | 0:45 | 2:00 |
-| 4. Generating synthetic defects | 1:00 | 3:00 |
-| 5. Which model can we use? | 0:35 | 3:35 |
-| 6. Open weights, but demanding hardware | 0:35 | 4:10 |
-| 7. Distillation into a local model | 1:15 | 5:25 |
-| 8. Defects learned from examples | 1:05 | 6:30 |
-| 9. Learning from human preferences | 0:45 | 7:15 |
-| 10. Preserving the object's details | 0:45 | 8:00 |
-| 11. Generalizing to new combinations | 1:20 | 9:20 |
-| 12. Limitations and future work | 0:30 | 9:50 |
-| 13. Thank you for your attention | 0:05 | 9:55 |
+| 2. Visual anomaly detection | 0:45 | 1:05 |
+| 3. The challenge: scarce defect images | 0:45 | 1:50 |
+| 4. Generating synthetic defects | 1:00 | 2:50 |
+| 5. Which model can we use? | 0:35 | 3:25 |
+| 6. Open weights, but demanding hardware | 0:35 | 4:00 |
+| 7. Distillation into a local model | 1:15 | 5:15 |
+| 8. Defects learned from examples | 1:05 | 6:20 |
+| 9. Learning from human preferences | 0:45 | 7:05 |
+| 10. Preserving the object's details | 0:45 | 7:50 |
+| 11. Generalizing to new combinations | 1:00 | 8:50 |
+| 12. What else we measured | 0:20 | 9:10 |
+| 13. Limitations and future work | 0:30 | 9:40 |
+| 14. Thank you for your attention | 0:05 | 9:45 |
 
 ## 1. Title
 
@@ -321,7 +322,26 @@ intelligence benchmark. MIRAGE Deep Scratches comes from tile, not hazelnut.
 Source paths, hashes and map processing are in `assets/manifest.json`; downloaded
 MIRAGE source provenance is in `data/generalization_sources/provenance.json`.
 
-## 12. Limitations and future work
+## 12. What else we measured
+
+“We also evaluated the generated data in numbers, over all eleven categories.
+Image realism, measured with KID, improves from 200 to 143. A defect classifier
+trained on the generated images goes from 25 to 38 percent accuracy, pixel-level
+localization from 0.82 to 0.99 AUROC, and image-level detection from 0.74 to 0.96.
+Finally, the quality filter only rejects about one percent of the generated images.”
+
+Do not read every label twice and do not explain KID or AUROC beyond the one-line
+note on each card. The arrow pairs are vanilla Instruct-Pix2Pix versus the distilled
+model, macro means over 11 MVTec AD categories (Tables 5.2--5.5). Two qualifiers
+matter if a supervisor asks: KID improves for the seven seen categories but worsens
+for the four held-out ones (mean 151.4 versus 181.4), so do not say it improves
+everywhere; and the 25 to 38 percent classification accuracy is low in absolute
+terms because MVTec and MIRAGE defect classes do not match one to one, which is the
+first limitation on the next slide. The 1.2 percent is the unweighted average
+rejection rate across categories, not a correctness rate for the filter. Training
+cost is deliberately not shown on this slide. Switch to slide 13 afterwards.
+
+## 13. Limitations and future work
 
 “The thesis also discusses limitations in defect transfer, the mismatch between
 training and evaluation defects, automatic filtering and masks, and the scope of
@@ -338,8 +358,8 @@ improvements. Filtering/mask and coverage improvements follow from the stated
 limitations; automated preference selection and newer editing backbones/LoRA
 are explicitly discussed in the thesis. Architecture alone does not explain the
 observed failures, and LoRA does not remove base-weight memory requirements.
-The bottom centred sentence remains removed. Switch to slide 13 to thank the audience.
+The bottom centred sentence remains removed. Switch to slide 14 to thank the audience.
 
-## 13. Thank you for your attention
+## 14. Thank you for your attention
 
 “Thank you for your attention.” Leave this minimal closing slide visible.

@@ -297,7 +297,26 @@ categories, while wood/capsule were held out. Sources: thesis Sections 5.2.c and
 5.5.a; assets/manifest.json; data/generalization_sources/provenance.json.}
 \end{frame}
 
-% 12: 30 seconds. Text-only closing summary.
+% 12: 20 seconds. The remaining evaluations of Chapter 5, shown as summary cards.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{What else we measured}
+  \input{diagrams/other_tests}
+  \counter
+\end{canvas}
+\note{20 seconds. One sentence per card; do not read every number twice. These
+are the evaluations not shown earlier: image realism (KID), a ResNet-34 defect
+classifier trained on the generated data, DRAEM pixel and image level detection,
+and the OpenCLIP quality filter. Arrow pairs are vanilla Instruct-Pix2Pix versus
+the distilled model, macro means over the 11 MVTec AD categories. KID improves on
+the seven seen categories but worsens on the four held-out ones (mean 151.4 vs
+181.4), so do not say it improves everywhere. Classification accuracy is low in
+absolute terms because MVTec and MIRAGE defect classes do not match one to one;
+the next slide covers that limitation. Sources: thesis Sections 5.3.a-5.3.d,
+Tables 5.2-5.5.}
+\end{frame}
+
+% 13: 30 seconds. Text-only closing summary.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Limitations and future work}
@@ -348,7 +367,7 @@ local generator and preference-based behavior improvement; then switch to the th
 The bottom centred sentence and previous closing images remain removed.}
 \end{frame}
 
-% 13: 5 seconds. Minimal final thanks slide.
+% 14: 5 seconds. Minimal final thanks slide.
 \begin{frame}[plain]
 \begin{canvas}
   \node[align=center,font=\TitleFont\fontsize{26}{32}\selectfont]

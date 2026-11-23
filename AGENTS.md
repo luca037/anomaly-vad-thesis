@@ -565,7 +565,7 @@ from the original template: `doi:10.1126/sciadv.1500838`, `parisi2002physical`,
   sources and this file take precedence over that dated handoff.
 - Refine the first defense presentation draft in `presentation/` through image
   selection and timed rehearsals. The author approved starting the visual draft on
-  15 November; it now contains thirteen slides and a 9:55 run-of-show. See §13
+  15 November; it now contains fourteen slides and a 9:45 run-of-show. See §13
   for source files, build instructions, evidence limits, and pending design choices.
 - Review and refine **Chapter 4** (`chapters/chap4.tex`, *Methodology: Anomaly
   InstructPix2Pix*) and **Chapter 5** (`chapters/chap5.tex`, *Experimental Results*).
@@ -978,14 +978,15 @@ been older than the author's latest source edits, so always inspect a current bu
   an extended model leaderboard. The first draft is English, following the thesis;
   the author has not confirmed the final spoken/slide language or official template
   requirements. The university logo was copied unchanged from `template/universis.pdf`.
-- **Deliverable:** `presentation/slides.pdf`, thirteen 16:9 slides. Story: title; VAD;
+- **Deliverable:** `presentation/slides.pdf`, fourteen 16:9 slides. Story: title; VAD;
   scarce defective data; instruction-guided generation; model access; estimated weight memory; MIRAGE-based distillation
   through saved teacher examples; two visual comparisons; preference-learning illustration; pill alignment results;
-  generalization examples and transfer problems; limitations and future work; thanks. The run-of-show
-  totals 9:55, leaving five seconds below the limit. Timing is a rehearsal target, not
+  generalization examples and transfer problems; the remaining quantitative
+  evaluations; limitations and future work; thanks. The run-of-show totals 9:45
+  after the new slide 12 (time moved from slides 2 and 11). Timing is a rehearsal target, not
   a measured delivery duration.
-- **Editable source:** `presentation/slides.tex`, `theme.tex`, and ten TikZ files
-  in `diagrams/`. Beamer/TikZ follows the author's approved tool choice. The running
+- **Editable source:** `presentation/slides.tex`, `theme.tex`, and eleven TikZ files
+  in `diagrams/` (`other_tests.tex` added 21 November). Beamer/TikZ follows the author's approved tool choice. The running
   hazelnut is deliberately repeated to connect the explanation. There are no
   overlays or live demos; each PDF page is one slide. Short source notes are hidden
   in the Beamer source; `speaker_notes.md` contains a draft script, pacing, sources,
@@ -1009,12 +1010,12 @@ been older than the author's latest source edits, so always inspect a current bu
   emphasis. `build/`, `build-style/` and `preview/` are locally ignored. Run
   `.venv/bin/python presentation/render_preview.py` for PNG slide previews and a
   contact sheet. This workflow does not modify or rebuild the thesis.
-- **Verified presentation build (18 November, thanks slide):** exit 0, thirteen pages,
-  approximately 29.7 MiB, no LaTeX
-  layout/undefined/missing-character/font warnings.
-  Libron and Avenir Next are embedded. The new slide and the thirteen-slide contact sheet
-  were visually inspected; no text spans extend beyond slide boundaries. This is
-  the presentation baseline, separate from the 65-page thesis baseline in §4.
+- **Verified presentation build (21 November, new "What else we measured" slide):**
+  exit 0, fourteen pages, no layout/undefined/missing-character/font warnings; contact
+  sheet and the new slide inspected. Earlier build (18 November, thanks slide): exit 0,
+  thirteen pages, no layout/undefined/missing-character/font warnings, Libron and
+  Avenir Next embedded, all pages visually inspected. This is the presentation
+  baseline, separate from the 63-page thesis baseline in §4.
 - **Evidence limits:** slide 2's checks/cross illustrate desired inspection
   decisions, not measured predictions. Its heatmap is input/output difference,
   not a detector prediction or ground-truth defect mask. Slide 3's imbalance bars
@@ -1138,6 +1139,26 @@ been older than the author's latest source edits, so always inspect a current bu
   naming separate settings in the talk. Its source photos illustrate concepts,
   not conditioning images. Do not label the examples a general intelligence
   benchmark or evidence of universal physically valid transfer.
+- **New slide 12, "What else we measured" (21 November):** the author wanted one
+  slide summarizing the evaluations not shown in the talk, to show that the thesis
+  tests more than the qualitative generalization example. `diagrams/other_tests.tex`
+  holds five cards in two rows (3 + 2): image realism (KID x1000, 200 to 143),
+  defect classification (ResNet-34 top-1, 25% to 38%), anomaly localization (DRAEM
+  pixel AUROC, 0.82 to 0.99), image-level detection (DRAEM image AUROC, 0.74 to
+  0.96), and the quality filter (about 1.2% rejected by OpenCLIP). Arrow pairs are
+  vanilla Instruct-Pix2Pix versus the distilled model, macro means over the 11 MVTec
+  AD categories (Tables 5.2--5.5); the footer states the key. Training cost was
+  deliberately excluded at the author's request. Cards use the locally defined
+  brighter palette `CardFill` `E9F5EF` / `CardEdge` `A8CFBB`, Ink labels, before
+  values and notes in `ValueBefore` `4F5C5A`, and after values plus arrows in
+  `ValueAfter` `008F64`, because the author asked for stronger colours for a weak
+  projector. The numeric card macro is
+  `\resultcard{x}{y}{label}{before}{after}{note}`; the arrow is drawn at y=0.23 so
+  it sits on the optical centre of the 17 pt digits (a first version had it at
+  -0.06 and looked misaligned). Do not add a KID
+  "improves everywhere" claim: the held-out mean worsens (151.4 versus 181.4), and
+  the low absolute classification accuracy is explained by the MVTec/MIRAGE mismatch
+  on the next slide. Slide numbering after this insertion: 13 limitations, 14 thanks.
 - **Final slide replacement (18 November):** slide 12 is text-only,
   “Limitations and future work”, replacing the hazelnut/pill closing images.
   After approval, both columns now cover all five Section 5.5 themes: unwanted

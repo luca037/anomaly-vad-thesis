@@ -1,0 +1,54 @@
+% Summary cards for the evaluations that the talk does not show in detail.
+% Each card: small label, before -> after value, one-line note.
+% Values are the thesis macro means over the 11 MVTec AD categories
+% (Chapter 5, Sections 5.3.a-5.3.d, Tables 5.2-5.5).
+% Brighter card colours for the weak projector in the room.
+\definecolor{CardFill}{HTML}{E9F5EF}
+\definecolor{CardEdge}{HTML}{A8CFBB}
+\definecolor{ValueAfter}{HTML}{008F64}
+\definecolor{ValueBefore}{HTML}{4F5C5A}
+
+\newcommand{\resultcard}[6]{%
+  % #1 x, #2 y (card centre), #3 label, #4 before, #5 after, #6 note
+  \begin{scope}[shift={(#1,#2)}]
+    \filldraw[fill=CardFill,draw=CardEdge,line width=1.0pt,rounded corners=0.22cm]
+      (-2.15,-1.175) rectangle (2.15,1.175);
+    \node[anchor=north west,inner sep=0pt,text=Ink,
+      font=\fontsize{9.5}{12}\selectfont] at (-1.88,1.00) {#3};
+    \node[anchor=base east,inner sep=0pt,text=ValueBefore,
+      font=\fontsize{17}{20}\selectfont] at (-0.32,0.02) {#4};
+    \draw[-{Stealth[length=2.2mm,width=1.6mm]},line width=1.1pt,draw=ValueAfter]
+      (-0.20,0.23)--(0.20,0.23);
+    \node[anchor=base west,inner sep=0pt,text=ValueAfter,
+      font=\fontsize{17}{20}\selectfont] at (0.32,0.02) {#5};
+    \node[anchor=south west,text=ValueBefore,align=left,
+      font=\fontsize{8.5}{11}\selectfont] at (-1.88,-0.92) {#6};
+  \end{scope}}
+
+% top row: image quality and the two detector families
+\resultcard{2.95}{5.70}{Image realism}{200}{143}
+  {KID × 1000, 11 categories}
+\resultcard{8.00}{5.70}{Defect classification}{25\%}{38\%}
+  {ResNet-34 top-1 accuracy}
+\resultcard{13.05}{5.70}{Anomaly localization}{0.82}{0.99}
+  {DRAEM pixel-level AUROC}
+
+% bottom row: detection and the quality filter
+\resultcard{5.475}{3.00}{Image-level detection}{0.74}{0.96}
+  {DRAEM image AUROC}
+\begin{scope}[shift={(10.525,3.00)}]
+  \filldraw[fill=CardFill,draw=CardEdge,line width=1.0pt,rounded corners=0.22cm]
+    (-2.15,-1.175) rectangle (2.15,1.175);
+  \node[anchor=north west,inner sep=0pt,text=Ink,
+    font=\fontsize{9.5}{12}\selectfont] at (-1.88,1.00) {Quality filter};
+  \node[anchor=base,inner sep=0pt,text=Ink,
+    font=\fontsize{17}{20}\selectfont] at (0,0.02) {≈1.2\%};
+  \node[anchor=south west,text=ValueBefore,align=left,
+    font=\fontsize{8.5}{11}\selectfont] at (-1.88,-0.92)
+    {generated images rejected\\by OpenCLIP};
+\end{scope}
+
+% reading key for the arrows
+\node[anchor=west,text=Muted,font=\fontsize{8.5}{11}\selectfont] at (2.30,1.30)
+  {Left: vanilla Instruct-Pix2Pix. Right: distilled model.
+   Means over 11 MVTec categories.};

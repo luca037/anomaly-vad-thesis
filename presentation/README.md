@@ -2,7 +2,7 @@
 
 ## Approved style
 
-The full thirteen-slide `slides.pdf` now uses Libron Regular headings, Avenir Next
+The full fourteen-slide `slides.pdf` now uses Libron Regular headings, Avenir Next
 labels, a warm background, muted teal, thinner connectors and rounded corners.
 The cover contains the university logo and title information, with no experiment
 image. Content refinement will follow this approved style update.
@@ -87,7 +87,9 @@ images, illustrating the input/output difference calculation. A bold "A possible
 and two explanatory lines occupy the lower area. The heights are conceptual,
 not measured counts.
 The distillation and comparison slides share pill and screw examples; the
-distillation diagram additionally includes transistor and hazelnut. Slide 12 summarizes limitations and future work; slide 13 is a minimal thanks slide.
+distillation diagram additionally includes transistor and hazelnut. Slide 12
+summarizes the remaining quantitative evaluations as five cards; slide 13 covers
+limitations and future work; slide 14 is a minimal thanks slide.
 Slides use large real outputs rather than complete thesis grids. There are no
 overlays or live demos, so PDF navigation is one page per slide.
 
@@ -193,8 +195,12 @@ Closing labels now include MVTec/MIRAGE mismatch, OpenCLIP/Otsu limitations, DPO
 scope and prompt sensitivity, and transformer/LoRA alternatives alongside transfer.
 These are brief discussion points, not additional demonstrated results.
 
-Slide 13 closes with “Thank you for your attention”, centred in Libron. Its five
-seconds bring the draft run-of-show to 9:55. The deck now contains thirteen pages.
+Slide 14 closes with “Thank you for your attention”, centred in Libron. Its five
+seconds bring the draft run-of-show to 9:45. The deck now contains fourteen pages.
+Slide 12 (“What else we measured”, 20 seconds) lists KID, ResNet-34 classification,
+DRAEM pixel and image-level detection and the OpenCLIP filter; its numbers are the
+macro means of Tables 5.2--5.5, vanilla versus distilled. Training cost is
+deliberately not shown.
 
 Cover, thank-you and header accent lines use the red extracted from the university
 logo: `UniRed = B20E10`. Their rounded ends and 1.4 pt thickness are retained.
