@@ -1,54 +1,48 @@
-% Summary cards for the evaluations that the talk does not show in detail.
-% Each card: small label, before -> after value, one-line note.
+% Remaining quantitative evaluations as an open before/after table.
 % Values are the thesis macro means over the 11 MVTec AD categories
 % (Chapter 5, Sections 5.3.a-5.3.d, Tables 5.2-5.5).
-% Brighter card colours for the weak projector in the room.
-\definecolor{CardFill}{HTML}{E9F5EF}
-\definecolor{CardEdge}{HTML}{A8CFBB}
-\definecolor{ValueAfter}{HTML}{008F64}
-\definecolor{ValueBefore}{HTML}{4F5C5A}
+% Colours match slide 11 (red = before training, green = our model).
+\definecolor{BeforeRed}{HTML}{D82828}
+\definecolor{AfterGreen}{HTML}{008F64}
 
-\newcommand{\resultcard}[6]{%
-  % #1 x, #2 y (card centre), #3 label, #4 before, #5 after, #6 note
-  \begin{scope}[shift={(#1,#2)}]
-    \filldraw[fill=CardFill,draw=CardEdge,line width=1.0pt,rounded corners=0.22cm]
-      (-2.15,-1.175) rectangle (2.15,1.175);
-    \node[anchor=north west,inner sep=0pt,text=Ink,
-      font=\fontsize{9.5}{12}\selectfont] at (-1.88,1.00) {#3};
-    \node[anchor=base east,inner sep=0pt,text=ValueBefore,
-      font=\fontsize{17}{20}\selectfont] at (-0.32,0.02) {#4};
-    \draw[-{Stealth[length=2.2mm,width=1.6mm]},line width=1.1pt,draw=ValueAfter]
-      (-0.20,0.23)--(0.20,0.23);
-    \node[anchor=base west,inner sep=0pt,text=ValueAfter,
-      font=\fontsize{17}{20}\selectfont] at (0.32,0.02) {#5};
-    \node[anchor=south west,text=ValueBefore,align=left,
-      font=\fontsize{8.5}{11}\selectfont] at (-1.88,-0.92) {#6};
-  \end{scope}}
+\def\ColBefore{8.70}
+\def\ColAfter{12.30}
+\def\ColArrow{10.50}
 
-% top row: image quality and the two detector families
-\resultcard{2.95}{5.70}{Image realism}{200}{143}
-  {KID × 1000, 11 categories}
-\resultcard{8.00}{5.70}{Defect classification}{25\%}{38\%}
-  {ResNet-34 top-1 accuracy}
-\resultcard{13.05}{5.70}{Anomaly localization}{0.82}{0.99}
-  {DRAEM pixel-level AUROC}
+% column headers
+\node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont]
+  at (\ColBefore,6.62) {Before training};
+\node[anchor=base,text=Muted,font=\fontsize{8.5}{11}\selectfont]
+  at (\ColBefore,6.25) {(Instruct-Pix2Pix)};
+\node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont]
+  at (\ColAfter,6.62) {After training};
+\node[anchor=base,text=Muted,font=\fontsize{8.5}{11}\selectfont]
+  at (\ColAfter,6.25) {(our model)};
 
-% bottom row: detection and the quality filter
-\resultcard{5.475}{3.00}{Image-level detection}{0.74}{0.96}
-  {DRAEM image AUROC}
-\begin{scope}[shift={(10.525,3.00)}]
-  \filldraw[fill=CardFill,draw=CardEdge,line width=1.0pt,rounded corners=0.22cm]
-    (-2.15,-1.175) rectangle (2.15,1.175);
-  \node[anchor=north west,inner sep=0pt,text=Ink,
-    font=\fontsize{9.5}{12}\selectfont] at (-1.88,1.00) {Quality filter};
-  \node[anchor=base,inner sep=0pt,text=Ink,
-    font=\fontsize{17}{20}\selectfont] at (0,0.02) {≈1.2\%};
-  \node[anchor=south west,text=ValueBefore,align=left,
-    font=\fontsize{8.5}{11}\selectfont] at (-1.88,-0.92)
-    {generated images rejected\\by OpenCLIP};
-\end{scope}
+% #1 row centre y, #2 metric, #3 technical note, #4 before, #5 after
+\newcommand{\resultrow}[5]{%
+  \node[anchor=base west,inner sep=0pt,text=Ink,
+    font=\fontsize{12}{15}\selectfont] at (1.30,#1+0.02) {#2};
+  \node[anchor=base west,inner sep=0pt,text=Muted,
+    font=\fontsize{8.5}{11}\selectfont] at (1.30,#1-0.36) {#3};
+  \node[anchor=base,inner sep=0pt,text=BeforeRed,
+    font=\TitleFont\fontsize{20}{24}\selectfont\bfseries] at (\ColBefore,#1-0.22) {#4};
+  \draw[-{Stealth[length=2.5mm,width=1.8mm]},line width=1.3pt,draw=AfterGreen]
+    (\ColArrow-0.45,#1)--(\ColArrow+0.45,#1);
+  \node[anchor=base,inner sep=0pt,text=AfterGreen,
+    font=\TitleFont\fontsize{20}{24}\selectfont\bfseries] at (\ColAfter,#1-0.22) {#5};
+}
 
-% reading key for the arrows
-\node[anchor=west,text=Muted,font=\fontsize{8.5}{11}\selectfont] at (2.30,1.30)
-  {Left: vanilla Instruct-Pix2Pix. Right: distilled model.
-   Means over 11 MVTec categories.};
+\foreach \y in {6.05,5.10,4.15,3.20,2.25}{
+  \draw[Rule,line width=0.8pt] (1.10,\y)--(14.90,\y);
+}
+\resultrow{5.60}{Image realism}{KID × 1000, lower is better}{200}{143}
+\resultrow{4.65}{Defect classification}{ResNet-34 accuracy}{25\%}{38\%}
+\resultrow{3.70}{Anomaly localization}{DRAEM pixel-level AUROC}{0.82}{0.99}
+\resultrow{2.75}{Defect detection}{DRAEM image-level AUROC}{0.74}{0.96}
+
+% quality filter: a single value, not a before/after comparison
+\node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (8.00,1.62)
+  {Only \textbf{≈1.2\%} of generated images rejected by the OpenCLIP filter};
+\node[anchor=base,text=Muted,font=\fontsize{8}{10}\selectfont] at (8.00,1.15)
+  {Means over the 11 MVTec AD categories.};

@@ -45,13 +45,13 @@
     "processing": "PDF container only; original image pixels retained"
   },
   "pill_before": {
-    "source": "resources/results/ip2p_eval_set/pill/test/contamination/001.png",
-    "source_sha256": "631c02002a6d341f9b370ce4fdc91af024fcf85a443cefd5741f22d67ee1a566",
+    "source": "resources/results/ip2p_eval_set/pill/test/contamination/002.png",
+    "source_sha256": "4b4208943b74cf6f698d0cf56169127aea0e4251c30ea04adb5367b1e4b696f1",
     "processing": "PDF container only; original image pixels retained"
   },
   "pill_after": {
-    "source": "resources/results/ip2p_dpo_pill_eval_set/pill/test/contamination/001.png",
-    "source_sha256": "3bb84801c7aea108f50298a275348f2464ad2323480924c535acd5213f78c07d",
+    "source": "resources/results/ip2p_dpo_pill_eval_set/pill/test/contamination/002.png",
+    "source_sha256": "1bfa1d07897de96240da6177abfd7ae3d9b9ed2b199fc6d0435150aeb6dc6f43",
     "processing": "PDF container only; original image pixels retained"
   },
   "preservation_hole_before": {

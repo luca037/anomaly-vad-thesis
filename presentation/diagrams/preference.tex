@@ -3,8 +3,6 @@
 \definecolor{PreferenceRed}{HTML}{E02525}
 \definecolor{PreferenceBlue}{HTML}{168AC4}
 \definecolor{PreferenceOrange}{HTML}{FFAB58}
-\node[anchor=west,text=Ink,font=\fontsize{10}{13}\selectfont]
-  at (0.90,7.13) {Diffusion-DPO};
 \begin{scope}[shift={(2.00,1.65)},scale=0.78,transform shape]
 \tikzset{prefflow/.style={-{Stealth[length=2.6mm,width=1.8mm]},
   draw=PreferenceBlue,line width=1.2pt,line cap=round,rounded corners=0.12cm}}
@@ -35,10 +33,10 @@
 }
 \node[font=\fontsize{11}{14}\selectfont\bfseries] at (10.05,3.02) {Preferred};
 \draw[PreferenceGreen,line width=1.5pt,line cap=round]
-  (8.92,3.01)--(9.02,2.91)--(9.20,3.15);
+  (8.80,3.01)--(8.90,2.91)--(9.08,3.15);
 \node[font=\fontsize{11}{14}\selectfont\bfseries] at (13.05,3.02) {Rejected};
 \draw[PreferenceRed,line width=1.5pt,line cap=round]
-  (11.98,2.90)--(12.18,3.12) (11.98,3.12)--(12.18,2.90);
+  (11.86,2.90)--(12.06,3.12) (11.86,3.12)--(12.06,2.90);
 % Both model and saved preference data feed optimization.
 \node[model,fill=PreferenceBlue!45,draw=black,minimum width=3.20cm,
   minimum height=1.15cm,font=\fontsize{11}{14}\selectfont]

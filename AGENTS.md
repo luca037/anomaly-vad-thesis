@@ -4,7 +4,7 @@ This file describes the **anomaly-vad-thesis** project so that any AI coding
 assistant (or human) can understand the context, conventions and workflow without
 reading the whole conversation history. **Read this file first.**
 
-**Last updated:** 18 November 2026. Keep this file current after relevant project changes
+**Last updated:** 23 November 2026. Keep this file current after relevant project changes
 (see §6). Chapter sources and LaTeX labels take precedence over historical figure numbers.
 
 ---
@@ -565,7 +565,7 @@ from the original template: `doi:10.1126/sciadv.1500838`, `parisi2002physical`,
   sources and this file take precedence over that dated handoff.
 - Refine the first defense presentation draft in `presentation/` through image
   selection and timed rehearsals. The author approved starting the visual draft on
-  15 November; it now contains fourteen slides and a 9:45 run-of-show. See §13
+  15 November; it now contains fifteen slides and a 10:00 run-of-show. See §13
   for source files, build instructions, evidence limits, and pending design choices.
 - Review and refine **Chapter 4** (`chapters/chap4.tex`, *Methodology: Anomaly
   InstructPix2Pix*) and **Chapter 5** (`chapters/chap5.tex`, *Experimental Results*).
@@ -895,7 +895,19 @@ been older than the author's latest source edits, so always inspect a current bu
   illustrative, with no numerical counts. This introduces why supervised inspection training is difficult and
   motivates synthetic data on the following slide; it does not assert that
   ordinary classification training is inherently easy.
-- **Slide 4 refinement (16 November):** vertical pipeline on the left: clean
+- **New slide 4, "The usual approach: normal images only" (23 November):** inserted
+  after the scarcity slide at the author's request. `diagrams/normal_only.tex`
+  copies the slide-3 layout: bold "Learning only normality" heading and three short
+  statements (most VAD methods train only on normal images; anything different from
+  learned normality is flagged; subtle/unusual defects can still be missed, which
+  leads into generation). Same schematic chart, but the defective bar, "Few" label
+  and photo stack are faded by a `Background` wash (opacity 0.55) and covered by one
+  large `E02525` cross (6 pt, round caps). A `transparency group` scope made the
+  faded content disappear in the rendered PDF, so do not reintroduce it. The cross
+  means "not used for training", not that defects do not exist. Timing: new slide
+  25 s, slide 3 reduced from 45 to 35 s; total 10:00. All later slides shift by one
+  (comments in `slides.tex` and notes headings renumbered).
+- **Slide 5 (formerly 4) refinement (16 November):** vertical pipeline on the left: clean
   transistor plus illustrative "Add thermal damage" instruction, image editor,
   recorded generated defect. Right: slide 3's chart with an amber synthetic segment
   filling the defective bar to the normal bar's height. Real/generated portions
@@ -978,14 +990,14 @@ been older than the author's latest source edits, so always inspect a current bu
   an extended model leaderboard. The first draft is English, following the thesis;
   the author has not confirmed the final spoken/slide language or official template
   requirements. The university logo was copied unchanged from `template/universis.pdf`.
-- **Deliverable:** `presentation/slides.pdf`, fourteen 16:9 slides. Story: title; VAD;
-  scarce defective data; instruction-guided generation; model access; estimated weight memory; MIRAGE-based distillation
+- **Deliverable:** `presentation/slides.pdf`, fifteen 16:9 slides. Story: title; VAD;
+  scarce defective data; traditional normal-only training; instruction-guided generation; model access; estimated weight memory; MIRAGE-based distillation
   through saved teacher examples; two visual comparisons; preference-learning illustration; pill alignment results;
   generalization examples and transfer problems; the remaining quantitative
-  evaluations; limitations and future work; thanks. The run-of-show totals 9:45
-  after the new slide 12 (time moved from slides 2 and 11). Timing is a rehearsal target, not
+  evaluations; limitations and future work; thanks. The run-of-show totals 10:00 (was 9:45
+  after the slide-12 insertion; new slide 4 added 0:15 net). Timing is a rehearsal target, not
   a measured delivery duration.
-- **Editable source:** `presentation/slides.tex`, `theme.tex`, and eleven TikZ files
+- **Editable source:** `presentation/slides.tex`, `theme.tex`, and twelve TikZ files
   in `diagrams/` (`other_tests.tex` added 21 November). Beamer/TikZ follows the author's approved tool choice. The running
   hazelnut is deliberately repeated to connect the explanation. There are no
   overlays or live demos; each PDF page is one slide. Short source notes are hidden
@@ -1010,7 +1022,11 @@ been older than the author's latest source edits, so always inspect a current bu
   emphasis. `build/`, `build-style/` and `preview/` are locally ignored. Run
   `.venv/bin/python presentation/render_preview.py` for PNG slide previews and a
   contact sheet. This workflow does not modify or rebuild the thesis.
-- **Verified presentation build (21 November, new "What else we measured" slide):**
+- **Verified presentation build (23 November, new normal-only slide 4):** exit 0,
+  fifteen pages, no overfull/undefined/missing-character warnings; slide 4 inspected.
+  Rebuilt the same day after the slide-13 table restyle: same result, slide 13 inspected.
+  Slide numbers in older entries below predate this insertion (add one from slide 4 on).
+- **Earlier build (21 November, new "What else we measured" slide):**
   exit 0, fourteen pages, no layout/undefined/missing-character/font warnings; contact
   sheet and the new slide inspected. Earlier build (18 November, thanks slide): exit 0,
   thirteen pages, no layout/undefined/missing-character/font warnings, Libron and
@@ -1065,6 +1081,18 @@ been older than the author's latest source edits, so always inspect a current bu
   All three output columns use 1.5 pt borders for projector visibility.
   All eight images were visually inspected against local source triplets and
   vanilla outputs; no mismatched object/category assets are used.
+- **Slide 9 (formerly 8) restyle (23 November):** the author approved a less cramped
+  layout: images 2.20 cm (was 2.65) with border boxes at +/-1.16 cm; headers on a
+  common baseline (11 pt Ink main line, 8.5 pt Muted subtitle; "Input" has an empty
+  subtitle); orange `FFAB58` prompt chips straddling the lower edge of each input
+  image, "Add a fractured surface" / "Add peeling plating" (short illustrative
+  wording of the Fractured Surface / Peeling Plating requests, as on slide 10); and
+  a 10.5 pt takeaway line, "After training, our model produces defects similar to
+  the teacher's." Border colours and column order unchanged. A header-level green
+  "Distillation" arrow ("Our starting point -> Our model") was tried on 23 November
+  and removed at the author's request: the slide is cleaner without it. Do not re-add
+  it, and never draw image-to-image arrows here (they would imply the vanilla output
+  is transformed into ours).
 - **New slide 9, preference optimization (17 November):** inserted before alignment
   results (now slide 10). `diagrams/preference.tex` shows a normal pill + crack
   instruction, our distilled model, two actual training candidates, human choice,
@@ -1139,26 +1167,26 @@ been older than the author's latest source edits, so always inspect a current bu
   naming separate settings in the talk. Its source photos illustrate concepts,
   not conditioning images. Do not label the examples a general intelligence
   benchmark or evidence of universal physically valid transfer.
-- **New slide 12, "What else we measured" (21 November):** the author wanted one
-  slide summarizing the evaluations not shown in the talk, to show that the thesis
-  tests more than the qualitative generalization example. `diagrams/other_tests.tex`
-  holds five cards in two rows (3 + 2): image realism (KID x1000, 200 to 143),
+- **Slide 13 (formerly 12), "What else we measured" (21 November, restyled 23 November):**
+  summarizes the evaluations not shown in the talk, to show that the thesis tests
+  more than the qualitative examples. Values: image realism (KID x1000, 200 to 143),
   defect classification (ResNet-34 top-1, 25% to 38%), anomaly localization (DRAEM
-  pixel AUROC, 0.82 to 0.99), image-level detection (DRAEM image AUROC, 0.74 to
-  0.96), and the quality filter (about 1.2% rejected by OpenCLIP). Arrow pairs are
-  vanilla Instruct-Pix2Pix versus the distilled model, macro means over the 11 MVTec
-  AD categories (Tables 5.2--5.5); the footer states the key. Training cost was
-  deliberately excluded at the author's request. Cards use the locally defined
-  brighter palette `CardFill` `E9F5EF` / `CardEdge` `A8CFBB`, Ink labels, before
-  values and notes in `ValueBefore` `4F5C5A`, and after values plus arrows in
-  `ValueAfter` `008F64`, because the author asked for stronger colours for a weak
-  projector. The numeric card macro is
-  `\resultcard{x}{y}{label}{before}{after}{note}`; the arrow is drawn at y=0.23 so
-  it sits on the optical centre of the 17 pt digits (a first version had it at
-  -0.06 and looked misaligned). Do not add a KID
-  "improves everywhere" claim: the held-out mean worsens (151.4 versus 181.4), and
-  the low absolute classification accuracy is explained by the MVTec/MIRAGE mismatch
-  on the next slide. Slide numbering after this insertion: 13 limitations, 14 thanks.
+  pixel AUROC, 0.82 to 0.99), defect detection (DRAEM image AUROC, 0.74 to 0.96),
+  plus about 1.2% of generated images rejected by OpenCLIP. Pairs are vanilla
+  Instruct-Pix2Pix versus the distilled model, macro means over the 11 MVTec AD
+  categories (Tables 5.2--5.5). Training cost is deliberately excluded.
+  On 23 November the author found the original five pale mint cards (3 + 2 grid)
+  inconsistent with the deck and approved an open before/after table instead:
+  no boxes, thin `Rule` lines between four rows, metric names (12 pt Avenir) with
+  grey technical notes, column headers "Before training (Instruct-Pix2Pix)" and
+  "After training (our model)" matching slide 9's wording, and bold 20 pt Libron
+  values in slide 11's colours (`D82828` before, `008F64` after, green arrows).
+  KID's note says "lower is better". The filter is a single centred sentence under
+  the table, because it is not a comparison; a small footnote states the averaging.
+  Row macro: `\resultrow{y}{metric}{note}{before}{after}`. Do not return to cards.
+  Do not add a KID "improves everywhere" claim: the held-out mean worsens (151.4
+  versus 181.4), and the low absolute classification accuracy is explained by the
+  MVTec/MIRAGE mismatch on the next slide.
 - **Final slide replacement (18 November):** slide 12 is text-only,
   “Limitations and future work”, replacing the hazelnut/pill closing images.
   After approval, both columns now cover all five Section 5.5 themes: unwanted

@@ -1,0 +1,39 @@
+% Variant of scarcity.tex: traditional (unsupervised) VAD trains on normal
+% images only. Same schematic chart; the defective bar is faded and crossed out.
+\definecolor{CrossRed}{HTML}{E02525}
+\node[anchor=north west,text=Ink,font=\TitleFont\fontsize{16}{20}\selectfont]
+  at (0.90,6.55) {Learning only normality};
+\node[anchor=north west,text=Ink,align=left,
+  font=\fontsize{11.5}{17}\selectfont]
+  at (0.90,5.75)
+  {Most VAD methods train only\\on normal images.\\[0.35cm]
+   The model learns what ``normal''\\looks like: anything different\\
+   is flagged as a defect.\\[0.35cm]
+   But subtle or unusual defects\\can still be missed.};
+% No invented counts or numerical y-axis.
+\draw[Rule,line width=0.8pt] (8.10,2.80)--(14.70,2.80);
+\fill[Accent,rounded corners=0.12cm] (8.60,2.80) rectangle (10.35,6.10);
+\node[anchor=south,font=\fontsize{14}{18}\selectfont\bfseries] at (9.475,6.32) {Many};
+\foreach \dx/\dy in {0.22/0.18,0.11/0.09,0/0}{
+  \pictureat{9.475+\dx}{1.80+\dy}{1.05}{transistor_clean_a}
+  \draw[Background,line width=0.8pt,rounded corners=0.12cm]
+    (8.95+\dx,1.275+\dy) rectangle (10.00+\dx,2.325+\dy);
+}
+\labelat{9.475}{0.94}{Normal}
+% Defective data: faded, because these methods do not use it for training.
+\begin{scope}
+  \fill[Bad,rounded corners=0.12cm] (12.35,2.80) rectangle (14.10,3.30);
+  \node[anchor=south,text=Bad,font=\fontsize{14}{18}\selectfont\bfseries]
+    at (13.225,3.52) {Few};
+  \foreach \dx/\dy in {0.22/0.18,0.11/0.09,0/0}{
+    \pictureat{13.225+\dx}{1.80+\dy}{1.05}{transistor_defective}
+    \draw[Background,line width=0.8pt,rounded corners=0.12cm]
+      (12.70+\dx,1.275+\dy) rectangle (13.75+\dx,2.325+\dy);
+  }
+\end{scope}
+% Background-coloured wash fades the defective data without transparency groups.
+\fill[Background,opacity=0.55] (12.15,1.10) rectangle (14.35,4.10);
+\labelat{13.225}{0.94}{Defective}
+% Large cross over the defective bar and its photo stack.
+\draw[CrossRed,line width=6pt,line cap=round]
+  (12.10,1.30)--(14.40,3.80) (12.10,3.80)--(14.40,1.30);

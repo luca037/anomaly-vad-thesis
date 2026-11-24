@@ -1,24 +1,25 @@
 # Speaker notes: working rehearsal draft
 
-The timing below totals **9:45**. Use it as an initial pacing guide, then revise
+The timing below totals **10:00**. Use it as an initial pacing guide, then revise
 after speaking aloud. These are talking points, not words to put on the slides.
 
 | Slide | Time | Cumulative |
 |---|---:|---:|
 | 1. Title | 0:20 | 0:20 |
 | 2. Visual anomaly detection | 0:45 | 1:05 |
-| 3. The challenge: scarce defect images | 0:45 | 1:50 |
-| 4. Generating synthetic defects | 1:00 | 2:50 |
-| 5. Which model can we use? | 0:35 | 3:25 |
-| 6. Open weights, but demanding hardware | 0:35 | 4:00 |
-| 7. Distillation into a local model | 1:15 | 5:15 |
-| 8. Defects learned from examples | 1:05 | 6:20 |
-| 9. Learning from human preferences | 0:45 | 7:05 |
-| 10. Preserving the object's details | 0:45 | 7:50 |
-| 11. Generalizing to new combinations | 1:00 | 8:50 |
-| 12. What else we measured | 0:20 | 9:10 |
-| 13. Limitations and future work | 0:30 | 9:40 |
-| 14. Thank you for your attention | 0:05 | 9:45 |
+| 3. The challenge: scarce defect images | 0:35 | 1:40 |
+| 4. The usual approach: normal images only | 0:25 | 2:05 |
+| 5. Generating synthetic defects | 1:00 | 3:05 |
+| 6. Which model can we use? | 0:35 | 3:40 |
+| 7. Open weights, but demanding hardware | 0:35 | 4:15 |
+| 8. Distillation into a local model | 1:15 | 5:30 |
+| 9. Defects learned from examples | 1:05 | 6:35 |
+| 10. Learning from human preferences | 0:45 | 7:20 |
+| 11. Preserving the object's details | 0:45 | 8:05 |
+| 12. Generalizing to new combinations | 1:00 | 9:05 |
+| 13. What else we measured | 0:20 | 9:25 |
+| 14. Limitations and future work | 0:30 | 9:55 |
+| 15. Thank you for your attention | 0:05 | 10:00 |
 
 ## 1. Title
 
@@ -82,7 +83,23 @@ classification training is always easy.
 
 Sources: Lin et al., 2025; Hu et al., *MIRAGE*, arXiv:2603.13507, introduction.
 
-## 4. Generating synthetic defects
+## 4. The usual approach: normal images only
+
+“Because defects are rare, most visual anomaly detection methods train only on
+normal images. The model learns what a normal product looks like, and anything
+different is flagged as a defect. This works well in many cases, but subtle or
+unusual defects can still be missed.”
+
+Same schematic chart as slide 3, without counts. The faded, crossed-out bar means
+that these methods do not use defective images for training, not that defects do
+not exist. The last sentence leads into generating synthetic defects on slide 5.
+Do not claim that every VAD method ignores anomalies: some (for example DRAEM,
+used in the evaluation) train with synthetic anomalies, which motivates this thesis.
+
+Source: Lin et al., *Information Fusion* 121 (2025), 103139,
+`refs.bib: lin2025survey`; thesis Chapter 3, “Why unsupervised”.
+
+## 5. Generating synthetic defects
 
 “Modern image and video generation models can produce highly realistic content.
 For this task, we can use an image editor to create additional defective examples.
@@ -115,7 +132,7 @@ Model-landscape context, checked 15 November 2026:
 https://arena.ai/leaderboard/image/image-edit/single-image.
 This ranking measures general editing preferences, not industrial-defect quality.
 
-## 5. Which model can we use?
+## 6. Which model can we use?
 
 “Many powerful image editors are available, but access differs. Models such as
 GPT Image and Nano Banana are proprietary: we can use the service, but we cannot
@@ -138,7 +155,7 @@ https://huggingface.co/black-forest-labs/FLUX.2-klein-4B;
 https://huggingface.co/Qwen/Qwen-Image-Edit-2511.
 Logo provenance and collection licence: `assets/brands/README.md` and `LICENSE`.
 
-## 6. Open weights, but demanding hardware
+## 7. Open weights, but demanding hardware
 
 “Access to the weights is only the first issue. Model size also matters. These eight
 bars estimate the memory occupied by each complete pipeline's weights in
@@ -170,7 +187,7 @@ component files and calculations. Google model card:
 https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Flash-Model-Card.pdf.
 Memory optimizations: https://huggingface.co/docs/diffusers/optimization/memory.
 
-## 7. Distillation into a local model
+## 8. Distillation into a local model
 
 “The teacher is Nano Banana, Google's image model. Starting from normal images
 and instructions, it produces synthetic defects. MIRAGE provides these examples
@@ -204,7 +221,7 @@ phone execution or teacher-size estimate is claimed.
 Sources: thesis Chapter 4 (distillation objective); Hu et al., *MIRAGE*,
 arXiv:2603.13507; `resources/results/distillation/` and `assets/manifest.json`.
 
-## 8. Defects learned from examples
+## 9. Defects learned from examples
 
 “These examples show what changed after fine-tuning. The first column contains
 the clean inputs. The original editor changes the images, but does not produce
@@ -229,7 +246,11 @@ training, from our distilled model after training. They do not imply random
 initialization or the later DPO stage. The Google mark identifies the teacher
 behind the MIRAGE examples.
 
-## 9. Learning from human preferences
+The orange chips under the inputs show short wording of the defect requests
+(Fractured Surface, Peeling Plating), not the exact generation prompts. The bottom
+line is the takeaway; it describes these selected examples, not a measured score.
+
+## 10. Learning from human preferences
 
 “Adding the requested defect is not the only goal. We also want to preserve
 important details of the original product, such as the pill's red-dot pattern.
@@ -265,7 +286,7 @@ from choosing the pattern-preserving output.
 Sources: thesis Sections 4.2.c and 4.4; Wallace et al., Diffusion-DPO;
 `preference_*` source paths and hashes in `assets/manifest.json`.
 
-## 10. Preserving the object's details
+## 11. Preserving the object's details
 
 “The images show selected examples before and after preference alignment. Before
 alignment, the model sometimes preserves the dots, as in the hole example, but
@@ -287,13 +308,13 @@ The aggregate evaluation covers five seen and three unseen alignment defect type
 200 outputs per model. Hole and contamination are seen; faulty imprint is unseen
 by DPO. The rates measure pattern preservation rather than correct generation of
 every requested defect. These are evaluation examples, not the training pair on
-slide 9. The large clean-input picture was removed to make the aggregate results
+slide 10. The large clean-input picture was removed to make the aggregate results
 and multiple samples the focus.
 
 Sources: thesis Section 5.4 and Table 5.6; `pill_{before,after}` and
 `preservation_{hole,imprint}_{before,after}` in `assets/manifest.json`.
 
-## 11. Generalizing to new combinations
+## 12. Generalizing to new combinations
 
 “We also tested defect and object combinations that were not used during training.
 The source pictures illustrate the defect concepts; the middle column shows the
@@ -322,7 +343,7 @@ intelligence benchmark. MIRAGE Deep Scratches comes from tile, not hazelnut.
 Source paths, hashes and map processing are in `assets/manifest.json`; downloaded
 MIRAGE source provenance is in `data/generalization_sources/provenance.json`.
 
-## 12. What else we measured
+## 13. What else we measured
 
 “We also evaluated the generated data in numbers, over all eleven categories.
 Image realism, measured with KID, improves from 200 to 143. A defect classifier
@@ -330,8 +351,8 @@ trained on the generated images goes from 25 to 38 percent accuracy, pixel-level
 localization from 0.82 to 0.99 AUROC, and image-level detection from 0.74 to 0.96.
 Finally, the quality filter only rejects about one percent of the generated images.”
 
-Do not read every label twice and do not explain KID or AUROC beyond the one-line
-note on each card. The arrow pairs are vanilla Instruct-Pix2Pix versus the distilled
+Do not read every label twice and do not explain KID or AUROC beyond the grey note
+under each row name. Point out that a lower KID is better. The arrow pairs are vanilla Instruct-Pix2Pix versus the distilled
 model, macro means over 11 MVTec AD categories (Tables 5.2--5.5). Two qualifiers
 matter if a supervisor asks: KID improves for the seven seen categories but worsens
 for the four held-out ones (mean 151.4 versus 181.4), so do not say it improves
@@ -339,9 +360,9 @@ everywhere; and the 25 to 38 percent classification accuracy is low in absolute
 terms because MVTec and MIRAGE defect classes do not match one to one, which is the
 first limitation on the next slide. The 1.2 percent is the unweighted average
 rejection rate across categories, not a correctness rate for the filter. Training
-cost is deliberately not shown on this slide. Switch to slide 13 afterwards.
+cost is deliberately not shown on this slide. Switch to slide 14 afterwards.
 
-## 13. Limitations and future work
+## 14. Limitations and future work
 
 “The thesis also discusses limitations in defect transfer, the mismatch between
 training and evaluation defects, automatic filtering and masks, and the scope of
@@ -358,8 +379,8 @@ improvements. Filtering/mask and coverage improvements follow from the stated
 limitations; automated preference selection and newer editing backbones/LoRA
 are explicitly discussed in the thesis. Architecture alone does not explain the
 observed failures, and LoRA does not remove base-weight memory requirements.
-The bottom centred sentence remains removed. Switch to slide 14 to thank the audience.
+The bottom centred sentence remains removed. Switch to slide 15 to thank the audience.
 
-## 14. Thank you for your attention
+## 15. Thank you for your attention
 
 “Thank you for your attention.” Leave this minimal closing slide visible.

@@ -4,12 +4,16 @@
 \begin{scope}[xshift=-0.40cm]
 \pictureat{5.45}{6.40}{1.55}{transistor_clean_a}
 \node[text=Muted,font=\fontsize{10}{13}\selectfont] at (5.45,7.42) {Clean image};
-\node[align=center,text=Accent,font=\fontsize{12}{16}\selectfont] at (2.25,6.40)
-  {``Add thermal\\damage''};
-\node[model,draw=black,line width=0.7pt,minimum width=2.2cm,
+\definecolor{EditPrompt}{HTML}{FFAB58}
+\definecolor{EditModel}{HTML}{00A878}
+% Prompt chip and model block use the same colours as slides 8-10.
+\node[model,fill=EditPrompt,draw=black,line width=0.7pt,minimum width=0pt,
+  minimum height=0pt,inner sep=0.14cm,align=center,font=\fontsize{11}{14}\selectfont]
+  at (2.25,6.40) {``Add thermal\\damage''};
+\node[model,fill=EditModel!60,draw=black,line width=0.7pt,minimum width=2.2cm,
   minimum height=0.70cm,font=\fontsize{10.5}{14}\selectfont]
   at (3.85,4.20) {Image editor};
-\draw[flow,rounded corners=0.08cm] (2.25,5.77)--(2.25,5.40)--(3.15,5.40)--(3.15,4.64);
+\draw[flow,rounded corners=0.08cm] (2.25,5.88)--(2.25,5.40)--(3.15,5.40)--(3.15,4.64);
 \draw[flow,rounded corners=0.08cm] (5.45,5.56)--(5.45,5.40)--(4.55,5.40)--(4.55,4.64);
 \draw[flow] (3.85,3.76)--(3.85,3.18);
 \pictureat{3.85}{2.30}{1.55}{transistor_defective}
@@ -44,7 +48,7 @@
   \labelat{13.225}{0.94}{Defective}
 \end{scope}
 \end{scope}
-\node[text=Ink,font=\TitleFont\fontsize{15}{19}\selectfont\bfseries]
+\node[text=Ink,font=\TitleFont\fontsize{16}{20}\selectfont]
   at (8.0,1.73) {A possible solution};
 \node[align=center,text=Ink,font=\fontsize{11}{15}\selectfont] at (8.0,0.88)
   {Modern image and video models can produce highly realistic content.\\

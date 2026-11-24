@@ -56,7 +56,6 @@
   \node[anchor=base,inner sep=0pt,font=\fontsize{9}{11.5}\selectfont]
     at (8.0,0.58) {ACADEMIC YEAR 2025/2026};
 
-  \counter
 \end{canvas}
 \note{20 seconds. Introduce synthetic industrial defect generation. The cover is
 image-free apart from the university logo and follows the official university
@@ -80,21 +79,36 @@ mask. Background reference:
 Lin et al., Information Fusion 121 (2025), 103139, refs.bib: lin2025survey.}
 \end{frame}
 
-% 3: 45 seconds.
+% 3: 35 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{The challenge: scarce defect images}
   \input{diagrams/scarcity}
   \counter
 \end{canvas}
-\note{45 seconds. Connect the preceding goal of training the inspection model to
+\note{35 seconds. Connect the preceding goal of training the inspection model to
 the challenge of scarce defective training examples. This chart is schematic:
 it has no numerical counts and does not represent MVTec's train/test frequency.
 Normal images are easier to collect; rare defects vary and need annotation.
 Source: Lin et al., 2025; MIRAGE introduction, arXiv:2603.13507.}
 \end{frame}
 
-% 4: 60 seconds.
+% 4: 25 seconds. Same chart as slide 3; defective data crossed out.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{The usual approach: normal images only}
+  \input{diagrams/normal_only}
+  \counter
+\end{canvas}
+\note{25 seconds. Traditional (unsupervised) VAD trains only on normal images and
+flags deviations from learned normality as anomalies. The faded, crossed-out bar
+means defective images are not used for training, not that they do not exist.
+Same schematic chart as slide 3, without counts. Subtle or unusual defects can
+be missed, which motivates generating synthetic defects on the next slide.
+Source: Lin et al., 2025 (thesis Chapter 3, "Why unsupervised").}
+\end{frame}
+
+% 5: 60 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Generating synthetic defects}
@@ -115,7 +129,7 @@ https://deepmind.google/models/veo/. The short on-slide instruction illustrates
 Thermal Damage Burn Mark rather than quoting the exact generation prompt.}
 \end{frame}
 
-% 5: 35 seconds. Model access; hardware requirements are a separate future slide.
+% 6: 35 seconds. Model access; hardware requirements are a separate future slide.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Which model can we use?}
@@ -138,7 +152,7 @@ Arena measures general editing preferences, not industrial anomaly quality.
 Brand-mark provenance: assets/brands/README.md and assets/manifest.json.}
 \end{frame}
 
-% 6: 35 seconds.
+% 7: 35 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Open weights, but demanding hardware}
@@ -162,7 +176,7 @@ Nano Banana is excluded because the public Google model card does not disclose
 its parameter count or weight footprint. No numerical teacher-size claim is made.}
 \end{frame}
 
-% 7: 75 seconds.
+% 8: 75 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Distillation into a local model}
@@ -187,32 +201,42 @@ Hu et al., MIRAGE, arXiv:2603.13507. Exact asset paths/hashes: assets/manifest.j
 The former phone-memory comparison has been removed from this slide.}
 \end{frame}
 
-% 8: 65 seconds.
+% 9: 65 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Defects learned from examples}
-  \node[font=\fontsize{12}{15}\selectfont] at (2.35,7.03) {Input};
-  \node[align=center,font=\fontsize{11}{14}\selectfont] at (6.10,7.03)
-    {Our starting point\\{\fontsize{9.5}{12}\selectfont (before training)}};
-  \node[align=center,font=\fontsize{11}{14}\selectfont] at (9.85,7.03)
-    {Our model\\{\fontsize{9.5}{12}\selectfont (after training)}};
-  \node[align=center,font=\fontsize{11}{14}\selectfont] at (13.60,7.03)
-    {MIRAGE\\{\fontsize{9.5}{12}\selectfont
-      (teacher \raisebox{-0.04cm}{\includegraphics[height=0.25cm]{brands/google-color.pdf}})}};
+  % Column headers on one baseline: main line + grey subtitle (as on slide 13).
+  \foreach \x/\main/\sub in {2.35/Input/{},6.10/Our starting point/(before training),
+      9.85/Our model/(after training)}{
+    \node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (\x,7.02) {\main};
+    \node[anchor=base,text=Muted,font=\fontsize{8.5}{11}\selectfont] at (\x,6.66) {\sub};
+  }
+  \node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (13.60,7.02) {MIRAGE};
+  \node[anchor=base,text=Muted,font=\fontsize{8.5}{11}\selectfont] at (13.60,6.66)
+    {(teacher \raisebox{-0.04cm}{\includegraphics[height=0.22cm]{brands/google-color.pdf}})};
   \foreach \x/\f in {2.35/distill_pill_clean,6.1/compare_pill_vanilla,9.85/distill_pill_ours,13.6/distill_pill_teacher}{
-    \pictureat{\x}{5.10}{2.65}{\f}
+    \pictureat{\x}{5.22}{2.20}{\f}
   }
   \foreach \x/\f in {2.35/distill_screw_clean,6.1/compare_screw_vanilla,9.85/distill_screw_ours,13.6/distill_screw_teacher}{
-    \pictureat{\x}{2.10}{2.65}{\f}
+    \pictureat{\x}{2.58}{2.20}{\f}
   }
   \definecolor{ComparisonTeacher}{HTML}{FFD36D}
   \definecolor{ComparisonStartingPoint}{HTML}{E02525}
+  \definecolor{ComparisonPrompt}{HTML}{FFAB58}
   \foreach \x/\shade in {6.10/ComparisonStartingPoint,9.85/green!65!black,13.60/ComparisonTeacher}{
     \draw[draw=\shade,line width=1.5pt,rounded corners=0.20cm]
-      (\x-1.38,3.72) rectangle (\x+1.38,6.48);
+      (\x-1.16,4.06) rectangle (\x+1.16,6.38);
     \draw[draw=\shade,line width=1.5pt,rounded corners=0.20cm]
-      (\x-1.38,0.72) rectangle (\x+1.38,3.48);
+      (\x-1.16,1.42) rectangle (\x+1.16,3.74);
   }
+  % Instruction chips straddle the lower edge of each input image (as on slides 8, 10).
+  % Short illustrative wording of the Fractured Surface / Peeling Plating requests.
+  \foreach \y/\prompt in {4.12/{``Add a fractured surface''},1.48/{``Add peeling plating''}}{
+    \node[model,fill=ComparisonPrompt,draw=black,minimum width=0pt,minimum height=0.50cm,
+      inner xsep=0.14cm,font=\fontsize{8.5}{10}\selectfont] at (2.35,\y) {\prompt};
+  }
+  \node[anchor=base,text=Ink,font=\fontsize{10.5}{13}\selectfont] at (8.30,0.62)
+    {After training, our model produces defects similar to the teacher's.};
   \counter
 \end{canvas}
 \note{65 seconds. Qualitative examples: pill/Fractured Surface and
@@ -226,7 +250,7 @@ to Gemini on all tasks. Source: thesis Figure 5.1 data in
 resources/results/distillation; exact source paths in assets/manifest.json.}
 \end{frame}
 
-% 9: 45 seconds.
+% 10: 45 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Learning from human preferences}
@@ -252,10 +276,10 @@ Sources: thesis Sections 4.2.c and 4.4; Wallace et al., Diffusion-DPO;
 exact images and metadata path in assets/manifest.json and speaker_notes.md.}
 \end{frame}
 
-% 10: 45 seconds.
+% 11: 45 seconds.
 \begin{frame}[plain]
 \begin{canvas}
-  \heading{Preserving the object's details}
+  \heading{Preserving the object’s details}
   \input{diagrams/preservation_results}
   \counter
 \end{canvas}
@@ -272,7 +296,7 @@ was not. These are evaluation outputs, distinct from the preceding training pair
 Sources: thesis Section 5.4 and Table 5.6; exact paths in assets/manifest.json.}
 \end{frame}
 
-% 11: 80 seconds.
+% 12: 80 seconds.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Generalizing to new combinations}
@@ -297,14 +321,14 @@ categories, while wood/capsule were held out. Sources: thesis Sections 5.2.c and
 5.5.a; assets/manifest.json; data/generalization_sources/provenance.json.}
 \end{frame}
 
-% 12: 20 seconds. The remaining evaluations of Chapter 5, shown as summary cards.
+% 13: 20 seconds. The remaining evaluations of Chapter 5, as a before/after table.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{What else we measured}
   \input{diagrams/other_tests}
   \counter
 \end{canvas}
-\note{20 seconds. One sentence per card; do not read every number twice. These
+\note{20 seconds. One sentence per row; do not read every number twice. These
 are the evaluations not shown earlier: image realism (KID), a ResNet-34 defect
 classifier trained on the generated data, DRAEM pixel and image level detection,
 and the OpenCLIP quality filter. Arrow pairs are vanilla Instruct-Pix2Pix versus
@@ -316,7 +340,7 @@ the next slide covers that limitation. Sources: thesis Sections 5.3.a-5.3.d,
 Tables 5.2-5.5.}
 \end{frame}
 
-% 13: 30 seconds. Text-only closing summary.
+% 14: 30 seconds. Text-only closing summary.
 \begin{frame}[plain]
 \begin{canvas}
   \heading{Limitations and future work}
@@ -367,13 +391,12 @@ local generator and preference-based behavior improvement; then switch to the th
 The bottom centred sentence and previous closing images remain removed.}
 \end{frame}
 
-% 14: 5 seconds. Minimal final thanks slide.
+% 15: 5 seconds. Minimal final thanks slide.
 \begin{frame}[plain]
 \begin{canvas}
   \node[align=center,font=\TitleFont\fontsize{26}{32}\selectfont]
     at (8.00,4.50) {Thank you for your attention};
   \draw[UniRed,line width=1.4pt,line cap=round] (5.50,3.55)--(10.50,3.55);
-  \counter
 \end{canvas}
 \note{5 seconds. Thank the audience and leave this slide visible.}
 \end{frame}

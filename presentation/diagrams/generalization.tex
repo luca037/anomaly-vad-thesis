@@ -21,6 +21,17 @@
 \node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,3.10) {Melting};
 \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont] at (0.90,1.55)
   {Surface\\abrasions};
-\draw[Rule,line width=0.8pt] (0.90,3.875)--(14.20,3.875);
+\draw[Rule,line width=0.8pt] (0.90,3.875)--(14.90,3.875);
+% Qualitative grouping: upper rows plausible, lower rows problematic.
+\definecolor{MarkGood}{HTML}{00A878}
+\definecolor{MarkBad}{HTML}{E02525}
+\foreach \y in {6.20,4.65}{
+  \draw[MarkGood,line width=2.2pt,line cap=round,line join=round]
+    (14.32,\y)--(14.47,\y-0.16)--(14.76,\y+0.20);
+}
+\foreach \y in {3.10,1.55}{
+  \draw[MarkBad,line width=2.2pt,line cap=round]
+    (14.36,\y-0.17)--(14.70,\y+0.17) (14.36,\y+0.17)--(14.70,\y-0.17);
+}
 \node[font=\fontsize{8.5}{11}\selectfont] at (8.00,0.30)
   {Heatmaps show changes from the clean target image.};

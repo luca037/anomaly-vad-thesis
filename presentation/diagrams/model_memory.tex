@@ -10,9 +10,11 @@
 }
 \input{diagrams/model_memory_bars}
 \node[text=CompactModel,font=\fontsize{12}{15}\selectfont\bfseries]
-  at (14.05,5.03) {Our choice};
-\draw[-{Stealth[length=3mm,width=2mm]},draw=CompactModel,line width=1.6pt]
-  (14.05,4.66)--(14.05,3.64);
+  at (14.05,5.28) {Our choice};
+% Big filled block arrow pointing down at the SD 1.5 bar.
+\fill[CompactModel,rounded corners=0.04cm]
+  (13.86,4.98)--(14.24,4.98)--(14.24,4.18)--(14.50,4.18)--(14.05,3.58)
+  --(13.60,4.18)--(13.86,4.18)--cycle;
 \node[text=Ink,align=center,font=\fontsize{11}{15}\selectfont] at (8.00,1.15)
   {Open weights do not guarantee a small memory footprint.\\
    Stable Diffusion 1.5 provides a compact backbone for our editor.};

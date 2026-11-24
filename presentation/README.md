@@ -2,7 +2,7 @@
 
 ## Approved style
 
-The full fourteen-slide `slides.pdf` now uses Libron Regular headings, Avenir Next
+The full fifteen-slide `slides.pdf` now uses Libron Regular headings, Avenir Next
 labels, a warm background, muted teal, thinner connectors and rounded corners.
 The cover contains the university logo and title information, with no experiment
 image. Content refinement will follow this approved style update.
@@ -21,7 +21,7 @@ is not bundled. See the font directory's README for provenance and portability.
 
 ## Full draft
 
-Thirteen slides, 16:9, approximately 9 minutes 55 seconds (rehearsal pending). The first draft is in English;
+Fifteen slides, 16:9, approximately 10 minutes (rehearsal pending). The first draft is in English;
 language, formal cover details, and university branding can be refined later.
 
 Open **[slides.pdf](slides.pdf)** for the projected deck. Editable source is
@@ -78,7 +78,10 @@ training narrative: a short explanation of scarce defect supervision is on the
 left, and a compact bar chart with overlapping stacks of normal/defective
 transistor images is on the right. The chart is illustrative and has no numerical
 counts; the on-slide "Schematic illustration" label is omitted.
-Slide 4 places a top-to-bottom transistor editing pipeline on the left and the
+Slide 4 (`diagrams/normal_only.tex`) repeats slide 3's layout to explain that
+traditional VAD trains only on normal images: the defective bar and its photo stack
+are faded by a background-coloured wash and covered by a large red cross.
+Slide 5 places a top-to-bottom transistor editing pipeline on the left and the
 same data chart on the right, with an amber generated-defect segment filling the
 gap to the normal bar's height. The visuals are compact and raised, with a smaller
 editor and longer straight input-arrow ends. The prompt is upper left and the clean
@@ -87,9 +90,10 @@ images, illustrating the input/output difference calculation. A bold "A possible
 and two explanatory lines occupy the lower area. The heights are conceptual,
 not measured counts.
 The distillation and comparison slides share pill and screw examples; the
-distillation diagram additionally includes transistor and hazelnut. Slide 12
-summarizes the remaining quantitative evaluations as five cards; slide 13 covers
-limitations and future work; slide 14 is a minimal thanks slide.
+distillation diagram additionally includes transistor and hazelnut. Slide 13
+summarizes the remaining quantitative evaluations as an open before/after table
+(red before training, green after, matching slide 11); slide 14 covers
+limitations and future work; slide 15 is a minimal thanks slide.
 Slides use large real outputs rather than complete thesis grids. There are no
 overlays or live demos, so PDF navigation is one page per slide.
 
