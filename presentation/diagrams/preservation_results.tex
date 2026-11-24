@@ -1,30 +1,63 @@
-% Selected matched examples above aggregate preservation rates, not sample scores.
+% Problem first (normal pill with zoom on the red dots), then matched examples.
+% Thumbnails are selected illustrations; percentages summarize 200 outputs per model.
 \definecolor{PreservationGreen}{HTML}{008F64}
 \definecolor{PreservationRed}{HTML}{D82828}
-\node[font=\fontsize{14}{18}\selectfont] at (4.15,6.95) {Before alignment};
-\node[font=\fontsize{14}{18}\selectfont] at (11.85,6.95) {After alignment};
-\foreach \x/\asset/\caption in {
-  1.95/preservation_hole_before/Hole,
-  4.15/pill_before/Contamination,
-  6.35/preservation_imprint_before/Faulty imprint,
-  9.65/preservation_hole_after/Hole,
-  11.85/pill_after/Contamination,
-  14.05/preservation_imprint_after/Faulty imprint}{
-  % Repeated backing cards suggest a larger evaluation set, not distinct samples.
-  \foreach \dx/\dy in {0.16/0.14,0.08/0.07,0/0}{
-    \pictureat{\x+\dx}{5.15+\dy}{1.95}{\asset}
-    \draw[Background,line width=0.8pt,rounded corners=0.18cm]
-      (\x+\dx-0.975,4.175+\dy) rectangle (\x+\dx+0.975,6.125+\dy);
+\definecolor{MarkGood}{HTML}{00A878}
+\definecolor{MarkBad}{HTML}{E02525}
+
+% ---- left: what a correct pill looks like ----
+\node[anchor=base,text=Muted,font=\fontsize{10}{13}\selectfont] at (2.55,6.42) {Normal pill};
+\pictureat{2.55}{4.70}{3.00}{pill_clean}
+% zoom: source spot at 27%/42% of the image (dense dots), magnified 2.6x
+\def\SrcX{1.86}\def\SrcY{4.94}
+\def\ZoomX{4.72}\def\ZoomY{5.62}
+\draw[white,line width=1.2pt] (\SrcX,\SrcY) circle (0.40);
+\draw[white,line width=1.0pt] ($(\SrcX,\SrcY)+(0.39,0.09)$)--($(\ZoomX,\ZoomY)+(-0.99,-0.24)$);
+\begin{scope}
+  \clip (\ZoomX,\ZoomY) circle (1.02);
+  \node[inner sep=0pt] at ($(\ZoomX,\ZoomY)+(1.794,-0.624)$)
+    {\includegraphics[width=7.8cm]{pill_clean}};
+\end{scope}
+\draw[Ink,line width=1.4pt] (\ZoomX,\ZoomY) circle (1.02);
+\node[anchor=north,align=center,font=\fontsize{12}{16}\selectfont] at (2.85,3.00)
+  {Every real pill has\\a red-dot pattern};
+\draw[Rule,line width=0.8pt] (6.05,1.10)--(6.05,7.10);
+
+% ---- right: before / after rows with marks and aggregate rates ----
+% #1 x, #2 y, #3 asset, #4 caption, #5 good(1)/bad(0)
+\newcommand{\pillcard}[5]{%
+  \foreach \dx/\dy in {0.12/0.10,0.06/0.05,0/0}{
+    \pictureat{#1+\dx}{#2+\dy}{1.55}{#3}
+    \draw[Background,line width=0.8pt,rounded corners=0.16cm]
+      (#1+\dx-0.775,#2+\dy-0.775) rectangle (#1+\dx+0.775,#2+\dy+0.775);
   }
-  \node[font=\fontsize{8.5}{11}\selectfont] at (\x,3.88) {\caption};
+  \node[font=\fontsize{8}{10}\selectfont] at (#1,#2-1.02) {#4};
+  \fill[white] (#1+0.80,#2+0.80) circle (0.24);
+  \ifnum#5=1
+    \draw[MarkGood,line width=2pt,line cap=round,line join=round]
+      (#1+0.69,#2+0.80)--(#1+0.78,#2+0.70)--(#1+0.93,#2+0.92);
+  \else
+    \draw[MarkBad,line width=2pt,line cap=round]
+      (#1+0.70,#2+0.70)--(#1+0.90,#2+0.90) (#1+0.70,#2+0.90)--(#1+0.90,#2+0.70);
+  \fi
 }
-\node[text=PreservationRed,font=\TitleFont\fontsize{32}{38}\selectfont\bfseries]
-  at (4.15,2.80) {38.5\%};
-\node[text=PreservationGreen,font=\TitleFont\fontsize{32}{38}\selectfont\bfseries]
-  at (11.85,2.80) {96\%};
+\node[anchor=base west,font=\fontsize{12}{15}\selectfont] at (6.45,6.85) {Before alignment};
+\pillcard{7.25}{5.55}{preservation_hole_before}{Hole}{1}
+\pillcard{9.20}{5.55}{pill_before}{Contamination}{0}
+\pillcard{11.15}{5.55}{preservation_imprint_before}{Faulty imprint}{0}
+\node[anchor=base west,font=\fontsize{12}{15}\selectfont] at (6.45,3.82) {After alignment};
+\pillcard{7.25}{2.52}{preservation_hole_after}{Hole}{1}
+\pillcard{9.20}{2.52}{pill_after}{Contamination}{1}
+\pillcard{11.15}{2.52}{preservation_imprint_after}{Faulty imprint}{1}
+
+\node[align=center,text=Muted,font=\fontsize{9}{11}\selectfont] at (13.95,6.85)
+  {Red dots preserved};
+\node[text=PreservationRed,font=\TitleFont\fontsize{26}{30}\selectfont\bfseries]
+  at (13.95,5.55) {38.5\%};
+\node[text=PreservationGreen,font=\TitleFont\fontsize{26}{30}\selectfont\bfseries]
+  at (13.95,2.52) {96\%};
 \draw[-{Stealth[length=3mm,width=2mm]},draw=PreservationGreen,line width=1.5pt]
-  (6.40,2.80)--(9.55,2.80);
-\node[font=\fontsize{10.5}{14}\selectfont] at (8.00,3.35) {Diffusion-DPO};
-\node[font=\fontsize{13}{17}\selectfont] at (8.00,1.42) {Red-dot pattern preserved};
-\node[font=\fontsize{9.5}{13}\selectfont] at (8.00,0.67)
+  (13.95,4.85)--(13.95,3.25);
+\node[anchor=west,font=\fontsize{9}{11}\selectfont] at (14.05,4.05) {DPO};
+\node[text=Muted,font=\fontsize{8.5}{11}\selectfont] at (9.90,0.72)
   {200 generated images evaluated per model. Selected examples shown.};
