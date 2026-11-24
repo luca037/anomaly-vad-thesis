@@ -56,11 +56,11 @@ def main():
         "models": results}, indent=2) + "\n")
     labels = {
         "FLUX.2 [dev]": r"FLUX.2\\{[dev]}",
-        "Qwen Image Edit 2511": r"Qwen\\Image Edit\\2511",
+        "Qwen Image Edit 2511": r"Qwen\\Image Edit\\2511\refmark{3,4}",
         "FLUX.2 Klein 9B": r"FLUX.2\\Klein 9B",
-        "FLUX.1 Kontext [dev]": r"FLUX.1\\Kontext\\{[dev]}",
-        "FLUX.2 Klein 4B": r"FLUX.2\\Klein 4B",
-        "Stable Diffusion 1.5": r"Stable\\Diffusion\\1.5",
+        "FLUX.1 Kontext [dev]": r"FLUX.1\\Kontext\\{[dev]}\refmark{5}",
+        "FLUX.2 Klein 4B": r"FLUX.2\\Klein 4B\refmark{2}",
+        "Stable Diffusion 1.5": r"Stable\\Diffusion\\1.5\refmark{6}",
         "BAGEL": "BAGEL",
         "OmniGen2": "OmniGen2",
     }

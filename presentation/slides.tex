@@ -1,6 +1,8 @@
 %!TEX TS-program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 \input{theme}
+% Small grey citation marker; numbers refer to the references slide (last page).
+\newcommand{\refmark}[1]{\raisebox{0.55em}{\fontsize{7}{8}\selectfont\color{Muted}[#1]}}
 
 \begin{document}
 
@@ -211,7 +213,7 @@ The former phone-memory comparison has been removed from this slide.}
     \node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (\x,7.02) {\main};
     \node[anchor=base,text=Muted,font=\fontsize{8.5}{11}\selectfont] at (\x,6.66) {\sub};
   }
-  \node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (13.60,7.02) {MIRAGE};
+  \node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (13.60,7.02) {MIRAGE\refmark{7}};
   \node[anchor=base,text=Muted,font=\fontsize{8.5}{11}\selectfont] at (13.60,6.66)
     {(teacher \raisebox{-0.04cm}{\includegraphics[height=0.22cm]{brands/google-color.pdf}})};
   \foreach \x/\f in {2.35/distill_pill_clean,6.1/compare_pill_vanilla,9.85/distill_pill_ours,13.6/distill_pill_teacher}{
@@ -253,7 +255,7 @@ resources/results/distillation; exact source paths in assets/manifest.json.}
 % 10: 45 seconds.
 \begin{frame}[plain]
 \begin{canvas}
-  \heading{Learning from human preferences (RLHF)}
+  \heading{Learning from human preferences (RLHF)\refmark{9,10}}
   \input{diagrams/preference}
   \counter
 \end{canvas}
@@ -425,6 +427,40 @@ generator and preference-based behavior improvement; then switch to the thanks s
   \draw[UniRed,line width=1.4pt,line cap=round] (5.50,3.55)--(10.50,3.55);
 \end{canvas}
 \note{5 seconds. Thank the audience and leave this slide visible.}
+\end{frame}
+
+% 17: references (backup slide after the thanks, not counted in the page total).
+%     Numbered by first appearance of the \refmark markers; all entries are in refs.bib.
+\newcommand{\refentry}[2]{\raggedright\hyphenpenalty=10000\noindent\hangindent=0.55cm\hangafter=1
+  \makebox[0.55cm][l]{\textcolor{Muted}{[#1]}}#2\par\vspace{2.0pt}}
+\begin{frame}[plain,noframenumbering]
+\begin{canvas}
+  \heading{References}
+  \node[anchor=north west,inner sep=0pt,text width=6.85cm,align=left,
+    font=\fontsize{7}{8.3}\selectfont] at (0.80,7.30) {%
+    \refentry{1}{Y.~Lin et al., ``A survey on RGB, 3D, and multimodal approaches for unsupervised industrial image anomaly detection'', \emph{Information Fusion}, 2025.}
+    \refentry{2}{Black Forest Labs, ``FLUX.2 Klein 4B model card'', Hugging Face, 2026.}
+    \refentry{3}{Qwen Team, ``Qwen-Image technical report'', arXiv:2508.02324, 2025.}
+    \refentry{4}{Qwen Team, ``Qwen-Image-Edit-2511 model card'', Hugging Face, 2025.}
+    \refentry{5}{Black Forest Labs, ``FLUX.1 Kontext: Flow matching for in-context image generation and editing in latent space'', arXiv:2506.15742, 2025.}
+    \refentry{6}{R.~Rombach et al., ``High-resolution image synthesis with latent diffusion models'', \emph{CVPR}, 2022.}
+    \refentry{7}{J.~Hu et al., ``MIRAGE: Model-agnostic industrial realistic anomaly generation and evaluation for visual anomaly detection'', arXiv:2603.13507, 2026.}
+    \refentry{8}{T.~Brooks et al., ``InstructPix2Pix: Learning to follow image editing instructions'', \emph{CVPR}, 2023.}
+  };
+  \node[anchor=north west,inner sep=0pt,text width=6.85cm,align=left,
+    font=\fontsize{7}{8.3}\selectfont] at (8.25,7.30) {%
+    \refentry{9}{P.~F.~Christiano et al., ``Deep reinforcement learning from human preferences'', \emph{NeurIPS}, 2017.}
+    \refentry{10}{L.~Ouyang et al., ``Training language models to follow instructions with human feedback'', \emph{NeurIPS}, 2022.}
+    \refentry{11}{R.~Rafailov et al., ``Direct preference optimization: Your language model is secretly a reward model'', \emph{NeurIPS}, 2023.}
+    \refentry{12}{B.~Wallace et al., ``Diffusion model alignment using direct preference optimization'', \emph{CVPR}, 2024.}
+    \refentry{13}{M.~Bińkowski et al., ``Demystifying MMD GANs'', \emph{ICLR}, 2018.}
+    \refentry{14}{K.~He et al., ``Deep residual learning for image recognition'', \emph{CVPR}, 2016.}
+    \refentry{15}{V.~Zavrtanik et al., ``DRÆM: A discriminatively trained reconstruction embedding for surface anomaly detection'', \emph{ICCV}, 2021.}
+    \refentry{16}{P.~Bergmann et al., ``MVTec AD: A comprehensive real-world dataset for unsupervised anomaly detection'', \emph{CVPR}, 2019.}
+    \refentry{17}{H.~Rao et al., ``One-to-More: High-fidelity training-free anomaly generation with attention control'', arXiv:2603.18093, 2026.}
+  };
+\end{canvas}
+\note{Backup slide; not presented. References for the numbered markers.}
 \end{frame}
 
 \end{document}

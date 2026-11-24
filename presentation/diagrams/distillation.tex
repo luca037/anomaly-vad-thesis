@@ -40,11 +40,11 @@
 \distillstack{10.45}{6.55}{distill_pill_teacher}
 \distillstack{9.20}{5.30}{distill_screw_teacher}
 \distillstack{10.45}{5.30}{hazelnut_teacher}
-\node[font=\fontsize{11}{14}\selectfont] at (9.89,7.46) {MIRAGE dataset};
+\node[font=\fontsize{11}{14}\selectfont] at (9.89,7.46) {MIRAGE dataset\refmark{7}};
 % Student outputs illustrate the learned behavior, not tensors in the real loss.
 \node[model,fill=DistillGreen!60,draw=black,minimum width=2.60cm,
   minimum height=1.30cm,font=\fontsize{12}{15}\selectfont]
-  at (6.00,2.95) {Our model\\{\fontsize{9}{12}\selectfont Instruct-Pix2Pix}};
+  at (6.00,2.95) {Our model\\{\fontsize{9}{12}\selectfont Instruct-Pix2Pix\refmark{8}}};
 \draw[distillflow] (7.40,2.95)--(8.48,2.95);
 \distillstack{9.20}{3.55}{transistor_defective}
 \distillstack{10.45}{3.55}{distill_pill_ours}

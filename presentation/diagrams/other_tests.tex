@@ -50,16 +50,16 @@
 
 % quality: do the images look real?
 \grouplabel{5.62}{Quality}{Do the images look real?}
-\resultrow{5.52}{Image realism}{KID × 1000, lower is better}{200}{143}
+\resultrow{5.52}{Image realism}{KID\refmark{13} × 1000, lower is better}{200}{143}
 
 % usefulness: do they help train inspection models?
 \grouplabel{3.75}{Usefulness}{Do they help train\\inspection models?}
-\resultrow{4.57}{Defect classification}{ResNet-34 accuracy}{25\%}{38\%}
-\resultrow{3.62}{Anomaly localization}{DRAEM pixel-level AUROC}{0.82}{0.99}
-\resultrow{2.67}{Defect detection}{DRAEM image-level AUROC}{0.74}{0.96}
+\resultrow{4.57}{Defect classification}{ResNet-34\refmark{14} accuracy}{25\%}{38\%}
+\resultrow{3.62}{Anomaly localization}{DRAEM\refmark{15} pixel-level AUROC}{0.82}{0.99}
+\resultrow{2.67}{Defect detection}{DRAEM\refmark{15} image-level AUROC}{0.74}{0.96}
 
 % takeaway
 \node[anchor=base,text=Ink,font=\fontsize{11.5}{14}\selectfont] at (8.00,1.42)
   {Generated images look more realistic and train better inspection models.};
 \node[anchor=base,text=Muted,font=\fontsize{8}{10}\selectfont] at (8.00,0.98)
-  {Means over the 11 MVTec AD categories.};
+  {Means over the 11 MVTec AD\refmark{16} categories, following the O2MAG\refmark{17} evaluation protocol.};
