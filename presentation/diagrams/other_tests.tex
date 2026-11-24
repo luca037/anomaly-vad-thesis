@@ -1,13 +1,14 @@
-% Remaining quantitative evaluations as an open before/after table.
+% Remaining quantitative evaluations, grouped into quality and usefulness.
 % Values are the thesis macro means over the 11 MVTec AD categories
-% (Chapter 5, Sections 5.3.a-5.3.d, Tables 5.2-5.5).
+% (Chapter 5, Sections 5.3.b-5.3.d, Tables 5.2-5.5).
 % Colours match slide 11 (red = before training, green = our model).
 \definecolor{BeforeRed}{HTML}{D82828}
 \definecolor{AfterGreen}{HTML}{008F64}
 
-\def\ColBefore{8.70}
-\def\ColAfter{12.30}
-\def\ColArrow{10.50}
+\def\ColName{4.95}
+\def\ColBefore{10.45}
+\def\ColAfter{13.65}
+\def\ColArrow{12.05}
 
 % column headers
 \node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont]
@@ -22,9 +23,9 @@
 % #1 row centre y, #2 metric, #3 technical note, #4 before, #5 after
 \newcommand{\resultrow}[5]{%
   \node[anchor=base west,inner sep=0pt,text=Ink,
-    font=\fontsize{12}{15}\selectfont] at (1.30,#1+0.02) {#2};
+    font=\fontsize{12}{15}\selectfont] at (\ColName,#1+0.02) {#2};
   \node[anchor=base west,inner sep=0pt,text=Muted,
-    font=\fontsize{8.5}{11}\selectfont] at (1.30,#1-0.36) {#3};
+    font=\fontsize{8.5}{11}\selectfont] at (\ColName,#1-0.36) {#3};
   \node[anchor=base,inner sep=0pt,text=BeforeRed,
     font=\TitleFont\fontsize{20}{24}\selectfont\bfseries] at (\ColBefore,#1-0.22) {#4};
   \draw[-{Stealth[length=2.5mm,width=1.8mm]},line width=1.3pt,draw=AfterGreen]
@@ -32,17 +33,33 @@
   \node[anchor=base,inner sep=0pt,text=AfterGreen,
     font=\TitleFont\fontsize{20}{24}\selectfont\bfseries] at (\ColAfter,#1-0.22) {#5};
 }
-
-\foreach \y in {6.05,5.10,4.15,3.20,2.25}{
-  \draw[Rule,line width=0.8pt] (1.10,\y)--(14.90,\y);
+% #1 label y, #2 label, #3 question
+\newcommand{\grouplabel}[3]{%
+  \node[anchor=base west,inner sep=0pt,text=Ink,
+    font=\TitleFont\fontsize{14}{17}\selectfont\bfseries] at (1.00,#1) {#2};
+  \node[anchor=north west,inner sep=0pt,align=left,text=Muted,
+    font=\fontsize{9}{11.5}\selectfont] at (1.00,#1-0.20) {#3};
 }
-\resultrow{5.60}{Image realism}{KID × 1000, lower is better}{200}{143}
-\resultrow{4.65}{Defect classification}{ResNet-34 accuracy}{25\%}{38\%}
-\resultrow{3.70}{Anomaly localization}{DRAEM pixel-level AUROC}{0.82}{0.99}
-\resultrow{2.75}{Defect detection}{DRAEM image-level AUROC}{0.74}{0.96}
 
-% quality filter: a single value, not a before/after comparison
-\node[anchor=base,text=Ink,font=\fontsize{11}{14}\selectfont] at (8.00,1.62)
-  {Only \textbf{≈1.2\%} of generated images rejected by the OpenCLIP filter};
-\node[anchor=base,text=Muted,font=\fontsize{8}{10}\selectfont] at (8.00,1.15)
+% group separators (full width) and row separators (inside a group)
+\draw[Rule,line width=0.8pt] (0.90,6.05)--(14.90,6.05);
+\draw[Rule,line width=1.6pt] (0.90,5.00)--(14.90,5.00);
+\draw[Rule,line width=0.8pt] (\ColName-0.15,4.05)--(14.90,4.05);
+\draw[Rule,line width=0.8pt] (\ColName-0.15,3.10)--(14.90,3.10);
+\draw[Rule,line width=0.8pt] (0.90,2.15)--(14.90,2.15);
+
+% quality: do the images look real?
+\grouplabel{5.62}{Quality}{Do the images look real?}
+\resultrow{5.52}{Image realism}{KID × 1000, lower is better}{200}{143}
+
+% usefulness: do they help train inspection models?
+\grouplabel{3.75}{Usefulness}{Do they help train\\inspection models?}
+\resultrow{4.57}{Defect classification}{ResNet-34 accuracy}{25\%}{38\%}
+\resultrow{3.62}{Anomaly localization}{DRAEM pixel-level AUROC}{0.82}{0.99}
+\resultrow{2.67}{Defect detection}{DRAEM image-level AUROC}{0.74}{0.96}
+
+% takeaway
+\node[anchor=base,text=Ink,font=\fontsize{11.5}{14}\selectfont] at (8.00,1.42)
+  {Generated images look more realistic and train better inspection models.};
+\node[anchor=base,text=Muted,font=\fontsize{8}{10}\selectfont] at (8.00,0.98)
   {Means over the 11 MVTec AD categories.};

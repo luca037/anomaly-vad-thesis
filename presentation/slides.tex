@@ -253,7 +253,7 @@ resources/results/distillation; exact source paths in assets/manifest.json.}
 % 10: 45 seconds.
 \begin{frame}[plain]
 \begin{canvas}
-  \heading{Learning from human preferences}
+  \heading{Learning from human preferences (RLHF)}
   \input{diagrams/preference}
   \counter
 \end{canvas}
@@ -326,20 +326,18 @@ categories, while wood/capsule were held out. Sources: thesis Sections 5.2.c and
 % 13: 20 seconds. The remaining evaluations of Chapter 5, as a before/after table.
 \begin{frame}[plain]
 \begin{canvas}
-  \heading{What else we measured}
+  \heading{Measuring quality and usefulness}
   \input{diagrams/other_tests}
   \counter
 \end{canvas}
-\note{20 seconds. One sentence per row; do not read every number twice. These
-are the evaluations not shown earlier: image realism (KID), a ResNet-34 defect
-classifier trained on the generated data, DRAEM pixel and image level detection,
-and the OpenCLIP quality filter. Arrow pairs are vanilla Instruct-Pix2Pix versus
-the distilled model, macro means over the 11 MVTec AD categories. KID improves on
-the seven seen categories but worsens on the four held-out ones (mean 151.4 vs
-181.4), so do not say it improves everywhere. Classification accuracy is low in
-absolute terms because MVTec and MIRAGE defect classes do not match one to one;
-the next slide covers that limitation. Sources: thesis Sections 5.3.a-5.3.d,
-Tables 5.2-5.5.}
+\note{20 seconds. Do not read the values. Message: the tests measure two things,
+quality (do the images look real? KID) and usefulness (do they help train inspection
+models? ResNet-34 classification and DRAEM pixel/image detection). Both improve
+after training. Pairs are vanilla Instruct-Pix2Pix versus the distilled model,
+macro means over 11 MVTec AD categories. If asked: KID worsens on the four held-out
+categories (151.4 vs 181.4); classification accuracy is low in absolute terms
+because of the MVTec/MIRAGE defect mismatch. The OpenCLIP filter result was removed
+from this slide. Sources: thesis Sections 5.3.b-5.3.d, Tables 5.2-5.5.}
 \end{frame}
 
 % 14: 20 seconds. Limitations with one visual example.
