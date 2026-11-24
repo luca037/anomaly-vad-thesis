@@ -1,37 +1,30 @@
-% Source photos illustrate the learned defect, not image-reference conditioning.
+% Source photos illustrate where the defect was learned; they are not model inputs.
+% The model receives the normal image plus a text instruction.
 \definecolor{TransferBlue}{HTML}{168AC4}
-\foreach \x/\caption in {4.60/Defect source,8.90/Generated result,13.20/Heatmap}{
-  \node[font=\fontsize{11.5}{15}\selectfont] at (\x,7.20) {\caption};
+\def\ColSource{5.25}
+\def\ColNormal{8.20}
+\def\ColResult{11.25}
+\def\ColMap{13.05}
+\foreach \x/\caption in {\ColSource/Defect source,\ColNormal/Normal image,
+    \ColResult/Result,\ColMap/Heatmap}{
+  \node[anchor=base,font=\fontsize{11}{14}\selectfont] at (\x,7.05) {\caption};
 }
-\foreach \y/\source/\target/\map/\sourcecat/\targetcat in {
-  6.20/hazelnut_teacher/general_target_leather/general_leather_difference/Hazelnut/Leather,
-  4.65/general_source_tile/general_target_wood/general_wood_difference/Tile/Wood,
-  3.10/general_source_cable/general_target_capsule_melted/general_capsule_difference/Cable/Capsule,
-  1.55/general_source_hazelnut/general_target_transistor/general_transistor_difference/Hazelnut/Transistor}{
-  \pictureat{4.60}{\y}{1.40}{\source}
-  \pictureat{8.90}{\y}{1.40}{\target}
-  \pictureat{13.20}{\y}{1.40}{\map}
+\foreach \y/\source/\clean/\target/\map in {
+  6.20/hazelnut_teacher/general_clean_leather/general_target_leather/general_leather_difference,
+  4.65/general_source_tile/general_clean_wood/general_target_wood/general_wood_difference,
+  3.10/general_source_cable/capsule_clean/general_target_capsule_melted/general_capsule_difference,
+  1.55/general_source_hazelnut/general_clean_transistor/general_target_transistor/general_transistor_difference}{
+  \pictureat{\ColSource}{\y}{1.40}{\source}
+  \pictureat{\ColNormal}{\y}{1.40}{\clean}
+  \pictureat{\ColResult}{\y}{1.40}{\target}
+  \pictureat{\ColMap}{\y}{1.40}{\map}
   \draw[-{Stealth[length=2.8mm,width=1.8mm]},draw=TransferBlue,line width=1.2pt]
-    (5.65,\y)--(7.85,\y);
-  \draw[-{Stealth[length=2.8mm,width=1.8mm]},draw=TransferBlue,line width=1.2pt]
-    (9.95,\y)--(12.15,\y);
+    (\ColNormal+0.85,\y)--(\ColResult-0.85,\y);
 }
 \node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,6.20) {Insect hole};
 \node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,4.65) {Deep scratches};
 \node[anchor=west,font=\fontsize{11}{15}\selectfont] at (0.90,3.10) {Melting};
 \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont] at (0.90,1.55)
   {Surface\\abrasions};
-\draw[Rule,line width=0.8pt] (0.90,3.875)--(14.90,3.875);
-% Qualitative grouping: upper rows plausible, lower rows problematic.
-\definecolor{MarkGood}{HTML}{00A878}
-\definecolor{MarkBad}{HTML}{E02525}
-\foreach \y in {6.20,4.65}{
-  \draw[MarkGood,line width=2.2pt,line cap=round,line join=round]
-    (14.32,\y)--(14.47,\y-0.16)--(14.76,\y+0.20);
-}
-\foreach \y in {3.10,1.55}{
-  \draw[MarkBad,line width=2.2pt,line cap=round]
-    (14.36,\y-0.17)--(14.70,\y+0.17) (14.36,\y+0.17)--(14.70,\y-0.17);
-}
 \node[font=\fontsize{8.5}{11}\selectfont] at (8.00,0.30)
-  {Heatmaps show changes from the clean target image.};
+  {Heatmaps show changes from the normal image.};

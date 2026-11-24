@@ -39,6 +39,12 @@ SELECTION = {
     "transfer_ours": "resources/results/output_heatmap/cross-defect-gen/hazelnut/hazelnut_0.png",
     "capsule_clean": "resources/results/general_problem/input.png",
     "capsule_ours": "resources/results/general_problem/capsule_transistor/capsule_2.png",
+    "capsule_hazelnut": "resources/results/general_problem/capsule_hazelnut/capsule_0.png",
+    "capsule_pill": "resources/results/general_problem/capsule_pill/capsule_1.png",
+    "scratch_normal": "resources/results/mvtec/pill/train/good/000.png",
+    "scratch_dpo_a": "resources/results/ip2p_dpo_pill_eval_set/pill/test/scratch/000.png",
+    "scratch_dpo_b": "resources/results/ip2p_dpo_pill_eval_set/pill/test/scratch/002.png",
+    "scratch_dpo_c": "resources/results/ip2p_dpo_pill_eval_set/pill/test/scratch/006.png",
     "transistor_clean_a": "resources/results/distillation/transistor__thermal_damage_burn_mark/input.png",
     "transistor_clean_b": "resources/results/distillation/transistor__snapped_terminal/input.png",
     "transistor_clean_c": "resources/results/output_heatmap/transistor/input.png",
@@ -63,6 +69,9 @@ SELECTION = {
     "general_source_cable": "resources/results/distillation/cable__melted_insulation/mirage.png",
     "general_target_capsule_melted": "resources/results/general_problem/capsule_cable/capsule_2.png",
     "general_target_leather": "resources/results/output_heatmap/cross-defect-gen/leather/leather_0.png",
+    "general_clean_leather": "resources/results/output_heatmap/cross-defect-gen/leather/input.png",
+    "general_clean_wood": "resources/results/output_heatmap/wood/input.png",
+    "general_clean_transistor": "resources/results/output_heatmap/cross-defect-gen/transistor/input.png",
 }
 
 

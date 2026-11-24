@@ -340,58 +340,84 @@ the next slide covers that limitation. Sources: thesis Sections 5.3.a-5.3.d,
 Tables 5.2-5.5.}
 \end{frame}
 
-% 14: 30 seconds. Text-only closing summary.
+% 14: 20 seconds. Limitations with one visual example.
 \begin{frame}[plain]
 \begin{canvas}
-  \heading{Limitations and future work}
+  \heading{Limitations}
   \definecolor{ClosingRed}{HTML}{D82828}
+  \definecolor{TransferBlue}{HTML}{168AC4}
+  \draw[Rule,line width=0.8pt] (7.85,1.00)--(7.85,7.10);
+  % left column: the five limitations of thesis Section 5.5
+  \foreach \y/\text/\dot in {6.30/{Transfer of unwanted\\material and structure}/0.25,
+      5.10/{MVTec--MIRAGE\\defect mismatch}/0.25,
+      3.90/{OpenCLIP errors and\\noisy Otsu masks}/0.25,
+      2.70/{Limited DPO scope\\and prompt sensitivity}/0.25,
+      1.50/{Compact SD 1.5 backbone}/0}{
+    \node[anchor=west,align=left,font=\fontsize{11.5}{16}\selectfont] at (1.25,\y) {\text};
+    \fill[Ink] (1.00,\y+\dot) circle (0.045cm);
+  }
+  % right column: two visual limitations, one row each
+  \tikzset{rowflow/.style={-{Stealth[length=2.4mm,width=1.7mm]},
+    draw=TransferBlue,line width=1.2pt,line cap=round}}
+  \def\ColN{8.95}
+  % 1) unwanted transfer: same capsule, defects learned on other objects
+  \node[anchor=base west,text=ClosingRed,font=\TitleFont\fontsize{11.5}{14}\selectfont\bfseries]
+    at (8.30,6.95) {Unwanted transfer};
+  \pictureat{\ColN}{5.95}{1.45}{capsule_clean}
+  \draw[rowflow] (9.73,5.95)--(10.37,5.95);
+  \foreach \x/\asset in {11.15/capsule_ours,12.75/capsule_pill,14.35/capsule_hazelnut}{
+    \pictureat{\x}{5.95}{1.45}{\asset}
+  }
+  \node[anchor=north,align=center,text=Muted,font=\fontsize{8}{10}\selectfont]
+    at (\ColN,5.12) {Normal\\capsule};
+  \node[anchor=north,align=center,font=\fontsize{8}{10}\selectfont] at (12.75,5.12)
+    {Learned on transistor, pill, hazelnut:\\the source material appears};
+  % 2) limited alignment scope: scratches still remove the red dots after DPO
+  \node[anchor=base west,text=ClosingRed,font=\TitleFont\fontsize{11.5}{14}\selectfont\bfseries]
+    at (8.30,3.68) {Limited alignment scope};
+  \pictureat{\ColN}{2.72}{1.45}{scratch_normal}
+  \draw[rowflow] (9.73,2.72)--(10.37,2.72);
+  \foreach \x/\asset in {11.15/scratch_dpo_a,12.75/scratch_dpo_b,14.35/scratch_dpo_c}{
+    \pictureat{\x}{2.72}{1.45}{\asset}
+  }
+  \node[anchor=north,align=center,text=Muted,font=\fontsize{8}{10}\selectfont]
+    at (\ColN,1.89) {Normal\\pill};
+  \node[anchor=north,align=center,font=\fontsize{8}{10}\selectfont] at (12.75,1.89)
+    {``Add scratches'':\\red dots still lost after alignment};
+  \counter
+\end{canvas}
+\note{20 seconds. Mention the five limitations without explaining every term. The
+right side illustrates the first one (thesis Figure 5.8): the same normal capsule,
+with defects learned on a transistor, a pill and a hazelnut; the results carry metal
+parts, pill material and shell texture from the source objects. Lower row: after DPO,
+scratch outputs (eval indices 000/002/006; normal pill 000 shown) still lose the red
+dots; scratch was excluded from preference data because good winners were rare. Arbitrary object--defect combinations are
+not reliable. The thesis does not attribute failures to the U-Net architecture alone.
+Source: thesis Section 5.5; resources/results/general_problem.}
+\end{frame}
+
+% 15: 15 seconds. Future work.
+\begin{frame}[plain]
+\begin{canvas}
+  \heading{Future work}
   \definecolor{ClosingGreen}{HTML}{008F64}
-  \node[anchor=west,text=ClosingRed,font=\TitleFont\fontsize{15}{19}\selectfont\bfseries]
-    at (1.00,6.85) {Limitations};
-  \node[anchor=west,text=ClosingGreen,font=\TitleFont\fontsize{15}{19}\selectfont\bfseries]
-    at (8.80,6.85) {Future work};
-  \draw[Rule,line width=0.8pt] (8.00,0.55)--(8.00,7.10);
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (1.25,5.90) {Transfer of unwanted\\material and structure};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (9.05,5.90) {Broader object\\and defect coverage};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (1.25,4.70) {MVTec--MIRAGE\\defect mismatch};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (9.05,4.70) {Better alignment of training\\and evaluation defects};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (1.25,3.50) {OpenCLIP errors and\\noisy Otsu masks};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (9.05,3.50) {Stronger filtering\\and mask extraction};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (1.25,2.30) {Limited DPO scope\\and prompt sensitivity};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (9.05,2.30) {Automated preference curation\\and broader alignment};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (1.25,1.10) {Compact SD 1.5 backbone};
-  \node[anchor=west,align=left,font=\fontsize{11}{15}\selectfont]
-    at (9.05,1.10) {Evaluate transformer backbones\\with LoRA};
-  \foreach \y/\leftoffset in {5.90/0.25,4.70/0.25,3.50/0.25,2.30/0.25,1.10/0}{
-    \fill[Ink] (1.00,\y+\leftoffset) circle (0.045cm);
-    \fill[Ink] (8.80,\y+0.25) circle (0.045cm);
+  \foreach \y/\text in {6.20/{Broader object and defect coverage},
+      5.15/{Better alignment of training and evaluation defects},
+      4.10/{Stronger filtering and mask extraction},
+      3.05/{Automated preference curation and broader alignment},
+      2.00/{Evaluate transformer backbones with LoRA}}{
+    \fill[ClosingGreen] (2.40,\y) circle (0.07cm);
+    \node[anchor=west,font=\fontsize{13}{17}\selectfont] at (2.70,\y) {\text};
   }
   \counter
 \end{canvas}
-\note{30 seconds. Mention the five discussion themes without explaining every
-technical term: source-object material/structure transfer; MVTec/MIRAGE mismatch;
-OpenCLIP filtering and Otsu mask errors; pill-only, manually curated DPO and prompt
-sensitivity; the compact SD 1.5 backbone. Future directions correspond to broader
-data, better training/evaluation matching, stronger filtering/masks, automated
-preference curation and wider alignment, and evaluating transformer backbones
-with LoRA. These are potential directions, not implemented or validated results.
-The thesis does not attribute failures to the U-Net architecture alone. LoRA
-reduces trainable adaptation parameters, not the base model's weight footprint.
-Source: all five subsections of thesis Section 5.5. Close verbally with the compact
-local generator and preference-based behavior improvement; then switch to the thanks slide.
-The bottom centred sentence and previous closing images remain removed.}
+\note{15 seconds. Possible directions that follow from the limitations; they are
+not implemented or validated results. LoRA reduces trainable adaptation parameters,
+not the base model's weight footprint. Close verbally with the compact local
+generator and preference-based behavior improvement; then switch to the thanks slide.}
 \end{frame}
 
-% 15: 5 seconds. Minimal final thanks slide.
+% 16: 5 seconds. Minimal final thanks slide.
 \begin{frame}[plain]
 \begin{canvas}
   \node[align=center,font=\TitleFont\fontsize{26}{32}\selectfont]

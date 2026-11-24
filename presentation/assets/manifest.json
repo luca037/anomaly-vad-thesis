@@ -94,6 +94,36 @@
     "source_sha256": "785eee8eb862f9ed429688b7b902764dc02ae5f15b72fc72d9d4d0a3d5aacf8e",
     "processing": "PDF container only; original image pixels retained"
   },
+  "capsule_hazelnut": {
+    "source": "resources/results/general_problem/capsule_hazelnut/capsule_0.png",
+    "source_sha256": "0e9c545424b5d08907b641b39c9e74c0038166d7798008553f301e9541c67de4",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "capsule_pill": {
+    "source": "resources/results/general_problem/capsule_pill/capsule_1.png",
+    "source_sha256": "887670a84e364cf932044c492b75972cff2a396a75bf2b2c0bcaf4cf78ec2251",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "scratch_normal": {
+    "source": "resources/results/mvtec/pill/train/good/000.png",
+    "source_sha256": "5f01a9be11029dcdac12a84308f345babe6bca33ccee4c50fb54e656fb42611a",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "scratch_dpo_a": {
+    "source": "resources/results/ip2p_dpo_pill_eval_set/pill/test/scratch/000.png",
+    "source_sha256": "bccf7147d1c986037a72954da0d1712588db7f8c133f1dd2291ca60332301297",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "scratch_dpo_b": {
+    "source": "resources/results/ip2p_dpo_pill_eval_set/pill/test/scratch/002.png",
+    "source_sha256": "b9895442a7bd247b8ff292b98552d59e9a47d75db3b160d370feceb5ba69d1ca",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "scratch_dpo_c": {
+    "source": "resources/results/ip2p_dpo_pill_eval_set/pill/test/scratch/006.png",
+    "source_sha256": "3b486c044e74a95450aa61cc5ce2be00293dd96d34cc11264649683bc3b8207f",
+    "processing": "PDF container only; original image pixels retained"
+  },
   "transistor_clean_a": {
     "source": "resources/results/distillation/transistor__thermal_damage_burn_mark/input.png",
     "source_sha256": "479e538decadde0c2d687834e117a6e1a3002ece07d6b02ed145b1f116497e75",
@@ -212,6 +242,21 @@
   "general_target_leather": {
     "source": "resources/results/output_heatmap/cross-defect-gen/leather/leather_0.png",
     "source_sha256": "18dee2d2577f5e06cca4e0c124c00f769f7897c24d5157c21d6e33b43bdf8f8b",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "general_clean_leather": {
+    "source": "resources/results/output_heatmap/cross-defect-gen/leather/input.png",
+    "source_sha256": "2f4333a152e75287ad36fee6b285e8a31dde7e66de77529e4af9386fbdf27ffa",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "general_clean_wood": {
+    "source": "resources/results/output_heatmap/wood/input.png",
+    "source_sha256": "ed0ff8584b359d2d1ac2b781d2d6e717aa48780e695f6b334cedf81d87759bf1",
+    "processing": "PDF container only; original image pixels retained"
+  },
+  "general_clean_transistor": {
+    "source": "resources/results/output_heatmap/cross-defect-gen/transistor/input.png",
+    "source_sha256": "09a05570bfbc2d98b6978e3d52bdeb1a6b1d120caf2285a451f9599b5d1638aa",
     "processing": "PDF container only; original image pixels retained"
   },
   "transistor_difference": {
