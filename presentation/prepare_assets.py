@@ -18,6 +18,9 @@ from matplotlib import colormaps
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ASSETS = HERE / "assets"
+# Photos and heatmaps are stored as high-quality JPEG (full resolution, no chroma
+# subsampling) to keep slides.pdf below the 20 MB limit. Set to None for lossless.
+JPEG_QUALITY = 95
 
 SELECTION = {
     "hazelnut_clean": "resources/results/distillation/hazelnut__insect_bore_hole/input.png",
@@ -75,6 +78,21 @@ SELECTION = {
 }
 
 
+def image_pdf(image):
+    """Return a one-page PDF holding a PIL image (JPEG unless it has transparency)."""
+    if JPEG_QUALITY is None or image.mode not in ("RGB", "L"):
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+        with pymupdf.open(stream=buffer.getvalue(), filetype="png") as wrapped:
+            return wrapped.convert_to_pdf(), "lossless PNG pixels"
+    buffer = BytesIO()
+    image.save(buffer, format="JPEG", quality=JPEG_QUALITY, subsampling=0)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=image.width, height=image.height)
+        page.insert_image(page.rect, stream=buffer.getvalue())
+        return doc.tobytes(garbage=3, deflate=True), f"JPEG q{JPEG_QUALITY}, 4:4:4, full resolution"
+
+
 def prepare_difference(name, clean_relative, generated_relative):
     """Mean absolute RGB difference, normalized per map, using thesis jet colors."""
     paths = [ROOT / clean_relative, ROOT / generated_relative]
@@ -88,15 +106,13 @@ def prepare_difference(name, clean_relative, generated_relative):
     maximum = float(difference.max())
     scaled = difference / maximum if maximum else difference
     heatmap = (colormaps["jet"](scaled)[..., :3] * 255).astype(np.uint8)
-    buffer = BytesIO()
-    Image.fromarray(heatmap).save(buffer, format="PNG")
-    with pymupdf.open(stream=buffer.getvalue(), filetype="png") as image:
-        (ASSETS / f"{name}.pdf").write_bytes(image.convert_to_pdf())
+    pdf_bytes, encoding = image_pdf(Image.fromarray(heatmap))
+    (ASSETS / f"{name}.pdf").write_bytes(pdf_bytes)
     return {
         "sources": [str(p.relative_to(ROOT)) for p in paths],
         "source_sha256": [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths],
         "processing": f"Resize clean to generated {size[0]}x{size[1]} with Lanczos; mean RGB absolute "
-                      "difference in [0,1]; divide by map maximum; matplotlib jet colors",
+                      "difference in [0,1]; divide by map maximum; matplotlib jet colors; " + encoding,
         "normalization_max": maximum,
         "interpretation": "Input/output difference, not a detector prediction or defect mask",
     }
@@ -107,13 +123,16 @@ def main():
     manifest = {}
     for name, relative in SELECTION.items():
         source = ROOT / relative
-        with pymupdf.open(source) as image:
-            pdf_bytes = image.convert_to_pdf()
+        with Image.open(source) as image:
+            image.load()
+            if image.mode not in ("RGB", "L", "RGBA", "LA"):
+                image = image.convert("RGB")
+            pdf_bytes, encoding = image_pdf(image)
         (ASSETS / f"{name}.pdf").write_bytes(pdf_bytes)
         manifest[name] = {
             "source": relative,
             "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-            "processing": "PDF container only; original image pixels retained",
+            "processing": f"PDF container; {encoding}; no resizing or retouching",
         }
     differences = {
         "transistor_difference": (SELECTION["transistor_clean_a"], SELECTION["transistor_defective"]),
